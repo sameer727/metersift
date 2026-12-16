@@ -65,6 +65,36 @@ export async function readJsonBody(
   request: Request,
   maxBytes: number = JSON_BODY_LIMITS.default,
 ): Promise<BodyReadResult> {
+  // CSRF hardening: only JSON bodies are accepted (a cross-origin fetch with
+  // Content-Type: application/json triggers a CORS preflight, which this API
+  // never answers), and any browser-supplied Origin must be same-host.
+  const contentType = request.headers.get("content-type") ?? "";
+  if (!/^application\/json\b/i.test(contentType)) {
+    return {
+      ok: false,
+      response: jsonError(415, "unsupported_media_type", "Send Content-Type: application/json."),
+    };
+  }
+  const origin = request.headers.get("origin");
+  if (origin !== null) {
+    // Compare against the Host header the browser actually addressed: Next.js
+    // can normalise request.url to an internal origin (e.g. localhost) that
+    // differs from the public host (e.g. 127.0.0.1 or a custom domain).
+    let sameHost = false;
+    try {
+      const expectedHost = request.headers.get("host") ?? new URL(request.url).host;
+      sameHost = new URL(origin).host === expectedHost;
+    } catch {
+      sameHost = false;
+    }
+    if (!sameHost) {
+      return {
+        ok: false,
+        response: jsonError(403, "csrf_origin_mismatch", "Cross-origin requests are not allowed."),
+      };
+    }
+  }
+
   const contentLength = request.headers.get("content-length");
   if (contentLength && Number(contentLength) > maxBytes) {
     return {
