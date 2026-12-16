@@ -96,7 +96,11 @@ test.describe("MeterSift end-to-end journeys", () => {
     await page.locator("#lead-email").fill(uniqueEmail);
     await page.locator("#lead-company").fill("private-company");
     await page.getByRole("button", { name: "Email me the report link" }).click();
-    await expect(page.getByRole("status")).toContainText("not configured");
+    // Honest status depends on deployment config: local runs have no email key,
+    // while production may have Resend configured and refuse an arbitrary domain.
+    await expect(page.getByRole("status")).toContainText(
+      /not configured|Lead saved|Report link sent/,
+    );
   });
 
   test("manual form validates inputs, survives a reload, adds and removes lines", async ({
