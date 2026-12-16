@@ -2,7 +2,7 @@
 
 Independent review of the repository against the **official Credex Web Development Internship Round 1 brief** ("Meterline (fictional company) | Project: LLM Cost Optimizer | 6-day take-home", saved at `docs/source/credex-assignment.pdf`, 6 pages). The official PDF overrides the kickoff prompt wherever they conflict.
 
-- Audit date: **2026-12-16** (same calendar day as the first 7 commits; review-pass changes are uncommitted at the time of writing — see `git status`).
+- Audit date: **2026-12-16** (same calendar day as the first 7 commits). The review-pass changes were committed as 7 Conventional Commits from `a0ef917` to `84201d2`, plus the release-readiness report commit that adds this file.
 - Source of requirement text: `docs/REQUIREMENT_MATRIX.md` (45 groups, extracted 2026-12-16, PDF page numbers in that file).
 - This audit did not take any previous document's "done" claim on trust: every status below is based on files and commands run during this review.
 
@@ -58,7 +58,7 @@ Headline: **all six MVP features exist and work end-to-end on the local producti
 | ID     | Requirement                                                 | Status  | Evidence / gap                                                                                                                                                                                                                                                                                                                         |
 | ------ | ----------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | DEL-01 | One Google Form response containing everything              | BLOCKED | User-only action; agent must not submit.                                                                                                                                                                                                                                                                                               |
-| DEL-02 | Public GitHub repo URL with all deliverable content         | BLOCKED | No git remote configured (`git remote -v` empty). Local history has 7 commits, all on 2026-12-16; review-pass changes not yet committed.                                                                                                                                                                                               |
+| DEL-02 | Public GitHub repo URL with all deliverable content         | BLOCKED | No git remote configured (`git remote -v` empty). Local history has 16 commits, all on 2026-12-16 (7 original + 8 review-pass + release report); nothing pushed yet.                                                                                                                                                                   |
 | DEL-03 | Live deployed URL reachable by reviewers                    | BLOCKED | No Vercel/Netlify credentials or `vercel` CLI login on this machine; deployment steps written in `docs/PRODUCTION_SETUP.md`.                                                                                                                                                                                                           |
 | DEL-04 | Required files at repo root, exact names, plain Markdown    | PARTIAL | 14 of 14 filenames now exist, but 2 are non-submittable drafts/templates: `RETRO.md` (user answers missing), `CUSTOMER_CONVERSATIONS.md` (template only, 0 real conversations → auto-rejection if submitted as-is). `BUILD_LOG.md` has only Day 1 with hours TBD. `README.md` lacks deployed URL, demo video and deployed screenshots. |
 | DEL-05 | No questions during the week; record reasonable assumptions | PARTIAL | Assumptions recorded in `docs/DISCOVERY.md` §9, `PRICING_SOURCES.md`, `ARCHITECTURE.md`, `PROMPTS.md`. `BUILD_LOG.md` "Stuck on"/"Tomorrow" still refers to Day 1 plan and must be filled daily.                                                                                                                                       |
@@ -179,12 +179,12 @@ Live spot-check, usage CSV import, price-change alerts, embeddable widget, launc
 
 ## Git & CI (PDF p5, p7)
 
-| ID     | Requirement                            | Status   | Evidence                                                                                                             |
-| ------ | -------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------- |
-| GIT-01 | Commits on ≥5 distinct calendar days   | PARTIAL  | `git log --date=short                                                                                                | sort -u`: **1 day (2026-12-16)**. 7 commits so far. No backdating or timestamp tricks; Days 2–6 must be genuine work days before Dec 21, 2026 11:59 PM IST. |
-| GIT-02 | Conventional Commits, meaningful       | VERIFIED | 7 commits: `chore:`, `feat:` ×2, `fix:` ×2, `docs:`. Review-pass changes must be committed with meaningful messages. |
-| GIT-03 | BUILD_LOG compared against git history | PARTIAL  | Day 1 entry matches the 7 commits; review-pass work still uncommitted and must be added to Day 1.                    |
-| GIT-04 | Latest commit shows green CI           | BLOCKED  | Requires public GitHub repo + push; CI file exists but has never run remotely.                                       |
+| ID     | Requirement                            | Status   | Evidence                                                                                                                                                                                                                                 |
+| ------ | -------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GIT-01 | Commits on ≥5 distinct calendar days   | PARTIAL  | Distinct dates in `git log --date=short`: **1 day (2026-12-16)**. 16 commits so far. No backdating or timestamp tricks; Days 2–6 must be genuine work days before Dec 21, 2026 11:59 PM IST.                                             |
+| GIT-02 | Conventional Commits, meaningful       | VERIFIED | 16 commits: original 7 (`chore:`, `feat:` ×2, `fix:` ×2, `docs:`) plus review-pass `fix(audit-engine)`, `feat(ai)`, `fix(security)`, `feat(pricing)`, `feat(db)`, `chore(ci)`, `feat(results)`, `docs:` ×2 (audit docs, release report). |
+| GIT-03 | BUILD_LOG compared against git history | PARTIAL  | Day 1 entry matches the original 7 commits and the review-pass commits on the same date; Days 2–6 and real hours remain missing.                                                                                                         |
+| GIT-04 | Latest commit shows green CI           | BLOCKED  | Requires public GitHub repo + push; CI file exists but has never run remotely.                                                                                                                                                           |
 
 ## Conflicts with the brief / kickoff prompt
 
@@ -195,11 +195,10 @@ Live spot-check, usage CSV import, price-change alerts, embeddable widget, launc
 
 ## Remaining blockers (in order)
 
-1. Commit the review-pass changes (after final `npm run verify` and E2E) with Conventional Commit messages.
-2. Create a public GitHub repo `metersift` and push the real history; confirm CI green; add commits on at least 4 more distinct calendar days with real work.
-3. Create Supabase project, run `supabase/migrations/0001_init.sql`, run `npm run smoke:supabase` until `success`.
-4. Configure an LLM provider key + catalog model, set the provider-console limit, run live prompt experiments (including a breaking input), update `PROMPTS.md` and `RETRO.md` Q3.
-5. Configure Resend (`RESEND_API_KEY`, `EMAIL_FROM`) and verify a real report email.
-6. Deploy to Vercel with exact env names (`docs/PRODUCTION_SETUP.md`), run deployed E2E/Lighthouse/security spot checks, update README with URL/screenshots + demo video.
-7. Hold 3 real customer conversations, write `CUSTOMER_CONVERSATIONS.md`; finish `RETRO.md` self-ratings and remaining `BUILD_LOG.md` days/hours.
-8. Fill/submit the Google Form (user only) before 2026-12-21 23:59 IST.
+1. Create a public GitHub repo `metersift` and push the real history (16 local commits, all 2026-12-16); confirm CI green; add commits on at least 4 more distinct calendar days with real work.
+2. Create Supabase project, run `supabase/migrations/0001_init.sql`, run `npm run smoke:supabase` until `success`.
+3. Configure an LLM provider key + catalog model, set the provider-console limit, run live prompt experiments (including a breaking input), update `PROMPTS.md` and `RETRO.md` Q3.
+4. Configure Resend (`RESEND_API_KEY`, `EMAIL_FROM`) and verify a real report email.
+5. Deploy to Vercel with exact env names (`docs/PRODUCTION_SETUP.md`), run deployed E2E/Lighthouse/security spot checks, update README with URL/screenshots + demo video.
+6. Hold 3 real customer conversations, write `CUSTOMER_CONVERSATIONS.md`; finish `RETRO.md` self-ratings and remaining `BUILD_LOG.md` days/hours.
+7. Fill/submit the Google Form (user only) before 2026-12-21 23:59 IST.
