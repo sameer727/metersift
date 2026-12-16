@@ -1,12 +1,12 @@
 # Pricing Sources
 
 Every price in the engine lives in `lib/pricing/catalog.ts` and traces to an official vendor pricing page below.
-Catalog version: **2026.12.16.1** · Prices checked on **2026-12-16** (UTC). All amounts are USD per 1,000,000 tokens, list price, excluding taxes.
+Catalog version: **2026.12.16.2** · Prices checked on **2026-12-16** (UTC). All amounts are USD per 1,000,000 tokens, list price, excluding taxes.
 The catalog is machine-validated with `npm run validate:pricing` (`lib/pricing/validate-catalog.ts`): duplicates, unit-wrong or non-integer micro-USD prices, cache-read prices not cheaper than input, batch discounts that are missing, wrong or claimed for providers that do not publish one, missing or off-host sources, invalid tiers/quality levels, undocumented preview models, and drift against this file and `MODEL_TIERS.md` all fail the check.
 
 **Availability classes used in this file and the catalog:**
 
-- **public** — generally available at the listed price (21 of 22 catalog models).
+- **public** — generally available at the listed price (22 of 23 catalog models).
 - **preview** — publicly listed but vendor-marked preview, may change or be withdrawn: `groq-qwen3.8-27b` only; flagged in catalog `availability`, conditions, `MODEL_TIERS.md` and the UI.
 - **enterprise / contact sales** (excluded, no public price): Groq Llama 3.1 8B and Llama 3.3 70B.
 - **deprecated / superseded** (excluded to keep the option set current): older Anthropic models listed on the pricing page (Fable 5.1, Fable 5, Haiku 4.5, Sonnet 5/4.6/4.5, Opus 5/4.8/4.7/4.6/4.5) and older Gemini 3.x Flash models.
@@ -66,8 +66,11 @@ Source: https://cloud.google.com/vertex-ai/generative-ai/pricing — Gemini plat
 - gemini-4-hydrogen: input $1.50 / output $7.50 -- https://cloud.google.com/vertex-ai/generative-ai/pricing -- checked 2026-12-16
 - gemini-4-hydrogen prompt caching: read $0.075 / write $1.875 (effective January 12, 2027) -- https://cloud.google.com/vertex-ai/generative-ai/pricing -- checked 2026-12-16
 - gemini-4-hydrogen batch (50% off): input $0.75 / output $3.75 -- https://cloud.google.com/vertex-ai/generative-ai/pricing -- checked 2026-12-16
+- gemini-3.1-flash-lite: input $0.25 / output $1.50 (text; audio input $0.50 not modelled) -- https://ai.google.dev/gemini-api/docs/pricing -- checked 2026-12-16
+- gemini-3.1-flash-lite prompt caching: read $0.025 / write N/A (storage $1.00 per 1M tokens/hour, not modelled) -- https://ai.google.dev/gemini-api/docs/pricing -- checked 2026-12-16
+- gemini-3.1-flash-lite batch (50% off, text): input $0.125 / output $0.75 -- https://ai.google.dev/gemini-api/docs/pricing -- checked 2026-12-16
 
-Conditions modelled: Global region. The Gemini 4 Argon (and Carbon) list price changed on December 1, 2026 from $2/$10 to $4/$20; the catalog uses the December 1, 2026 price because audits run after that date. Priority tier (1.8×) is not modelled. Gemini 3.x Flash models also appear on the page (introductory pricing through December 31, 2026) and are not included to keep one model family per provider tier.
+Conditions modelled: Global region. The Gemini 4 Argon (and Carbon) list price changed on December 1, 2026 from $2/$10 to $4/$20; the catalog uses the December 1, 2026 price because audits run after that date. Priority tier (1.8×) is not modelled. Gemini 3.1 Flash-Lite uses Gemini Developer API text pricing ($0.25/$1.50 paid, batch $0.125/$0.75, cache read $0.025; audio input and cache storage not modelled). Its free tier is free of charge while free-tier content may be used to improve Google products; paid-tier content is not used. The app reserves at paid rates so the daily cap holds even if the key is upgraded. Verification note: on 2026-12-16 a new Google Cloud project's API key received HTTP 429 free-tier limit 0 for Gemini 4 Neon/Carbon and timed out on Gemini 4 Hydrogen, while `gemini-3.1-flash-lite` completed Interactions API and full structured-output requests reliably; `gemini-3.5-flash-lite` returned transient 503 high-demand responses. See docs/source/provider-research-2026-12-16.md.
 
 ## DeepSeek
 

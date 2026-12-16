@@ -34,13 +34,13 @@ describe("pricing catalog validator: the real catalog", () => {
     expect(result.errors).toEqual([]);
     expect(result.ok).toBe(true);
     expect(result.stats).toEqual({
-      models: 22,
+      models: 23,
       providers: 7,
       openWeight: 9,
       preview: 1,
-      withCacheRead: 17,
+      withCacheRead: 18,
       withCacheWrite: 10,
-      withBatch: 14,
+      withBatch: 15,
     });
   });
 
