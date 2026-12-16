@@ -125,6 +125,8 @@ end;
 $$;
 
 revoke all on function public.reserve_llm_budget(date, bigint, bigint) from public;
+-- Only the server-side service role may call the budget reservation function.
+grant execute on function public.reserve_llm_budget(date, bigint, bigint) to service_role;
 
 -- Lock everything down: RLS on, no policies for anon/authenticated.
 alter table public.audits enable row level security;
