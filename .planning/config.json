@@ -5,11 +5,12 @@
     "research": true,
     "plan_check": true,
     "verifier": true,
-    "auto_advance": false
+    "auto_advance": false,
+    "nyquist_validation": true,
+    "ai_integration_phase": true
   },
   "planning": {
     "commit_docs": true
   },
-  "project_code": "meterline-cost-optimizer",
-  "project_root": "C:/Users/Lenovo/spendlens"
+  "project_code": "meterline-cost-optimizer"
 }

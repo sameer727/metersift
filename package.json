@@ -17,6 +17,7 @@
     "test:e2e": "playwright test",
     "validate:pricing": "node scripts/validate-pricing.mjs",
     "smoke:supabase": "node scripts/smoke-supabase.mjs",
+    "qa:layout": "node scripts/qa-layout.mjs",
     "verify": "npm run lint && npm run typecheck && npm run test && npm run validate:pricing && npm run build"
   },
   "dependencies": {
@@ -48,7 +49,6 @@
     "prettier": "3.10.3",
     "tailwindcss": "4.3.5",
     "typescript": "5.9.3",
-    "vite": "8.4.4",
     "vite": "8.4.4",
     "vitest": "5.1.2"
   },
