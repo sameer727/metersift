@@ -86,7 +86,12 @@ Deployed-URL Lighthouse scores must be measured after deployment; these are loca
 
 ## Layout and runtime audit
 
-`node scripts/qa-layout.mjs http://127.0.0.1:3000` walks 9 screens at 1280 px and 390 px (18 renders) and reports horizontal overflow, undersized targets, heading outline, console errors, page errors and failed requests. Last run: **0 overflow, 0 console errors, 0 page errors, 0 failed requests** across all 18 renders.
+`npm run qa:layout -- http://127.0.0.1:3000` (or `node scripts/qa-layout.mjs http://127.0.0.1:3000`) walks **11 screens at 1280 px and 390 px = 22 renders** and emits a JSON `summary` with `expectedStates`, `inspectedStates`, `missingStates`, `failedNavigations`, `failedStates`, `horizontalOverflow`, `consoleErrors`, `browserErrors` (page errors), `unexpectedNetworkFailures` and `smallTargets`. It runs a `/api/health` preflight first and **exits 1 whenever zero or fewer than the expected 22 states are inspected, or any hard failure counter is non-zero** (a failed run can never look like `0` errors). The intentional 404 state logs one Chromium resource-console message per viewport, reported separately as `expected404ConsoleErrors` (2). Screens: landing, audit step 1, audit step 2 (parsed), audit step 3 (review), results, share, example, methodology, privacy, not-found (HTTP 404 + heading), audit parser-fallback (mocked structured intake failure showing fallback UI). The server must be running (`npm run build && npm run start -- -p 3000` with `AI_PROVIDER=mock`).
+
+Last observed results (2026-12-16 recovery pass):
+
+- With local production build running: **exit 0, `22/22 states inspected`**, `horizontalOverflow: 0`, `consoleErrors: 0`, `browserErrors: 0`, `failedNavigations: 0`, `failedStates: 0`, `unexpectedNetworkFailures: 0`, `expected404ConsoleErrors: 2`, `smallTargets: 181` (reported, not a gate).
+- With no server running: **exit 1, `inspectedStates: 0 / expectedStates: 22`**, preflight failed navigation reported.
 
 ## What the automated tests do not cover
 

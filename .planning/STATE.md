@@ -16,50 +16,65 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-16)
 See: `.planning/REQUIREMENTS.md` (updated 2026-12-16, 45 requirement groups)
 See: `.planning/ROADMAP.md` (updated 2026-12-16, 6 day-phases)
-See: `docs/DISCOVERY.md` (findings, conflicts, skills audit, credentials, blockers)
+See: `.planning/HANDOFF.md` (recovery handoff, updated 2026-12-16)
+See: `docs/RECOVERY_REPORT.md` (failed-command / failed-edit investigation)
+See: `docs/RELEASE_READINESS_REPORT.md` (status: PRODUCTION VERIFICATION PENDING)
+See: `docs/ASSIGNMENT_COMPLIANCE_AUDIT.md` (requirement-by-requirement evidence)
 
 **Core value:** Trustworthy, defensible LLM API savings numbers — sourced prices, deterministic math, no double-counting.
-**Current focus:** Phase 3 — Premium frontend and report
+**Current focus:** Local baseline verified after recovery; production deployment and user-owned deliverables pending.
 
 ## Current Position
 
-Phase: 4 of 5 (quality gates) — audit fixes and content docs complete; deployment blocked on credentials
-Plan: discovery deliverable complete, awaiting user review
-Status: 99 unit/integration tests + 10 E2E runs green; Lighthouse local (mobile) 95-100 across pages; security audit fixed 5 must-fix + 5 should-fix; docs written. Blocked on deployment credentials, real conversations, real hours, calendar days.
-Last activity: 2026-12-16 — Phase 4 quality gates: security/ponytail audit (expired-audit share/lead, Supabase dedupe recursion, share race, rate-limit pruning, IP header, dead table), a11y fix on definition lists, Recharts replaced by native bars (results Lighthouse 84-85 to 95-96), favicon added, CodeRabbit CLI attempted (WebSocket dropped twice; recorded incomplete), README/ARCHITECTURE/TESTS/GTM/UNIT_ECONOMICS/METRICS/LANDING_COPY written, submission checklist added. Visual inspection unavailable (look_at_image).
+Phase: 4 of 5 (quality gates) — independent audit fixes and docs complete locally; deployment blocked on credentials.
+Last verified Git commit before recovery fixes: `d17f0d1` (`docs: add release readiness report...`).
+Recovery fix commit: `be6a140` (`fix(tooling): repair Vitest ESM config, duplicate vite key and layout audit gate`). A docs commit adding this file/recovery report follows it; check `git log --oneline -5` and `git status --short`.
+Working tree: clean after the recovery docs commit; branch `main`; no git remote yet.
+Last activity: 2026-12-16 — recovery pass: investigated Vitest `configLoader: 'native'` warning (fixed by `vitest.config.mts`), removed duplicate `vite` key in package.json, confirmed `tests/unit/security/http.test.ts` already contains the intended proxied-host regression test (no partial edits), hardened `scripts/qa-layout.mjs` (explicit expected/inspected counts, failure exit codes, 11 screens × 2 viewports = 22 renders) and re-ran all gates. GSD health repaired config warnings W008/W016.
 
-Progress: [████████░░] 80%
+## Verification Snapshot (2026-12-16, local)
+
+- `npm test`: **17 files, 169 tests passed**; `npx vitest run tests/unit/security/http.test.ts`: 4 passed.
+- `npm run test:e2e` / `npx playwright test`: **12 passed** (6 journeys × desktop Chromium + Pixel 7).
+- `npm run validate:pricing`: `ok: true` (22 models, 7 providers, 1 preview warning, 0 errors).
+- `npm run lint`, `npm run typecheck`, `npm run format:check`, `npm run build`: pass.
+- `node scripts/qa-layout.mjs http://127.0.0.1:3000` against the local production build: **exit 0, 22/22 states inspected**, 0 horizontal overflow, 0 console errors (2 expected 404 navigation console errors tracked separately), 0 browser errors, 0 failed navigations/states, 0 unexpected network failures.
+- `node scripts/qa-layout.mjs` with no server: **exit 1, 0/22 inspected, preflight failure** (proves zero states is never a pass).
+- Commit cadence: **16→18 commits, all dated 2026-12-16 = 1 of ≥5 distinct calendar days.**
 
 ## Critical Facts
 
-- **Official brief is NOT the "SpendLens" seat-audit spec in the kickoff prompt.** Official product: Meterline "LLM Cost Optimizer" (API token cost). PDF overrides prompt per user instruction.
+- **Official brief is NOT the "SpendLens" seat-audit spec in the kickoff prompt.** Official product: Meterline "LLM Cost Optimizer" (API token cost). PDF overrides kickoff prompt.
 - **Deadline:** 2026-12-21 23:59 IST. Today: 2026-12-16.
-- **Model landscape as of 2026-12-16 is newer than training data.** All prices/models verified live from official pages; snapshots saved in `docs/source/pricing-probes-2026-12-16/`.
-- **GSD dispatch tool unavailable** in this harness (`gsd_dispatch` not found). Planning files maintained directly.
+- **Product name:** MeterSift (client/brief company: Meterline; project: LLM Cost Optimizer).
+- **Model landscape as of 2026-12-16 is newer than training data.** Prices verified from official pages; extracts in `docs/source/pricing-probes-2026-12-16/`; validator keeps catalog/docs in sync.
+- **GSD dispatch tool unavailable** in this harness (`gsd_dispatch` not found); planning files maintained directly. GSD health via `node ~/.free-pi/agent/gsd-core/bin/gsd-tools.cjs query validate.health` returns `degraded` only for W006 (no phase-1/2 directories; phases tracked inline) and W019 (`SUBMISSION_CHECKLIST.md` non-canonical but intentionally kept).
+
+## Key Decisions (current)
+
+1. Next.js 16 App Router + React 19 + TypeScript 5.9 strict + Tailwind 4; Vitest 5 + Playwright 1.66; Vercel; GitHub Actions.
+2. LLM only for intake parsing (provider-agnostic: anthropic | openai | mock); cost math and explanations deterministic in `lib/audit-engine` with integer micro-USD BigInt math.
+3. Levers in fixed order: downgrade → prompt caching → batch → routing (40% default) → committed capacity (flat 20%, applied last). Marginal lever savings sum exactly to total savings.
+4. Spend cap: per-call strict upper-bound reservation (prompt UTF-8 bytes + 64 framing tokens at configured catalog model price + 1,024 output tokens) in shared DB ledger; production fails closed (`budget_unavailable`) without Supabase when a live provider is configured.
+5. Charts are hand-built HTML/CSS bars (Recharts removed after Lighthouse regression); results page has an interactive simulator using the same engine.
+6. `vitest.config.mts` (explicit ESM) replaces `vitest.config.ts` so Vite 8's native config loader emits no warning.
+7. Cadence: real-day cadence Dec 16–21 (no faked timestamps).
 
 ## Blockers / User-Owned Tasks
 
-| Item                                                                                                        | Owner                                              | Needed by                                    |
-| ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------- | -------------------------------------------- |
-| 3 real customer conversations (10-15 min, people paying for LLM APIs)                                       | User                                               | Day 5 (Dec 20) for CUSTOMER_CONVERSATIONS.md |
-| Account credentials: hosting (Vercel), DB (Supabase/Neon), email (Resend), LLM API key with $5/day hard cap | User                                               | Day 3 (Dec 18)                               |
-| Public GitHub repo + push                                                                                   | User                                               | Day 1-2                                      |
-| Real hours worked per day for BUILD_LOG.md                                                                  | User                                               | Daily                                        |
-| Demo video recording + screenshots of deployed app                                                          | User (agent can prep script)                       | Day 5-6                                      |
-| Google Form submission                                                                                      | User only (explicit authorization)                 | Dec 21                                       |
-| Commits on >= 5 distinct calendar days                                                                      | Real calendar work Dec 16-21 (no faked timestamps) | Dec 21                                       |
-
-## Decisions Made
-
-1. Stack: Next.js 16 (App Router) + React 19 + TypeScript 5.9 strict + Tailwind 4 + Recharts; Vitest + Playwright; Vercel; GitHub Actions. Approved by user.
-2. Product name: **MeterSift** (TokenTally, TokenTrim, LLMeter, MeterLens, PromptBill all conflicted in the LLM-cost niche).
-3. LLM intake: provider-agnostic adapter (anthropic | openai | mock) via env; credentials still pending.
-4. Storage/email: local adapters now; Supabase + Resend when credentials arrive.
-5. Cadence: real-day cadence Dec 16–21 (no faked timestamps).
-6. Cost engine uses integer micro-USD BigInt math; lever order downgrade → caching → batch → routing → committed capacity; committed = flat 20% off last.
-7. Charts are hand-built HTML/CSS bars instead of Recharts: Recharts kept the results page borderline on Lighthouse mobile (84–85, TBT ~500 ms). Removing it lifted results to 95–97 with a11y 100. Recharts uninstalled.
-8. Favicon/icon added (dip of the old code: 404 favicon dropped Best Practices to 96).
+| Item                                                                                                         | Owner                             | Needed by         |
+| ------------------------------------------------------------------------------------------------------------ | --------------------------------- | ----------------- |
+| Public GitHub repo `metersift` + push + CI green                                                             | User                              | ASAP              |
+| Supabase project + run `supabase/migrations/0001_init.sql` + `npm run smoke:supabase` = success              | User                              | Day 2–3           |
+| LLM API key + catalog model + provider-console limit + live prompt experiments (`PROMPTS.md`, `RETRO.md` Q3) | User                              | Day 3             |
+| Resend key + verified `EMAIL_FROM` + live email check                                                        | User                              | Day 3             |
+| Vercel deploy + deployed Lighthouse/security checks + deployed screenshots + demo video                      | User                              | Day 4–5           |
+| 3 real customer conversations → `CUSTOMER_CONVERSATIONS.md` (template only today)                            | User                              | Dec 20            |
+| Real hours for `BUILD_LOG.md` Day 1 and Days 2–6 entries                                                     | User                              | Daily             |
+| Finish `RETRO.md` Q3 + self-ratings                                                                          | User                              | Dec 20            |
+| Commits on ≥5 distinct calendar days (currently 1 of 5: Dec 16)                                              | Real work Dec 17–20               | Dec 21            |
+| Google Form submission                                                                                       | User only (agent must not submit) | Dec 21, 23:59 IST |
 
 ## Next Step
 
-Day 2 (Dec 17): deploy to Vercel once credentials exist, apply Supabase migration, live smoke + Lighthouse, live LLM prompt experiments, verify email. Then real conversations, demo video, RETRO, BUILD_LOG days 2-6, Google Form (user). See .planning/SUBMISSION_CHECKLIST.md.
+Next executable task: once the user supplies credentials/accounts, deploy in this order — (1) push to public GitHub and confirm CI green; (2) run Supabase migration and `npm run smoke:supabase` to `success`; (3) configure LLM key + model + console limit and run live prompt experiments; (4) verify Resend; (5) deploy to Vercel with env names from `docs/PRODUCTION_SETUP.md`; (6) run deployed E2E/Lighthouse/security spot checks and update README/screenshots; (7) finish real conversations, RETRO, BUILD_LOG days/hours; (8) user submits Google Form. Do not restart discovery or repeat the independent audit; full details in `.planning/HANDOFF.md`.
