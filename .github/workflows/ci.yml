@@ -40,6 +40,9 @@ jobs:
       - name: Unit tests
         run: npm run test
 
+      - name: Pricing catalog validation
+        run: npm run validate:pricing
+
       - name: Production build
         run: npm run build
         env:
