@@ -154,12 +154,24 @@ export function calculateLineCost(params: LineCostParams): LineCostBreakdown {
     writeCost = tokenCostMicroUsd(cachedPrefixPerRequest, toBigInt(cacheWrite));
   }
 
-  const afterCaching = cachingApplied
+  let afterCaching = cachingApplied
     ? sliceCost(requests, inputTokens, outputTokens, std, true, prefixBp) + writeCost
     : standardCost;
 
+  // A lever must never make the bill more expensive. When the one-off cache-write
+  // cost outweighs the cache-read saving (for example a single request per month),
+  // caching is not claimed at all and the baseline stays at standard pricing.
+  if (cachingApplied && afterCaching >= standardCost) {
+    cachingApplied = false;
+    afterCaching = standardCost;
+    writeCost = 0n;
+    cachingNote =
+      "The one-off cache-write cost would outweigh the cache-read saving at this volume, so caching is not claimed.";
+  }
+
   // ----- Lever 3: batch pricing (applied to the batchable share after caching) -----
   const batchPrices = batchPriceSet(model);
+  const batchableRequests = (requests * batchBp) / 10_000n;
   let batchApplied = false;
   let batchNote = "No batchable share was given, so batch pricing is not applied.";
 
@@ -171,6 +183,8 @@ export function calculateLineCost(params: LineCostParams): LineCostBreakdown {
     batchNote = `No verified batch price is published for ${model.displayName}, so batch savings are not claimed.`;
   } else if (requests === 0n) {
     batchNote = "No requests, so batch pricing is not applied.";
+  } else if (batchableRequests === 0n) {
+    batchNote = "The batchable share rounds to zero requests, so batch pricing is not applied.";
   } else {
     batchApplied = true;
     batchNote = `Applied the published batch price to ${(batchableBp / 100).toFixed(0)}% of requests`;
@@ -178,7 +192,6 @@ export function calculateLineCost(params: LineCostParams): LineCostBreakdown {
 
   let afterBatch = afterCaching;
   if (batchApplied && batchPrices !== null) {
-    const batchableRequests = (requests * batchBp) / 10_000n;
     const standardRequests = requests - batchableRequests;
     const standardSlice = sliceCost(
       standardRequests,
@@ -197,14 +210,19 @@ export function calculateLineCost(params: LineCostParams): LineCostBreakdown {
       prefixBp,
     );
     afterBatch = standardSlice + batchSlice + writeCost;
+    if (afterBatch >= afterCaching) {
+      batchApplied = false;
+      afterBatch = afterCaching;
+      batchNote = "Batch pricing did not reduce cost for this workload, so it is not claimed.";
+    }
   }
 
   return {
     standardMonthlyMicroUsd: Number(standardCost),
     afterCachingMonthlyMicroUsd: Number(afterCaching),
     afterBatchMonthlyMicroUsd: Number(afterBatch),
-    cachingSavingsMicroUsd: afterCaching > standardCost ? 0 : Number(standardCost - afterCaching),
-    batchSavingsMicroUsd: afterBatch > afterCaching ? 0 : Number(afterCaching - afterBatch),
+    cachingSavingsMicroUsd: Number(standardCost - afterCaching),
+    batchSavingsMicroUsd: Number(afterCaching - afterBatch),
     cachingApplied,
     batchApplied,
     cachingNote,
