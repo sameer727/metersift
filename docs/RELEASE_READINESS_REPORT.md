@@ -131,11 +131,13 @@ while preserving Anthropic, OpenAI and mock. No financial-engine logic changed.
   says the AI parser is unavailable instead of claiming the demo parser is active. Explicit mock keeps
   `aiMode: "demo"`.
 - **Evidence observed locally:** `npm test` → **19 files, 191 tests passed** (22 new provider tests);
-  `npm run typecheck`, `npm run lint`, `npm run build` pass; production build succeeds. **Live provider
-  calls not yet run:** starting the dev server and calling `GET /api/health` returned
-  `"aiProvider":"mock","aiLive":false` (rotated keys had not been placed in `.env.local` at that
-  time). `npm run smoke:intake` was verified against the mock server (5/5 cases, `usedMockParser: true`,
-  `liveProviderVerified: false`), which is **not** live-provider evidence.
+  `npm run typecheck`, `npm run lint`, `npm run build`, `npm run format:check` pass; `npx playwright test`
+  → 12 passed; `npm run qa:layout` → 22/22 states. Provider pass committed as `3f31361`; GitHub Actions
+  CI run [49807318182](https://github.com/sameer727/metersift/actions/runs/49807318182) **success** on
+  `3f31361`. **Live provider calls not yet run:** starting the dev server and calling `GET /api/health`
+  returned `"aiProvider":"mock","aiLive":false` (rotated keys had not been placed in `.env.local` at
+  that time). `npm run smoke:intake` was verified against the mock server (5/5 cases,
+  `usedMockParser: true`, `liveProviderVerified: false`), which is **not** live-provider evidence.
 - **Still required before submission:** place rotated Gemini key in `.env.local` / Vercel (never in
   chat), run `npm run smoke:intake` until `liveProviderVerified: true`, record genuine prompt
   experiments in `PROMPTS.md`, configure provider-console backstop, then Supabase, Resend, Vercel,
