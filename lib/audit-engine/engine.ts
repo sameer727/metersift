@@ -113,6 +113,9 @@ function validateWorkloadShape(w: WorkloadInput): string | null {
     return "Repeated-prefix share must be between 0% and 100%.";
   if (!isFiniteNonNegativeInt(w.batchableBp) || w.batchableBp > 10_000)
     return "Batchable share must be between 0% and 100%.";
+  const monthlyTokens = BigInt(w.requestsPerMonth) * BigInt(w.avgInputTokens + w.avgOutputTokens);
+  if (monthlyTokens > 500_000_000_000n)
+    return "Workload line token volume exceeds the supported limit of 500 billion tokens per month.";
   return null;
 }
 
@@ -366,11 +369,14 @@ export function runAudit(input: AuditInput): AuditResult {
       applyBatch: true,
     });
 
-    const afterDowngrade = fullCost.standardMonthlyMicroUsd;
-    const downgradeSavings = currentCost - afterDowngrade;
-    const cachingSavings = afterDowngrade - fullCost.afterCachingMonthlyMicroUsd;
-    const batchSavings = fullCost.afterCachingMonthlyMicroUsd - fullCost.afterBatchMonthlyMicroUsd;
-    const afterBatchCost = fullCost.afterBatchMonthlyMicroUsd;
+    // Chain every lever from the previous step so the reported levers always sum
+    // to total savings exactly (no double counting, no negative step savings).
+    const downgradeSavings = Math.max(0, currentCost - fullCost.standardMonthlyMicroUsd);
+    const afterDowngrade = currentCost - downgradeSavings;
+    const cachingSavings = Math.max(0, afterDowngrade - fullCost.afterCachingMonthlyMicroUsd);
+    const afterCaching = afterDowngrade - cachingSavings;
+    const batchSavings = Math.max(0, afterCaching - fullCost.afterBatchMonthlyMicroUsd);
+    const afterBatchCost = afterCaching - batchSavings;
 
     // ---- Step 4: routing a share of easy requests to the cheapest capable small model ----
     let routerModel: ModelCatalogEntry | null = null;

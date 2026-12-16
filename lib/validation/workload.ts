@@ -8,6 +8,12 @@ export const VALIDATION_LIMITS = {
   maxWorkloads: 20,
   maxRequestsPerMonth: 1_000_000_000,
   maxTokensPerRequest: 2_000_000,
+  /**
+   * Requests × (input + output tokens) per line. 500 billion tokens/month is far
+   * beyond any real workload and keeps every cost total (plus ×12 annualised,
+   * ×20 lines) inside JavaScript's safe-integer range for exact micro-USD sums.
+   */
+  maxMonthlyTokensPerLine: 500_000_000_000,
   maxBp: 10_000,
 } as const;
 
@@ -58,6 +64,16 @@ export const auditInputSchema = z
         });
       }
       seen.add(workload.id);
+
+      const monthlyTokens =
+        workload.requestsPerMonth * (workload.avgInputTokens + workload.avgOutputTokens);
+      if (monthlyTokens > VALIDATION_LIMITS.maxMonthlyTokensPerLine) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["workloads", index, "requestsPerMonth"],
+          message: `This line implies more than ${VALIDATION_LIMITS.maxMonthlyTokensPerLine / 1e9} billion tokens per month. Check the request count and token sizes.`,
+        });
+      }
 
       const model = getModelPricing(workload.modelId);
       if (!model) {
