@@ -10,7 +10,7 @@ import type {
 import { PROVIDER_IDS } from "./types";
 
 export const PRICING_CHECKED_AT = "2026-12-16";
-export const PRICING_CATALOG_VERSION = "2026.12.16.1";
+export const PRICING_CATALOG_VERSION = "2026.12.16.2";
 
 /** USD per 1M tokens → integer micro-USD per 1M tokens. */
 const usd = (dollarsPerMillion: number): number => Math.round(dollarsPerMillion * 1_000_000);
@@ -64,6 +64,7 @@ const ALL_STRONG = quality("strong", "strong", "strong", "strong", "strong", "st
 const SOURCE_OPENAI = "https://platform.openai.com/docs/pricing";
 const SOURCE_ANTHROPIC = "https://www.anthropic.com/pricing";
 const SOURCE_GOOGLE = "https://cloud.google.com/vertex-ai/generative-ai/pricing";
+const SOURCE_GOOGLE_DEVELOPER = "https://ai.google.dev/gemini-api/docs/pricing";
 const SOURCE_DEEPSEEK = "https://api-docs.deepseek.com/quick_start/pricing";
 const SOURCE_MISTRAL_LARGE = "https://docs.mistral.ai/models/mistral-large-4-0";
 const SOURCE_MISTRAL_SMALL = "https://docs.mistral.ai/models/mistral-small-4-0-26-03";
@@ -294,6 +295,26 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
     conditions: [
       "Global region Standard tier; Non-global region is 1.1×. Batch/Deferred is 50% of Standard.",
       "Cache write price ($1.875/1M) is published as effective January 12, 2027; modelled as charged today.",
+    ],
+    quality: quality("capable", "strong", "strong", "capable", "capable", "light"),
+    capabilities: ["chat", "prompt_caching", "batch_api"],
+  },
+  {
+    modelId: "gemini-3.1-flash-lite",
+    availability: "public",
+    displayName: "Gemini 3.1 Flash-Lite",
+    provider: "google",
+    providerTier: "small",
+    openWeight: false,
+    contextWindowTokens: 1_048_576,
+    standard: price(0.25, 1.5, 0.025, null),
+    batch: batch(0.125, 0.75),
+    sourceUrl: SOURCE_GOOGLE_DEVELOPER,
+    checkedAt: CHECKED,
+    conditions: [
+      "Gemini Developer API (Google AI Studio) Standard tier, paid text price: $0.25 input / $1.50 output per 1M tokens; output includes thinking tokens. Audio input is $0.50/1M and is not modelled; workloads are assumed text.",
+      "Free tier is available with input/output free of charge, but free-tier content may be used to improve Google products; the app still reserves at paid rates so the $5/day cap holds if the key is upgraded.",
+      "Batch tier is 50% of Standard for text ($0.125 input / $0.75 output). Context caching is $0.025/1M cached input plus $1.00/1M tokens/hour storage; storage is not modelled in token pricing.",
     ],
     quality: quality("capable", "strong", "strong", "capable", "capable", "light"),
     capabilities: ["chat", "prompt_caching", "batch_api"],

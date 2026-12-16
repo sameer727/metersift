@@ -55,8 +55,11 @@ export const intakeExtractionSchema = z
  * JSON Schema for providers with native structured output (Google Gemini).
  * This mirrors the Zod contract above; every response is still validated with
  * `validateIntakeOutput` in code because not every JSON Schema constraint
- * (cross-field provider/model matching, string trims/lengths) is enforced by
- * the model API.
+ * (cross-field provider/model matching, numeric bounds, string trims/lengths,
+ * array length limits) is sent to the model API. Google's Interactions API
+ * rejected large integer bounds and nested array length limits with a
+ * "constraint that has too many states for serving" 400, so only the shape,
+ * required fields and enums are sent; Zod enforces the bounds after the call.
  */
 export function buildIntakeResponseJsonSchema(): Record<string, unknown> {
   return {
@@ -64,7 +67,6 @@ export function buildIntakeResponseJsonSchema(): Record<string, unknown> {
     properties: {
       workloads: {
         type: "array",
-        maxItems: MAX_EXTRACTED_WORKLOADS,
         items: {
           type: "object",
           properties: {
@@ -74,13 +76,13 @@ export function buildIntakeResponseJsonSchema(): Record<string, unknown> {
               type: "string",
               enum: PRICING_CATALOG.map((model) => model.modelId),
             },
-            requestsPerMonth: { type: "integer", minimum: 0, maximum: 1_000_000_000 },
-            avgInputTokens: { type: "integer", minimum: 0, maximum: 2_000_000 },
-            avgOutputTokens: { type: "integer", minimum: 0, maximum: 2_000_000 },
+            requestsPerMonth: { type: "integer" },
+            avgInputTokens: { type: "integer" },
+            avgOutputTokens: { type: "integer" },
             taskType: { type: "string", enum: [...TASK_TYPES] },
             qualityRequirement: { type: "string", enum: [...QUALITY_REQUIREMENTS] },
-            repeatedPrefixBp: { type: "integer", minimum: 0, maximum: 10_000 },
-            batchableBp: { type: "integer", minimum: 0, maximum: 10_000 },
+            repeatedPrefixBp: { type: "integer" },
+            batchableBp: { type: "integer" },
             inferred: {
               type: "array",
               items: { type: "string", enum: [...EXTRACTED_FIELDS] },
@@ -104,7 +106,6 @@ export function buildIntakeResponseJsonSchema(): Record<string, unknown> {
       },
       notes: {
         type: "array",
-        maxItems: 10,
         items: { type: "string" },
       },
     },

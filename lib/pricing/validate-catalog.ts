@@ -55,7 +55,7 @@ export interface PricingCatalogMeta {
 export const EXPECTED_SOURCE_HOSTS: Record<ProviderId, string[]> = {
   openai: ["platform.openai.com"],
   anthropic: ["www.anthropic.com"],
-  google: ["cloud.google.com"],
+  google: ["cloud.google.com", "ai.google.dev"],
   deepseek: ["api-docs.deepseek.com"],
   mistral: ["docs.mistral.ai", "mistral.ai"],
   groq: ["console.groq.com"],

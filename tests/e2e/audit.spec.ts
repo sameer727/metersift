@@ -220,7 +220,7 @@ test.describe("MeterSift end-to-end journeys", () => {
     await page.goto("/methodology");
     const table = page.getByRole("table", { name: /Per-model list prices/i });
     await expect(table).toBeVisible();
-    await expect(table.getByRole("row")).toHaveCount(23); // header + 22 models
+    await expect(table.getByRole("row")).toHaveCount(24); // header + 23 models
     await expect(table.getByText("groq-qwen3.8-27b")).toBeVisible();
     await expect(table.getByText("Preview", { exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: /platform\.openai\.com/ }).first()).toBeVisible();

@@ -18,7 +18,7 @@ Every placement below rests on public vendor documentation fetched during the su
 
 - **Anthropic** — https://www.anthropic.com/pricing describes the models: Fable 5.2 "Next generation intelligence for long-running agents"; Opus 5.5 "Daily driver for agentic coding and enterprise work"; Sonnet 5.5 "High-performance model for coding and agents"; Haiku 5.5 "Fastest, most cost-efficient model".
 - **OpenAI** — https://platform.openai.com/docs/pricing lists the current family under "Flagship models" (GPT-6.3 Astra, GPT-6.2 Sol, GPT-6.1 Terra, GPT-6 Luna) with a clear price ladder ($8/$40 → $2/$10 → $1/$5 → $0.10/$0.50).
-- **Google** — https://cloud.google.com/vertex-ai/generative-ai/pricing lists the Gemini 4 family (Argon, Carbon, Neon, Hydrogen) with price ladder Argon/Carbon $4/$20 → Neon $3/$15 → Hydrogen $1.5/$7.5.
+- **Google** — https://cloud.google.com/vertex-ai/generative-ai/pricing lists the Gemini 4 family (Argon, Carbon, Neon, Hydrogen) with price ladder Argon/Carbon $4/$20 → Neon $3/$15 → Hydrogen $1.5/$7.5. Gemini 3.1 Flash-Lite is positioned on the Gemini Developer API pricing page (https://ai.google.dev/gemini-api/docs/pricing) as a cost-efficient high-volume model at $0.25/$1.50 (text), and is the live free-tier model in this deployment.
 - **DeepSeek** — https://api-docs.deepseek.com/quick_start/pricing lists deepseek-v4-pro and deepseek-flash; the page describes deepseek-flash as the updated V4.1-Flash with improved agent capabilities at 1/4 the price of V4 Pro.
 - **Mistral** — model pages: Mistral Large 4 ("state-of-the-art among open weights on cybersecurity, finance, and manufacturing", 1M context, $0.70/$2.10); Mistral Small 4 ($0.15/$0.60, 256K); Ministral 3 3B ($0.10/$0.10, 256K).
 - **Groq** — https://console.groq.com/docs/models calls GPT-OSS 120B "OpenAI's flagship open-weight language model with 120 billion parameters, built [with] browser search and code execution, and reasoning capabilities"; GPT-OSS 20B is its smaller sibling; Qwen3.8 27B is a preview model.
@@ -50,6 +50,7 @@ There is no single public benchmark covering every Dec 2026 model on all six tas
 | gemini-4-argon              | Google    | flagship      | frontier | frontier      | frontier | frontier | frontier | frontier |
 | gemini-4-neon               | Google    | mid           | strong   | strong        | strong   | strong   | strong   | strong   |
 | gemini-4-hydrogen           | Google    | small         | capable  | strong        | strong   | capable  | capable  | light    |
+| gemini-3.1-flash-lite       | Google    | small         | capable  | strong        | strong   | capable  | capable  | light    |
 | deepseek-v4-pro             | DeepSeek  | flagship      | frontier | frontier      | frontier | frontier | frontier | frontier |
 | deepseek-flash              | DeepSeek  | small         | strong   | strong        | strong   | capable  | capable  | capable  |
 | mistral-large-4             | Mistral   | flagship      | frontier | frontier      | frontier | frontier | frontier | frontier |
