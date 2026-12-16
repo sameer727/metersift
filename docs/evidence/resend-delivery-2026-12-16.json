@@ -1,0 +1,17 @@
+{
+  "recordedAt": "2026-12-16T15:48:21.828Z",
+  "emails": [
+    {
+      "id": "01a27f61-521b-7a44-bb8c-37912a3db45b",
+      "last_event": "opened",
+      "subject": "Your MeterSift LLM cost audit report",
+      "created_at": "2026-12-16 15:03:34.334000+00"
+    },
+    {
+      "id": "01a27f3f-cd5b-7c99-9a3b-e6e96bd73298",
+      "last_event": "delivered",
+      "subject": "MeterSift Resend connection check",
+      "created_at": "2026-12-16 14:26:57.640000+00"
+    }
+  ]
+}

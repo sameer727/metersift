@@ -2,6 +2,8 @@
 
 Captured 2026-12-16 from the local production build (`npm run build && npm run start`) against `http://127.0.0.1:3000` with `AI_PROVIDER=mock` and the local JSON store. Scripts: `scripts/capture-screenshots.mjs` (images) and `scripts/qa-layout.mjs` (DOM audit).
 
+**Production set:** `docs/screenshots/deployed/` contains 13 captures taken from <https://metersift.vercel.app> on 2026-12-16 (desktop flow 01–10 plus mobile audit step 2, results and share 11–13). See the deployed table below; the live parser occasionally timed out on the mobile capture script, so mobile shots 11–13 use the manual form path (documented in `docs/PRODUCTION_VERIFICATION_2026-12-16.md`).
+
 **Visual inspection status:** `look_at_image` is unavailable on this account (requires a linked GitHub + Freepi account at least 7 days old, or credits), so **no vision model has inspected these screenshots**. They were checked programmatically (11 screens at 1280 px and 390 px = 22 renders: 0 horizontal overflow, 0 console errors, 0 browser errors, 0 failed navigations, 0 unexpected network failures; see `scripts/qa-layout.mjs`) and by Lighthouse mobile audits. A human must still look at them before submission.
 
 ## Committed copies (in `docs/screenshots/`)
@@ -45,4 +47,33 @@ Landing, audit step 1, audit step 2 (parsed lines), audit step 3 (review), resul
 | `/methodology`          | 100         | 100           | 100            | 100 | Includes the 22-model price table                                       |
 | `/results/<private-id>` | 98          | 100           | 100            | 60  | SEO 60 is intentional (`noindex` private report); LCP 2.36 s, TBT 47 ms |
 
-Deployed Lighthouse scores must be measured on the Vercel URL before submission; see `docs/PRODUCTION_SETUP.md` §6.
+Deployed Lighthouse was measured on <https://metersift.vercel.app> on 2026-12-16 (Lighthouse 12.8.2, mobile, reports in `docs/lighthouse/`):
+
+| Route                   | Performance | Accessibility | Best Practices | SEO | Notes                                         |
+| ----------------------- | ----------- | ------------- | -------------- | --- | --------------------------------------------- |
+| `/`                     | 100         | 100           | 100            | 100 |                                               |
+| `/audit`                | 99          | 100           | 100            | 100 |                                               |
+| `/example`              | 99          | 100           | 100            | 100 |                                               |
+| `/methodology`          | 98          | 100           | 100            | 100 | 23-model price table                          |
+| `/results/<private-id>` | 96          | 100           | 100            | 60  | SEO 60 intentional (`noindex` private report) |
+| `/share/<public-id>`    | 99          | 100           | 100            | 100 |                                               |
+
+## Deployed capture set (`docs/screenshots/deployed/`)
+
+| File                         | Route                                | Viewport          | State                                |
+| ---------------------------- | ------------------------------------ | ----------------- | ------------------------------------ |
+| `01-landing-desktop.png`     | `/`                                  | 1366 × 900        | Landing                              |
+| `02-audit-step1-desktop.png` | `/audit`                             | 1366 × 900        | Step 1 with live text entry          |
+| `03-audit-step2-desktop.png` | `/audit`                             | 1366 × 900        | Step 2 live AI parse, inferred marks |
+| `04-audit-step3-desktop.png` | `/audit`                             | 1366 × 900        | Step 3 review                        |
+| `05-results-desktop.png`     | `/results/<private-id>`              | 1366 × 900        | Full results report                  |
+| `06-share-desktop.png`       | `/share/<public-id>`                 | 1366 × 900        | Public share page                    |
+| `07-og-image.png`            | `/share/<public-id>/opengraph-image` | 1200 × 630        | Dynamic OG image                     |
+| `08-example-desktop.png`     | `/example`                           | 1366 × 900        | Example report                       |
+| `09-methodology-desktop.png` | `/methodology`                       | 1366 × 900        | Methodology + price table            |
+| `10-landing-mobile.png`      | `/`                                  | 390 × 844 (DPR 2) | Landing mobile                       |
+| `11-audit-step2-mobile.png`  | `/audit`                             | 390 × 844 (DPR 2) | Step 2 via manual-form path          |
+| `12-results-mobile.png`      | `/results/<private-id>`              | 390 × 844 (DPR 2) | Results mobile                       |
+| `13-share-mobile.png`        | `/share/<public-id>`                 | 390 × 844 (DPR 2) | Share mobile                         |
+
+Demo recording: `docs/demo/metersift-demo.webm` (1280 × 720 screen capture of the live production flow; no audio; script in `docs/DEMO_SCRIPT.md`). **Not watched back or visually reviewed by the agent.**

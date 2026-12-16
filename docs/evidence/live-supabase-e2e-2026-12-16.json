@@ -1,0 +1,154 @@
+{
+  "recordedAt": "2026-12-16T15:48:21.826Z",
+  "command": "node .data/live-supabase-e2e.mjs (against local production build with live Supabase/Resend/Google)",
+  "note": "Test records cleaned up after the run; 2099-01-01 budget test row deleted; actual llm_spend ledger retained.",
+  "passed": 29,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "audit_create_201",
+      "pass": true,
+      "detail": "status=201"
+    },
+    {
+      "name": "audit_persisted_supabase",
+      "pass": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "audit_expiry_about_180d",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "audit_result_present",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "audit_get_private_200",
+      "pass": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "audit_contains_pii_label_for_owner",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "audit_unknown_404",
+      "pass": true,
+      "detail": "status=404"
+    },
+    {
+      "name": "share_create_201",
+      "pass": true,
+      "detail": "status=201"
+    },
+    {
+      "name": "share_idempotent_200",
+      "pass": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "share_public_200",
+      "pass": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "share_sanitized_no_audit_id",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "share_sanitized_no_pii",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "share_unknown_404",
+      "pass": true,
+      "detail": "status=404"
+    },
+    {
+      "name": "lead_create_201",
+      "pass": true,
+      "detail": "status=201 body={\"ok\":true,\"created\":true,\"duplicate\":false,\"emailStatus\":\"sent\",\"emailConfigured\":true,\"emailMessage\":\"Report link sent. Check your inbox.\"}"
+    },
+    {
+      "name": "lead_email_sent_live",
+      "pass": true,
+      "detail": "emailStatus=sent"
+    },
+    {
+      "name": "lead_persisted_supabase",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "delivery_persisted_sent",
+      "pass": true,
+      "detail": "{\"id\":\"cbc50d6b-e41a-4f74-867e-5e0844402094\",\"status\":\"sent\",\"provider_message_id\":\"01a27f86-1739-7566-a89e-d2ef758e222b\",\"attempt_count\":1,\"last_error\":null}"
+    },
+    {
+      "name": "lead_dedupe_same_key",
+      "pass": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "lead_dedupe_same_audit_email",
+      "pass": true,
+      "detail": "status=200 body={\"ok\":true,\"created\":false,\"duplicate\":true,\"emailStatus\":\"sent\",\"emailMessage\":\"This report was already saved for that email. No duplicate email was sent.\"}"
+    },
+    {
+      "name": "lead_single_row_after_dedupe",
+      "pass": true,
+      "detail": "count=1"
+    },
+    {
+      "name": "expired_row_inserted",
+      "pass": true,
+      "detail": "status=201"
+    },
+    {
+      "name": "expired_get_404",
+      "pass": true,
+      "detail": "status=404"
+    },
+    {
+      "name": "expired_share_404",
+      "pass": true,
+      "detail": "status=404"
+    },
+    {
+      "name": "expired_lead_404",
+      "pass": true,
+      "detail": "status=404"
+    },
+    {
+      "name": "anon_denied_audits",
+      "pass": true,
+      "detail": "status=401 body={\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the curr"
+    },
+    {
+      "name": "budget_rpc_concurrency_counts",
+      "pass": true,
+      "detail": "allowed=10 denied=10"
+    },
+    {
+      "name": "budget_ledger_exact_no_overshoot",
+      "pass": true,
+      "detail": "{\"spent_micro_usd\":1000,\"calls\":10}"
+    },
+    {
+      "name": "invalid_audit_422",
+      "pass": true,
+      "detail": "status=422"
+    },
+    {
+      "name": "wrong_content_type_415",
+      "pass": true,
+      "detail": "status=415"
+    }
+  ]
+}

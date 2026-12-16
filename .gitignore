@@ -50,3 +50,5 @@ docs/source/pricing-probes-2026-12-16/*.html
 
 # Supabase CLI local link state
 supabase/.temp/
+.vercel
+.env*

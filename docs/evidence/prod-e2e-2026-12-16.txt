@@ -1,0 +1,19 @@
+$ PLAYWRIGHT_BASE_URL=https://metersift.vercel.app npx playwright test
+
+
+Running 12 tests using 1 worker
+
+  ✓   1 [chromium] › tests\e2e\audit.spec.ts:7:3 › MeterSift end-to-end journeys › cold visitor completes a plain-English audit, sees results, gets a public share link and submits an email (18.5s)
+  ✓   2 [chromium] › tests\e2e\audit.spec.ts:109:3 › MeterSift end-to-end journeys › manual form validates inputs, survives a reload, adds and removes lines (6.6s)
+  ✓   3 [chromium] › tests\e2e\audit.spec.ts:161:3 › MeterSift end-to-end journeys › falls back to the manual form with a clear message when the parser endpoint fails (936ms)
+  ✓   4 [chromium] › tests\e2e\audit.spec.ts:184:3 › MeterSift end-to-end journeys › keyboard users can reach and operate the main controls (5.9s)
+  ✓   5 [chromium] › tests\e2e\audit.spec.ts:218:3 › MeterSift end-to-end journeys › the example report is clearly labelled demonstration data (1.2s)
+  ✓   6 [chromium] › tests\e2e\audit.spec.ts:226:3 › MeterSift end-to-end journeys › methodology page shows the per-model price table with sources and preview flags (1.0s)
+  ✓   7 [mobile-chromium] › tests\e2e\audit.spec.ts:7:3 › MeterSift end-to-end journeys › cold visitor completes a plain-English audit, sees results, gets a public share link and submits an email (19.9s)
+  ✓   8 [mobile-chromium] › tests\e2e\audit.spec.ts:109:3 › MeterSift end-to-end journeys › manual form validates inputs, survives a reload, adds and removes lines (4.8s)
+  ✓   9 [mobile-chromium] › tests\e2e\audit.spec.ts:161:3 › MeterSift end-to-end journeys › falls back to the manual form with a clear message when the parser endpoint fails (943ms)
+  ✓  10 [mobile-chromium] › tests\e2e\audit.spec.ts:184:3 › MeterSift end-to-end journeys › keyboard users can reach and operate the main controls (4.9s)
+  ✓  11 [mobile-chromium] › tests\e2e\audit.spec.ts:218:3 › MeterSift end-to-end journeys › the example report is clearly labelled demonstration data (554ms)
+  ✓  12 [mobile-chromium] › tests\e2e\audit.spec.ts:226:3 › MeterSift end-to-end journeys › methodology page shows the per-model price table with sources and preview flags (601ms)
+
+  12 passed (1.1m)

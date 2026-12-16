@@ -122,3 +122,15 @@ Verified facts:
 - **Production restriction:** the adapter is disabled when `NODE_ENV=production`; production must
   use Google, Anthropic, OpenAI or explicit labelled mock. Only synthetic workload descriptions
   should be sent to Freepi during development.
+
+## Live verification addendum (2026-12-16 evening)
+
+After reading the docs above, real calls were made against a new Google Cloud project (`metersift-prod-20261216`, free tier, no billing) using a restricted API key. Results that changed the implementation:
+
+- `gemini-4-neon` and `gemini-4-carbon`: Interactions API returned HTTP 429, free-tier quota limit 0.
+- `gemini-4-hydrogen`: timed out on both `generateContent` and Interactions (no usable response).
+- `gemini-3.5-flash-lite`: intermittent HTTP 503 "high demand".
+- **`gemini-3.1-flash-lite`**: reliable, returned strict structured output via the Interactions API. Official pricing page (rendered on 2026-12-16) shows paid text **$0.25 input / $1.50 output** per 1M tokens, batch $0.125 / $0.75, cache read $0.025; source <https://ai.google.dev/gemini-api/docs/pricing>. Added to catalog as `2026.12.16.2` (23 models / 7 providers).
+- The full JSON Schema originally sent with the prompt was rejected: HTTP 400 `invalid_request` — "The specified schema produces a constraint that has too many states for serving… integers or numbers with minimum/maximum bounds or strings with complex formats… long array length limits". The adapter now sends only object shape, required keys and enums; Zod enforces numeric bounds, lengths and provider/model matching in code.
+- `thinking_level:"low"` on `gemini-3.1-flash-lite` produced one production response with ~710 thought tokens that hit the 15-second timeout. `thinking_level:"minimal"` (the model's supported default setting) produced 0 thought tokens in all five production smoke cases (1.75–3.25 s). Adapter now uses `minimal` for 3.1 Flash-Lite and keeps `low` for Gemini 4 models. Max output tokens (1,024) still covers thinking + answer, so the spend reservation bound is unchanged.
+- Free-tier data-use terms remain as described in `PROMPTS.md` / privacy page: free-tier content may be used to improve Google products; paid tier not used. No billing account was attached and no payment was made.
