@@ -22,6 +22,11 @@ export const metadata: Metadata = {
     "How MeterSift calculates LLM costs and savings deterministically, which assumptions it makes, and where every price comes from.",
 };
 
+function priceCell(microUsdPer1M: number | null): string {
+  if (microUsdPer1M === null) return "n/a";
+  return `$${(microUsdPer1M / 1_000_000).toLocaleString("en-US", { maximumFractionDigits: 4 })}`;
+}
+
 export default function MethodologyPage() {
   const sources = [...new Map(PRICING_CATALOG.map((m) => [m.sourceUrl, m])).values()];
   const modelCount = PRICING_CATALOG.length;
@@ -171,9 +176,85 @@ export default function MethodologyPage() {
           <h2 className="text-2xl font-semibold tracking-tight">Pricing sources</h2>
           <p className="text-sm leading-relaxed text-[var(--color-ink-muted)]">
             Every price in the catalog was read from an official vendor page on {PRICING_CHECKED_AT}
-            . The full per-model table with cache, batch and conditions lives in the
-            repository&apos;s <span className="font-mono">PRICING_SOURCES.md</span>.
+            . The per-model list prices are below; cache conditions, batch terms and exclusions live
+            in the repository&apos;s <span className="font-mono">PRICING_SOURCES.md</span>.
+            &ldquo;Preview&rdquo; models are vendor-marked previews that may change or be withdrawn;
+            &ldquo;n/a&rdquo; means the vendor publishes no price for that lever, so no saving is
+            claimed.
           </p>
+          <div className="overflow-x-auto rounded-md border border-[var(--color-line)] bg-white">
+            <table className="w-full min-w-[720px] text-left text-xs">
+              <caption className="sr-only">
+                Per-model list prices in USD per 1 million tokens, checked {PRICING_CHECKED_AT}
+              </caption>
+              <thead>
+                <tr className="border-b border-[var(--color-line)] text-[var(--color-ink-muted)]">
+                  <th scope="col" className="px-3 py-2 font-medium">
+                    Model
+                  </th>
+                  <th scope="col" className="px-3 py-2 font-medium">
+                    Status
+                  </th>
+                  <th scope="col" className="px-3 py-2 text-right font-medium">
+                    Input
+                  </th>
+                  <th scope="col" className="px-3 py-2 text-right font-medium">
+                    Output
+                  </th>
+                  <th scope="col" className="px-3 py-2 text-right font-medium">
+                    Cache read
+                  </th>
+                  <th scope="col" className="px-3 py-2 text-right font-medium">
+                    Cache write
+                  </th>
+                  <th scope="col" className="px-3 py-2 text-right font-medium">
+                    Batch in / out
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {PRICING_CATALOG.map((model) => (
+                  <tr
+                    key={model.modelId}
+                    className="border-b border-[var(--color-line)] last:border-0"
+                  >
+                    <th scope="row" className="px-3 py-2 font-medium">
+                      {model.displayName}
+                      <span className="block font-mono text-[10px] font-normal text-[var(--color-ink-muted)]">
+                        {model.modelId}
+                      </span>
+                    </th>
+                    <td className="px-3 py-2">
+                      {model.availability === "preview" ? (
+                        <span className="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-[var(--color-warn)]">
+                          Preview
+                        </span>
+                      ) : (
+                        <span className="text-[var(--color-ink-muted)]">Public</span>
+                      )}
+                    </td>
+                    <td className="tabular-nums px-3 py-2 text-right">
+                      {priceCell(model.standard.inputMicroUsdPer1M)}
+                    </td>
+                    <td className="tabular-nums px-3 py-2 text-right">
+                      {priceCell(model.standard.outputMicroUsdPer1M)}
+                    </td>
+                    <td className="tabular-nums px-3 py-2 text-right">
+                      {priceCell(model.standard.cachedInputMicroUsdPer1M)}
+                    </td>
+                    <td className="tabular-nums px-3 py-2 text-right">
+                      {priceCell(model.standard.cacheWriteMicroUsdPer1M)}
+                    </td>
+                    <td className="tabular-nums px-3 py-2 text-right">
+                      {model.batch
+                        ? `${priceCell(model.batch.inputMicroUsdPer1M)} / ${priceCell(model.batch.outputMicroUsdPer1M)}`
+                        : "n/a"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           <ul className="space-y-2 text-sm">
             {sources.map((model) => (
               <li

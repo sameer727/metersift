@@ -38,7 +38,7 @@ const FAQS = [
   },
   {
     q: "How accurate is this?",
-    a: "Every cost is computed deterministically from official vendor list prices checked on 2026-12-16, using a fixed order of levers so nothing is double-counted. It is an estimate, not an invoice: taxes, negotiated discounts, and pricing tiers not modelled (such as peak off-hour discounts or long-context rates) can move the real bill. Each model in the report links to its pricing source.",
+    a: "Every cost is computed deterministically from official vendor list prices checked on 2026-12-16, using a fixed order of levers so nothing is double-counted. It is an estimate, not an invoice: taxes, negotiated discounts, and pricing tiers not modelled (such as DeepSeek off-peak discounts, priority tiers or long-context rates) can move the real bill. Each model in the report links to its pricing source.",
   },
   {
     q: "How does the plain-English parser work?",

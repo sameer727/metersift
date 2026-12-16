@@ -1,0 +1,48 @@
+# Screenshot index
+
+Captured 2026-12-16 from the local production build (`npm run build && npm run start`) against `http://127.0.0.1:3000` with `AI_PROVIDER=mock` and the local JSON store. Scripts: `scripts/capture-screenshots.mjs` (images) and `scripts/qa-layout.mjs` (DOM audit).
+
+**Visual inspection status:** `look_at_image` is unavailable on this account (requires a linked GitHub + Freepi account at least 7 days old, or credits), so **no vision model has inspected these screenshots**. They were checked programmatically (9 screens at 1280 px and 390 px (18 renders): 0 horizontal overflow, 0 console errors, 0 page errors, 0 failed requests) and by Lighthouse mobile audits. A human must still look at them before submission.
+
+## Committed copies (in `docs/screenshots/`)
+
+| File                    | Route                                | Viewport   | State                                                                                |
+| ----------------------- | ------------------------------------ | ---------- | ------------------------------------------------------------------------------------ |
+| `01-landing.png`        | `/`                                  | 1366 × 900 | Cold visitor, hero + how it works                                                    |
+| `02-audit-review.png`   | `/audit`                             | 1366 × 900 | Step 2 after plain-English extraction, inferred badges, full page                    |
+| `03-results-report.png` | `/results/<private-id>`              | 1366 × 900 | Full report: headline, charts, simulator, per-line breakdown, lead form, assumptions |
+| `04-public-share.png`   | `/share/<public-id>`                 | 1366 × 900 | Sanitized public report, full page                                                   |
+| `05-og-image.png`       | `/share/<public-id>/opengraph-image` | 1200 × 630 | Dynamic Open Graph / X card image                                                    |
+
+## Full local capture set (`docs/screenshots/local/`, gitignored)
+
+| File                         | Route                                | Viewport          | State                                                       |
+| ---------------------------- | ------------------------------------ | ----------------- | ----------------------------------------------------------- |
+| `01-landing-desktop.png`     | `/`                                  | 1366 × 900        | Above the fold                                              |
+| `02-audit-step1-desktop.png` | `/audit`                             | 1366 × 900        | Step 1: plain-English description filled in                 |
+| `03-audit-step2-desktop.png` | `/audit`                             | 1366 × 900        | Step 2: parsed lines and inferred markers (full page)       |
+| `04-audit-step3-desktop.png` | `/audit`                             | 1366 × 900        | Step 3: review before generating (full page)                |
+| `05-results-desktop.png`     | `/results/<private-id>`              | 1366 × 900        | Full results report (full page)                             |
+| `06-share-desktop.png`       | `/share/<public-id>`                 | 1366 × 900        | Public share page (full page)                               |
+| `07-og-image.png`            | `/share/<public-id>/opengraph-image` | 1200 × 630        | Dynamic OG image PNG                                        |
+| `08-example-desktop.png`     | `/example`                           | 1366 × 900        | Labelled demonstration report                               |
+| `09-methodology-desktop.png` | `/methodology`                       | 1366 × 900        | Methodology; per-model price table is further down the page |
+| `10-landing-mobile.png`      | `/`                                  | 390 × 844 (DPR 2) | Full page                                                   |
+| `11-audit-step2-mobile.png`  | `/audit`                             | 390 × 844 (DPR 2) | Step 2 parsed lines (full page)                             |
+| `12-results-mobile.png`      | `/results/<private-id>`              | 390 × 844 (DPR 2) | Full results report (full page)                             |
+
+## Page states covered by the DOM audit (`scripts/qa-layout.mjs`)
+
+Landing, audit step 1, audit step 2 (parsed lines), audit step 3 (review), results, share, example, methodology (including the price table), privacy — 9 screens at 2 viewports.
+
+## Lighthouse 12 mobile (local production build, 2026-12-16)
+
+| Route                   | Performance | Accessibility | Best Practices | SEO | Notes                                                                   |
+| ----------------------- | ----------- | ------------- | -------------- | --- | ----------------------------------------------------------------------- |
+| `/`                     | 99          | 100           | 100            | 100 | LCP 2.05 s, TBT 21 ms, CLS 0                                            |
+| `/audit`                | 100         | 100           | 100            | 100 | LCP 1.67 s, TBT 42 ms                                                   |
+| `/example`              | 100         | 100           | 100            | 100 |                                                                         |
+| `/methodology`          | 100         | 100           | 100            | 100 | Includes the 22-model price table                                       |
+| `/results/<private-id>` | 98          | 100           | 100            | 60  | SEO 60 is intentional (`noindex` private report); LCP 2.36 s, TBT 47 ms |
+
+Deployed Lighthouse scores must be measured on the Vercel URL before submission; see `docs/PRODUCTION_SETUP.md` §6.
