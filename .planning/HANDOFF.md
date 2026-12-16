@@ -13,9 +13,11 @@ Deadline **2026-12-21 23:59 IST**.
 
 ## Repository state at handoff
 
-- Branch `main`, remote `origin` = <https://github.com/sameer727/metersift> (public). 19 commits
-  pushed before the provider pass (`0574451` latest; CI run 49801020540 green). Provider-pass
-  commits follow this file; check `git log --oneline -6`.
+- Branch `main`, remote `origin` = <https://github.com/sameer727/metersift> (public).
+  Google/Freepi provider pass committed as `3f31361` and pushed; CI run
+  [49807318182](https://github.com/sameer727/metersift/actions/runs/49807318182) **success** on
+  `3f31361` (lint, format, typecheck, 191 tests, pricing validation, build). A follow-up
+  README/planning docs commit follows; check `git log --oneline -6`.
 - Recovery commits: `be6a140` (tooling/QA) and `87b7295` (recovery docs).
 - Multi-provider pass: **Google Gemini** (official Interactions REST API + native JSON Schema,
   preferred production provider, recommended model `gemini-4-hydrogen`) and **Freepi**

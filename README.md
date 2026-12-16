@@ -7,7 +7,7 @@ MeterSift is a free web app that tells engineering teams what their LLM API work
 ## Links
 
 - **GitHub repository:** <https://github.com/sameer727/metersift> (public; 18 commits pushed 2026-12-16)
-- **CI:** GitHub Actions `CI` run [#49800399495](https://github.com/sameer727/metersift/actions/runs/49800399495) — **success** on `87b7295` (2026-12-16): lint, format check, type check, 169 unit/integration tests, pricing validation, production build.
+- **CI:** GitHub Actions `CI` run [#49807318182](https://github.com/sameer727/metersift/actions/runs/49807318182) — **success** on `3f31361` (2026-12-16, Google Gemini/Freepi provider pass): lint, format check, type check, 191 unit/integration tests, pricing validation, production build.
 - **Live app:** _pending — requires Vercel credentials; exact steps in `docs/PRODUCTION_SETUP.md` and blockers in `docs/RELEASE_READINESS_REPORT.md`._ Local production build verified on 2026-12-16.
 - **Demo video:** _pending (3-minute walkthrough script is prepared; recording is user-owned)._
 

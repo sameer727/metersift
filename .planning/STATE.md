@@ -24,7 +24,7 @@ See: `docs/RELEASE_READINESS_REPORT.md` (status: PRODUCTION VERIFICATION PENDING
 
 ## Current Position
 
-- Repository: public GitHub <https://github.com/sameer727/metersift>, branch `main`; 19 commits pushed before the multi-provider pass (`0574451` latest; CI run 49801020540 green). Provider-pass commits follow; check `git log --oneline -6` and `git status --short`.
+- Repository: public GitHub <https://github.com/sameer727/metersift>, branch `main`; Google/Freepi provider pass committed as `3f31361` and pushed; GitHub Actions CI run [49807318182](https://github.com/sameer727/metersift/actions/runs/49807318182) **success** on `3f31361` (lint, format, typecheck, 191 tests, pricing validation, build). Working tree clean after the follow-up README/planning docs commit.
 - Last activity 2026-12-16: added **Google Gemini** (preferred production provider; official Interactions REST API + native JSON Schema; recommended `gemini-4-hydrogen`, $1.50/$7.50 paid per 1M, free tier eligible) and **Freepi** (development-only, OpenAI-compatible, `deepseek-v4.1-flash`); preserved Anthropic/OpenAI/mock. Spending cap counts Google response-schema bytes and covers Gemini thinking tokens inside the 1,024 max output tokens. Freepi rejected in production; consent/sponsored responses become `unsupported_response`.
 - **Live provider calls NOT run:** dev server `/api/health` reported `"aiProvider":"mock","aiLive":false,"databaseLive":false,"emailLive":false` (no rotated key configured). `smoke:intake` was verified against the mock server only (`usedMockParser:true`, `liveProviderVerified:false`).
 
