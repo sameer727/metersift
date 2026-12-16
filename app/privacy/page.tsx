@@ -96,9 +96,16 @@ export default function PrivacyPage() {
             </li>
             <li>
               <strong className="text-[var(--color-ink)]">AI parser:</strong> if a live AI provider
-              is configured, only the plain-English workload description you typed is sent to that
-              provider for extraction. Email addresses, company names and report data are never sent
-              to the LLM. In the default local demo mode, no external AI call is made at all.
+              (Google Gemini, Anthropic or OpenAI) is configured, only the plain-English workload
+              description you typed is sent to that provider for extraction. Email addresses,
+              company names and report data are never sent to the LLM. Do not include secrets,
+              credentials or confidential details in the description; only workload details (models,
+              volumes, token counts, job types) are needed. In the default local demo mode, no
+              external AI call is made at all. The Google adapter sends requests to the Gemini API
+              with <code>store: false</code> to opt out of server-side interaction storage; Google
+              states that content on the free tier may be used to improve its products, while paid
+              tier content is not. Check Google&apos;s current Gemini API terms for details. The
+              Freepi adapter is development-only and is refused in production.
             </li>
             <li>
               <strong className="text-[var(--color-ink)]">Analytics:</strong> no third-party

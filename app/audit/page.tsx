@@ -36,6 +36,7 @@ export default function AuditPage() {
         <AuditWizard
           catalog={catalog}
           aiLive={readiness.aiLive}
+          aiDemo={readiness.aiMode === "demo"}
           aiProviderLabel={readiness.aiProvider}
         />
       </main>

@@ -3,6 +3,8 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { resolveIntakeModelLimits, type IntakeModelLimits } from "@/lib/ai/limits";
 import {
   createAnthropicProvider,
+  createFreepiProvider,
+  createGoogleProvider,
   createMockProvider,
   createOpenAiProvider,
 } from "@/lib/ai/providers";
@@ -65,6 +67,30 @@ export function getLlmProvider(): { provider: LlmProvider | null; label: string 
       label: "openai",
     };
   }
+  if (env.AI_PROVIDER === "google") {
+    const model = env.GEMINI_MODEL ? getModelPricing(env.GEMINI_MODEL) : undefined;
+    if (!env.GEMINI_API_KEY || !model || model.provider !== "google") {
+      return { provider: null, label: "google" };
+    }
+    return {
+      provider: createGoogleProvider(env.GEMINI_API_KEY, model.modelId),
+      label: "google",
+    };
+  }
+  if (env.AI_PROVIDER === "freepi") {
+    // Development-only provider: refuse in production instead of silently
+    // falling back to the mock parser.
+    if (env.NODE_ENV === "production") {
+      return { provider: null, label: "freepi" };
+    }
+    if (!env.FREEPI_API_KEY || !env.FREEPI_MODEL) {
+      return { provider: null, label: "freepi" };
+    }
+    return {
+      provider: createFreepiProvider(env.FREEPI_API_KEY, env.FREEPI_MODEL, env.FREEPI_BASE_URL),
+      label: "freepi",
+    };
+  }
   return { provider: createMockProvider(), label: "mock" };
 }
 
@@ -95,7 +121,11 @@ export function getBudgetConfig(): BudgetConfig {
       ? env.ANTHROPIC_MODEL
       : env.AI_PROVIDER === "openai"
         ? env.OPENAI_MODEL
-        : null;
+        : env.AI_PROVIDER === "google"
+          ? env.GEMINI_MODEL
+          : env.AI_PROVIDER === "freepi"
+            ? env.FREEPI_MODEL
+            : null;
   return {
     dailyCapMicroUsd: capUsdToMicroUsd(env.LLM_DAILY_SPEND_CAP_USD),
     modelLimits: resolveIntakeModelLimits(env.AI_PROVIDER, modelId),

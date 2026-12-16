@@ -121,4 +121,33 @@ Scope: independent re-audit of every route, the financial engine, pricing catalo
 - Lighthouse 12 mobile local: `/` 99/100/100/100, `/audit` 100/100/100/100, `/example` 100/100/100/100, `/methodology` 100/100/100/100, `/results/<id>` 98/100/100 (SEO 60 intentional).
 - DOM layout audit: **11 screens × 2 viewports = 22 renders**, 0 overflow, 0 console errors, 0 browser errors, 0 failed navigations/states, 0 unexpected network failures (2 expected 404 navigation console entries tracked separately). Earlier run in this pass covered 18 renders; the recovery pass added the not-found and parser-fallback states and a hard exit code.
 - Recovery pass (later 2026-12-16): fixed the Vite 8 `configLoader: 'native'` warning by replacing `vitest.config.ts` with `vitest.config.mts`, removed a duplicate `vite` devDependency key, confirmed `tests/unit/security/http.test.ts` already held the intended proxied-Host regression test, and hardened `scripts/qa-layout.mjs` (explicit `expectedStates`/`inspectedStates`, failure exit code, health preflight, fail-closed when zero states inspected). No application defect was found in the SSR module-evaluation probe (missing `@/` alias in an ad-hoc Vite probe with `configFile: false`, not an app path). Details and exact error output: `docs/RECOVERY_REPORT.md`.
+
+## Multi-provider LLM pass (2026-12-16, later)
+
+Added Google Gemini (preferred production provider) and Freepi (development-only) adapters while
+preserving Anthropic, OpenAI and mock. No financial-engine behavior changed. Issues caught during the
+pass and corrected before commit:
+
+- **Spend bound omitted Gemini's structured-output schema bytes.** Gemini may count the JSON Schema
+  sent in `response_format` as input tokens. Added `intakeStructuredSchemaBytes()` to the reservation
+  input bound for Google only, with a test comparing the reserve to an independent formula that
+  includes the schema bytes.
+- **Thinking tokens must fit inside the 1,024-token cap.** Official Gemini docs state
+  `max_output_tokens` covers both thinking and final output tokens and bills thinking tokens as
+  output. The adapter requests `thinking_level: "low"`, normalizes billable output as
+  `total_output_tokens + total_thought_tokens`, and our reservation uses the 1,024 cap at the paid
+  Standard output price; free-tier pricing is not assumed.
+- **Gemini 4 rejects custom temperature.** Docs say Gemini 4 ignores custom temperature/top_p/top_k
+  and emits deprecation warnings, so the Google request omits temperature while OpenAI/Anthropic keep
+  temperature 0.
+- **Configured-but-missing live provider could look like demo mode in the UI.** Added `aiMode:
+"live" | "demo" | "unavailable"`; a live provider without a valid key/model (or Freepi in
+  production) now reports `ai_not_configured` and the UI says the AI parser is unavailable instead of
+  claiming the demo parser is active. Explicit `AI_PROVIDER=mock` stays `demo`.
+- **Freepi consent/sponsored messages.** Never auto-accepted; detected as `unsupported_response`
+  (safe manual fallback), provider request omits undocumented `response_format`, and production
+  rejects Freepi without falling back to mock.
+- **Real provider verification remains pending:** `/api/health` on the dev server reported
+  `aiLive:false` on 2026-12-16; no rotated live key was configured. 22 new tests use mocked fetch
+  responses (191 total); live calls are not claimed.
 - `npm run smoke:supabase`: `not_configured` exit 2, `connection_failed` exit 1 verified; live path unverified.

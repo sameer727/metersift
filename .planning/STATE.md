@@ -13,68 +13,63 @@ progress:
 
 ## Project Reference
 
-See: `.planning/PROJECT.md` (updated 2026-12-16)
-See: `.planning/REQUIREMENTS.md` (updated 2026-12-16, 45 requirement groups)
-See: `.planning/ROADMAP.md` (updated 2026-12-16, 6 day-phases)
-See: `.planning/HANDOFF.md` (recovery handoff, updated 2026-12-16)
-See: `docs/RECOVERY_REPORT.md` (failed-command / failed-edit investigation)
-See: `docs/RELEASE_READINESS_REPORT.md` (status: PRODUCTION VERIFICATION PENDING)
-See: `docs/ASSIGNMENT_COMPLIANCE_AUDIT.md` (requirement-by-requirement evidence)
+See: `.planning/PROJECT.md`, `.planning/REQUIREMENTS.md`, `.planning/ROADMAP.md`,
+`.planning/SUBMISSION_CHECKLIST.md`, `.planning/HANDOFF.md` (all updated 2026-12-16).
+See: `docs/RELEASE_READINESS_REPORT.md` (status: PRODUCTION VERIFICATION PENDING),
+`docs/ASSIGNMENT_COMPLIANCE_AUDIT.md`, `docs/RECOVERY_REPORT.md`, `docs/AUDIT_REPORT.md`,
+`docs/source/provider-research-2026-12-16.md`.
 
 **Core value:** Trustworthy, defensible LLM API savings numbers — sourced prices, deterministic math, no double-counting.
-**Current focus:** Local baseline verified after recovery; production deployment and user-owned deliverables pending.
+**Current focus:** Google Gemini + Freepi provider pass implemented and tested with mocks; production integration still blocked on rotated credentials, Supabase, Resend, Vercel, real conversations and calendar days.
 
 ## Current Position
 
-Phase: 4 of 5 (quality gates) — independent audit fixes and docs complete locally; deployment blocked on credentials.
-Last verified Git commit before recovery fixes: `d17f0d1` (`docs: add release readiness report...`).
-Recovery fix commit: `be6a140` (`fix(tooling): repair Vitest ESM config, duplicate vite key and layout audit gate`). A docs commit adding this file/recovery report follows it; check `git log --oneline -5` and `git status --short`.
-Working tree: clean after the recovery docs commit; branch `main`; no git remote yet.
-Last activity: 2026-12-16 — recovery pass: investigated Vitest `configLoader: 'native'` warning (fixed by `vitest.config.mts`), removed duplicate `vite` key in package.json, confirmed `tests/unit/security/http.test.ts` already contains the intended proxied-host regression test (no partial edits), hardened `scripts/qa-layout.mjs` (explicit expected/inspected counts, failure exit codes, 11 screens × 2 viewports = 22 renders) and re-ran all gates. GSD health repaired config warnings W008/W016.
+- Repository: public GitHub <https://github.com/sameer727/metersift>, branch `main`; 19 commits pushed before the multi-provider pass (`0574451` latest; CI run 49801020540 green). Provider-pass commits follow; check `git log --oneline -6` and `git status --short`.
+- Last activity 2026-12-16: added **Google Gemini** (preferred production provider; official Interactions REST API + native JSON Schema; recommended `gemini-4-hydrogen`, $1.50/$7.50 paid per 1M, free tier eligible) and **Freepi** (development-only, OpenAI-compatible, `deepseek-v4.1-flash`); preserved Anthropic/OpenAI/mock. Spending cap counts Google response-schema bytes and covers Gemini thinking tokens inside the 1,024 max output tokens. Freepi rejected in production; consent/sponsored responses become `unsupported_response`.
+- **Live provider calls NOT run:** dev server `/api/health` reported `"aiProvider":"mock","aiLive":false,"databaseLive":false,"emailLive":false` (no rotated key configured). `smoke:intake` was verified against the mock server only (`usedMockParser:true`, `liveProviderVerified:false`).
 
-## Verification Snapshot (2026-12-16, local)
+## Verification Snapshot (2026-12-16, local, after provider pass)
 
-- `npm test`: **17 files, 169 tests passed**; `npx vitest run tests/unit/security/http.test.ts`: 4 passed.
-- `npm run test:e2e` / `npx playwright test`: **12 passed** (6 journeys × desktop Chromium + Pixel 7).
-- `npm run validate:pricing`: `ok: true` (22 models, 7 providers, 1 preview warning, 0 errors).
-- `npm run lint`, `npm run typecheck`, `npm run format:check`, `npm run build`: pass.
-- `node scripts/qa-layout.mjs http://127.0.0.1:3000` against the local production build: **exit 0, 22/22 states inspected**, 0 horizontal overflow, 0 console errors (2 expected 404 navigation console errors tracked separately), 0 browser errors, 0 failed navigations/states, 0 unexpected network failures.
-- `node scripts/qa-layout.mjs` with no server: **exit 1, 0/22 inspected, preflight failure** (proves zero states is never a pass).
-- Commit cadence: **16→18 commits, all dated 2026-12-16 = 1 of ≥5 distinct calendar days.**
+- `npm test`: **19 files, 191 tests passed** (22 new mocked-provider tests).
+- `npx playwright test`: **12 passed** (6 journeys × chromium + mobile-chromium).
+- `npm run verify`, `npm run format:check`: exit 0.
+- `npm run qa:layout -- http://127.0.0.1:3000`: **exit 0, 22/22 states**, 0 failures; no-server run exits 1 at 0/22.
+- `npm run smoke:intake -- http://127.0.0.1:3000` (mock): 5/5 cases, exit 0, **not live**.
+- `npm run validate:pricing`: `ok: true`, 22 models / 7 providers / 1 preview warning.
+- `npm run smoke:supabase`: only `not_configured` / `connection_failed` exercised; live project not configured.
+- Commit cadence: **20+ commits, all dated 2026-12-16 = 1 of ≥5 distinct calendar days** (real-day cadence; never fake timestamps).
 
 ## Critical Facts
 
-- **Official brief is NOT the "SpendLens" seat-audit spec in the kickoff prompt.** Official product: Meterline "LLM Cost Optimizer" (API token cost). PDF overrides kickoff prompt.
-- **Deadline:** 2026-12-21 23:59 IST. Today: 2026-12-16.
-- **Product name:** MeterSift (client/brief company: Meterline; project: LLM Cost Optimizer).
-- **Model landscape as of 2026-12-16 is newer than training data.** Prices verified from official pages; extracts in `docs/source/pricing-probes-2026-12-16/`; validator keeps catalog/docs in sync.
-- **GSD dispatch tool unavailable** in this harness (`gsd_dispatch` not found); planning files maintained directly. GSD health via `node ~/.free-pi/agent/gsd-core/bin/gsd-tools.cjs query validate.health` returns `degraded` only for W006 (no phase-1/2 directories; phases tracked inline) and W019 (`SUBMISSION_CHECKLIST.md` non-canonical but intentionally kept).
+- Official brief is Meterline **"LLM Cost Optimizer"** (official PDF overrides kickoff prompt's SpendLens seat audit). Product name **MeterSift**; deadline **2026-12-21 23:59 IST**.
+- Pricing catalog unchanged: 22 models / 7 providers, `PRICING_CHECKED_AT=2026-12-16`, version `2026.12.16.1`; Google entries use Vertex pricing (AI Studio paid rates for Hydrogen match; see provider research doc).
+- GSD health remains `degraded` only for intentional W006 (no phase-1/2 directories; phases inline) and W019 (`SUBMISSION_CHECKLIST.md` non-canonical). `gsd_dispatch` unavailable.
 
-## Key Decisions (current)
+## Key Decisions
 
 1. Next.js 16 App Router + React 19 + TypeScript 5.9 strict + Tailwind 4; Vitest 5 + Playwright 1.66; Vercel; GitHub Actions.
-2. LLM only for intake parsing (provider-agnostic: anthropic | openai | mock); cost math and explanations deterministic in `lib/audit-engine` with integer micro-USD BigInt math.
-3. Levers in fixed order: downgrade → prompt caching → batch → routing (40% default) → committed capacity (flat 20%, applied last). Marginal lever savings sum exactly to total savings.
-4. Spend cap: per-call strict upper-bound reservation (prompt UTF-8 bytes + 64 framing tokens at configured catalog model price + 1,024 output tokens) in shared DB ledger; production fails closed (`budget_unavailable`) without Supabase when a live provider is configured.
-5. Charts are hand-built HTML/CSS bars (Recharts removed after Lighthouse regression); results page has an interactive simulator using the same engine.
-6. `vitest.config.mts` (explicit ESM) replaces `vitest.config.ts` so Vite 8's native config loader emits no warning.
-7. Cadence: real-day cadence Dec 16–21 (no faked timestamps).
+2. LLM only for intake parsing (providers: `google`, `anthropic`, `openai`, `freepi` dev-only, `mock`); all cost math deterministic in `lib/audit-engine` micro-USD BigInt.
+3. Levers fixed order downgrade → caching → batch → routing (40%) → committed (flat 20%, last); marginal savings sum exactly to total.
+4. Spend cap: per-call strict upper-bound reservation (prompt bytes + Google response-schema bytes + 64 framing tokens at paid standard catalog price + 1,024 output tokens, covering Gemini thinking + final output) in shared DB ledger; fail closed in production (`budget_unavailable`) without Supabase. Free-tier quotas never bypass the cap. No automatic retries.
+5. Gemini adapter: Interactions REST `v1beta/interactions`, `x-goog-api-key`, `Api-Revision: 2026-05-20`, `store:false`, `thinking_level:"low"`, `response_format` JSON Schema; response re-validated with Zod + catalog. No temperature sent for Gemini 4.
+6. Freepi dev-only: OpenAI-compatible Chat Completions, no `response_format`; synthetic data only; consent/sponsored not auto-accepted; refused when `NODE_ENV=production`.
+7. Honesty: configured live provider missing key/model → `aiMode:"unavailable"`, `ai_not_configured`, UI says AI parser unavailable (never silently substitutes mock); explicit mock stays `aiMode:"demo"`.
+8. Charts are hand-built HTML/CSS; results page simulator runs the deterministic engine; `vitest.config.mts` removes the Vite config warning.
+9. `docs/SKILL_LOG.md` records every skill/tool used or failed; `look_at_image` remains unavailable.
 
 ## Blockers / User-Owned Tasks
 
-| Item                                                                                                         | Owner                             | Needed by         |
-| ------------------------------------------------------------------------------------------------------------ | --------------------------------- | ----------------- |
-| Public GitHub repo `metersift` + push + CI green                                                             | User                              | ASAP              |
-| Supabase project + run `supabase/migrations/0001_init.sql` + `npm run smoke:supabase` = success              | User                              | Day 2–3           |
-| LLM API key + catalog model + provider-console limit + live prompt experiments (`PROMPTS.md`, `RETRO.md` Q3) | User                              | Day 3             |
-| Resend key + verified `EMAIL_FROM` + live email check                                                        | User                              | Day 3             |
-| Vercel deploy + deployed Lighthouse/security checks + deployed screenshots + demo video                      | User                              | Day 4–5           |
-| 3 real customer conversations → `CUSTOMER_CONVERSATIONS.md` (template only today)                            | User                              | Dec 20            |
-| Real hours for `BUILD_LOG.md` Day 1 and Days 2–6 entries                                                     | User                              | Daily             |
-| Finish `RETRO.md` Q3 + self-ratings                                                                          | User                              | Dec 20            |
-| Commits on ≥5 distinct calendar days (currently 1 of 5: Dec 16)                                              | Real work Dec 17–20               | Dec 21            |
-| Google Form submission                                                                                       | User only (agent must not submit) | Dec 21, 23:59 IST |
+| Item                                                                                                                                                                                                                                                           | Owner                             | Needed by         |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ----------------- |
+| Push provider-pass commits + confirm latest CI green                                                                                                                                                                                                           | Agent (now)                       | 2026-12-16        |
+| Supabase project + run `supabase/migrations/0001_init.sql` + `npm run smoke:supabase` → success; set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` in `.env.local`/Vercel                                                                                        | User                              | Day 2             |
+| Rotated Google Gemini key in `.env.local` (never chat) + `AI_PROVIDER=google`, `GEMINI_MODEL=gemini-4-hydrogen` + console budget backstop; run `smoke:intake` until `liveProviderVerified:true`; record real prompt experiments in `PROMPTS.md`; `RETRO.md` Q3 | User                              | Day 2–3           |
+| Resend key + verified `EMAIL_FROM` + authorized test recipient; verify live email                                                                                                                                                                              | User                              | Day 3             |
+| Vercel deploy with env vars from `docs/PRODUCTION_SETUP.md`; deployed E2E/Lighthouse/security checks; replace README URL/screenshots; record demo video                                                                                                        | User                              | Day 4–5           |
+| 3 real customer conversations → `CUSTOMER_CONVERSATIONS.md`; real hours for `BUILD_LOG.md` Day 1 + Days 2–6; finish `RETRO.md` Q3 + self-ratings; human review of screenshots                                                                                  | User                              | Dec 20            |
+| Commits on ≥5 distinct calendar days (currently 1/5: Dec 16)                                                                                                                                                                                                   | Real work Dec 17–20               | Dec 21            |
+| Google Form submission                                                                                                                                                                                                                                         | User only (agent must not submit) | Dec 21, 23:59 IST |
 
 ## Next Step
 
-Next executable task: once the user supplies credentials/accounts, deploy in this order — (1) push to public GitHub and confirm CI green; (2) run Supabase migration and `npm run smoke:supabase` to `success`; (3) configure LLM key + model + console limit and run live prompt experiments; (4) verify Resend; (5) deploy to Vercel with env names from `docs/PRODUCTION_SETUP.md`; (6) run deployed E2E/Lighthouse/security spot checks and update README/screenshots; (7) finish real conversations, RETRO, BUILD_LOG days/hours; (8) user submits Google Form. Do not restart discovery or repeat the independent audit; full details in `.planning/HANDOFF.md`.
+Push the provider-pass commits and confirm CI green. Then, with the user's credentials: (1) Supabase migration + `npm run smoke:supabase` to `success`; (2) rotated Google key in `.env.local` + `npm run smoke:intake -- http://127.0.0.1:3000` until `liveProviderVerified: true` and record genuine results in `PROMPTS.md`; (3) Resend live verification; (4) Vercel deploy + deployed E2E/Lighthouse/screenshots; (5) real conversations, RETRO, BUILD_LOG days/hours; (6) user submits Google Form. Full detail: `.planning/HANDOFF.md`.

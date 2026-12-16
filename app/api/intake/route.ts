@@ -47,6 +47,7 @@ export async function POST(request: Request) {
     dailyCapMicroUsd: budget.dailyCapMicroUsd,
     modelLimits: budget.modelLimits,
     distributedBudgetAvailable: budget.distributedBudgetAvailable,
+    signal: request.signal,
   });
 
   // Fallback failures are returned as a structured 200 so the UI can show the

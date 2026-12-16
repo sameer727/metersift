@@ -11,22 +11,27 @@ build. Do not reuse placeholder values from `.env.example`.
 
 ## 0. Environment variables (exact names)
 
-| Variable                       | Required in production?           | Used by                      | Notes                                                                                                 |
-| ------------------------------ | --------------------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SITE_URL`         | Yes                               | metadata, share URLs, emails | Final `https://…` origin, no trailing slash. Set **before** deploying so OG/canonical URLs are right. |
-| `NEXT_PUBLIC_CONSULTATION_URL` | No                                | high-savings CTA             | Must be `https://…`; non-http(s) values are dropped and render no link.                               |
-| `AI_PROVIDER`                  | Yes                               | `/api/intake`                | `anthropic` or `openai` for live parse; `mock` = local demo parser (free, labelled in UI).            |
-| `ANTHROPIC_API_KEY`            | If anthropic                      | LLM client                   | Server-only.                                                                                          |
-| `ANTHROPIC_MODEL`              | If anthropic                      | LLM client + spend bound     | Must be a catalog id, e.g. `claude-haiku-5-5`. Unknown id → AI is treated as not live.                |
-| `OPENAI_API_KEY`               | If openai                         | LLM client                   | Server-only.                                                                                          |
-| `OPENAI_BASE_URL`              | No                                | LLM client                   | Default `https://api.openai.com/v1`.                                                                  |
-| `OPENAI_MODEL`                 | If openai                         | LLM client + spend bound     | Must be a catalog id, e.g. `gpt-6-luna`.                                                              |
-| `LLM_DAILY_SPEND_CAP_USD`      | No (default 5)                    | budget ledger                | Keep at `5`. Positive, ≤ 100.                                                                         |
-| `SUPABASE_URL`                 | Yes for live AI / production data | DB adapter                   | Project URL.                                                                                          |
-| `SUPABASE_SERVICE_ROLE_KEY`    | Yes for live AI / production data | DB adapter                   | Server-only secret. Never prefix `NEXT_PUBLIC_`.                                                      |
-| `RESEND_API_KEY`               | Optional                          | transactional email          | Without it, leads are stored and the UI says email was not sent.                                      |
-| `EMAIL_FROM`                   | With Resend                       | transactional email          | Verified sender, e.g. `MeterSift <reports@metersift.example>`.                                        |
-| `SUPABASE_ANON_KEY`            | Smoke script only                 | `scripts/smoke-supabase.mjs` | Optional RLS probe; never read by the app and never bundled.                                          |
+| Variable                       | Required in production?           | Used by                      | Notes                                                                                                                                                               |
+| ------------------------------ | --------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL`         | Yes                               | metadata, share URLs, emails | Final `https://…` origin, no trailing slash. Set **before** deploying so OG/canonical URLs are right.                                                               |
+| `NEXT_PUBLIC_CONSULTATION_URL` | No                                | high-savings CTA             | Must be `https://…`; non-http(s) values are dropped and render no link.                                                                                             |
+| `AI_PROVIDER`                  | Yes                               | `/api/intake`                | `google` (recommended production), `anthropic`, `openai`, `mock` (labelled local demo parser), or `freepi` (development only; rejected when `NODE_ENV=production`). |
+| `GEMINI_API_KEY`               | If google                         | LLM client                   | Server-only Gemini API key (AI Studio auth key recommended). Sent in `x-goog-api-key`, never in a URL or client code.                                               |
+| `GEMINI_MODEL`                 | If google                         | LLM client + spend bound     | Must be a catalog Google id. Recommended: `gemini-4-hydrogen`. Unknown/mismatched id → AI treated as unavailable (not live).                                        |
+| `FREEPI_API_KEY`               | Development only                  | Dev LLM client               | Synthetic workload data only. Never set `AI_PROVIDER=freepi` in production.                                                                                         |
+| `FREEPI_BASE_URL`              | No                                | Dev LLM client               | Default `https://inference.freepi.ai/v1`.                                                                                                                           |
+| `FREEPI_MODEL`                 | No                                | Dev LLM client + spend bound | Default `deepseek-v4.1-flash`; mapped to catalog `deepseek-flash` prices for conservative reservation.                                                              |
+| `ANTHROPIC_API_KEY`            | If anthropic                      | LLM client                   | Server-only.                                                                                                                                                        |
+| `ANTHROPIC_MODEL`              | If anthropic                      | LLM client + spend bound     | Must be a catalog id, e.g. `claude-haiku-5-5`. Unknown id → AI is treated as not live.                                                                              |
+| `OPENAI_API_KEY`               | If openai                         | LLM client                   | Server-only.                                                                                                                                                        |
+| `OPENAI_BASE_URL`              | No                                | LLM client                   | Default `https://api.openai.com/v1`.                                                                                                                                |
+| `OPENAI_MODEL`                 | If openai                         | LLM client + spend bound     | Must be a catalog id, e.g. `gpt-6-luna`.                                                                                                                            |
+| `LLM_DAILY_SPEND_CAP_USD`      | No (default 5)                    | budget ledger                | Keep at `5`. Positive, ≤ 100.                                                                                                                                       |
+| `SUPABASE_URL`                 | Yes for live AI / production data | DB adapter                   | Project URL.                                                                                                                                                        |
+| `SUPABASE_SERVICE_ROLE_KEY`    | Yes for live AI / production data | DB adapter                   | Server-only secret. Never prefix `NEXT_PUBLIC_`.                                                                                                                    |
+| `RESEND_API_KEY`               | Optional                          | transactional email          | Without it, leads are stored and the UI says email was not sent.                                                                                                    |
+| `EMAIL_FROM`                   | With Resend                       | transactional email          | Verified sender, e.g. `MeterSift <reports@metersift.example>`.                                                                                                      |
+| `SUPABASE_ANON_KEY`            | Smoke script only                 | `scripts/smoke-supabase.mjs` | Optional RLS probe; never read by the app and never bundled.                                                                                                        |
 
 Local-only variables used by tests/dev (not for Vercel): `LOCAL_STORE_PATH` (local JSON adapter path),
 `PLAYWRIGHT_BASE_URL` (point E2E at a deployed URL).
@@ -62,19 +67,78 @@ Not yet verified live: the migration and smoke test have only been syntax/struct
 
 ## 3. LLM provider (AI intake only)
 
-1. Pick **one** provider in `AI_PROVIDER` (`anthropic` or `openai`).
-2. Create an API key scoped to a project/workspace for this app only.
-3. Set the key and a **catalog model**:
-   - Anthropic: `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL=claude-haiku-5-5` (cheap) or `claude-sonnet-5-5`.
-   - OpenAI: `OPENAI_API_KEY`, `OPENAI_MODEL=gpt-6-luna` or `gpt-6.2-sol`.
-     The model id must exist in `lib/pricing/catalog.ts`; otherwise `/api/health` reports `aiLive: false` and the app uses the labelled demo parser.
-4. **Provider-console spend control (backstop):** the in-app cap is the hard $5/day gate, but configure the lowest spend/usage limit the provider console offers on this project/workspace (OpenAI projects support budget limits; Anthropic workspaces have spend limits; exact plan availability and UI labels vary — check the console). Console limits are typically monthly, not daily, so they complement rather than replace the app cap. Record what you set and its reset period.
-5. How the in-app cap works (verified by `tests/independent/spend-cap.test.ts`):
-   - Before every paid call, `/api/intake` computes a strict upper bound for that exact call: `(prompt UTF-8 bytes + 64 framing tokens) × input price + 1,024 max output tokens × output price`, at the configured model's catalog price, rounded up to whole micro-USD.
-   - That bound is reserved atomically in `llm_spend` via `reserve_llm_budget` (row lock). If `spent + reserve > cap`, the call is refused and the UI falls back to the manual form. Failed provider calls keep their reservation charged.
-   - Reservations reset at the UTC date boundary. Input is bounded twice: 2,000 characters and 4,000 UTF-8 bytes; the request body is capped at 16 KB.
-   - **Fail-closed:** in production (`NODE_ENV=production`) a live provider is refused when Supabase is not configured, because per-instance in-memory counters cannot enforce a global cap across serverless instances. With `AI_PROVIDER=mock` there is no paid call and no database is needed.
-   - Known limits: an approved call that crashes the instance after reservation but before recording actual usage leaves the reservation charged (safe direction — under-spends). The bound assumes catalog prices and byte-level tokenization; a provider price change not yet reflected in the catalog could make actual cost slightly higher until the catalog is updated.
+Only the plain-English workload description (plus the system prompt and, for Gemini, the JSON Schema)
+is sent to an LLM provider; email, company and report data are never sent. Provider research and
+official sources: `docs/source/provider-research-2026-12-16.md`. No live provider key was configured
+on 2026-12-16 (`/api/health` reported `aiLive: false`), so live sections below remain to be executed
+with a rotated key entered into `.env.local` (never pasted into chat).
+
+### 3.1 Google Gemini (recommended production provider)
+
+1. Create a key at Google AI Studio (<https://aistudio.google.com/apikey>). New keys since May 28,
+   2026 default to authorization keys restricted to the Generative Language API; restrict standard
+   keys to the Gemini API (unrestricted standard keys are rejected by the API).
+2. Set `AI_PROVIDER=google`, `GEMINI_API_KEY=<new key>`, `GEMINI_MODEL=gemini-4-hydrogen`.
+   Verified 2026-12-16: `gemini-4-hydrogen` is a stable current model with native structured output, a
+   1,048,576-token context window, 65,536 default synchronous max output, configurable thinking
+   levels, and **$1.50 input / $7.50 output per 1M paid tokens**; the pricing page lists free-tier
+   input/output as free of charge for this model.
+3. **Privacy:** requests use the official Interactions REST API (`POST
+https://generativelanguage.googleapis.com/v1beta/interactions`) with `store: false` to opt out of
+   server-side interaction storage and `response_format` JSON Schema structured output. Google's
+   pricing page marks free-tier content as used to improve its products, while paid-tier content is
+   not; use the paid tier for sensitive production traffic. The UI and privacy page tell visitors not
+   to enter secrets, credentials, emails or confidential details.
+4. **Provider-console backstop:** set the lowest budget/spend limit and alerts available on the Google
+   Cloud project. Console budgets/quotas are monthly or plan-dependent and are not a hard daily gate;
+   the app's shared ledger is the daily cap. Google rate limits are per project (RPM/TPM/RPD); a
+   `429 RESOURCE_EXHAUSTED` from rate or spend limits maps to `rate_limited` and falls back to manual.
+
+### 3.2 Anthropic / OpenAI (kept as alternatives)
+
+- Anthropic: `AI_PROVIDER=anthropic`, `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL=claude-haiku-5-5` (cheap)
+  or `claude-sonnet-5-5`.
+- OpenAI: `AI_PROVIDER=openai`, `OPENAI_API_KEY`, `OPENAI_MODEL=gpt-6-luna` or `gpt-6.2-sol`.
+- The model id must exist in `lib/pricing/catalog.ts` and belong to that provider; otherwise
+  `/api/health` reports `aiLive: false` and `/api/intake` returns `ai_not_configured` (manual form),
+  never silently using the mock parser.
+
+### 3.3 Freepi (development only)
+
+- Local development only: `AI_PROVIDER=freepi`, `FREEPI_API_KEY=<new key>`,
+  `FREEPI_MODEL=deepseek-v4.1-flash` (base URL default `https://inference.freepi.ai/v1`).
+  `GET https://inference.freepi.ai/v1/models` confirmed `deepseek-v4.1-flash` on 2026-12-16.
+- **Never use Freepi in production:** when `NODE_ENV=production`, readiness is false and
+  `getLlmProvider()` returns no provider (`ai_not_configured`), not mock. Use only synthetic workload
+  descriptions — Freepi's docs state prompts/conversations may be stored and used for advertising and
+  AI model training and may be sold or shared. It requires first-turn consent and may inject
+  sponsored suggestions; this app never auto-accepts either and falls back safely (`unsupported_response`).
+- The adapter omits `response_format` because Freepi/DeepSeek compatibility with that OpenAI field is
+  not documented; the prompt JSON contract and Zod validation still apply.
+
+### 3.4 How the in-app $5/day cap works
+
+- Before every paid call, `/api/intake` computes a strict upper bound for that exact call:
+  `ceil(((prompt UTF-8 bytes + Google response-schema bytes + 64 framing tokens) × input price + 1,024 × output price)/1e6)`
+  at the configured model's **paid standard catalog price**, rounded up to whole micro-USD. Unknown
+  models use the most expensive catalog model price; Google requires a catalog Google model.
+- For Gemini, `max_output_tokens` covers both thinking and final output tokens and the output price
+  includes thinking tokens; the adapter requests `thinking_level: "low"` for extraction and
+  normalizes billable output as `total_output_tokens + total_thought_tokens`.
+- A free-tier Google key is **not** treated as unlimited or zero-cost for reservation purposes; the app
+  reserves at paid rates so the $5/day cap holds if billing is enabled. Free-tier quotas are separate.
+- The bound is reserved atomically in `llm_spend` via `reserve_llm_budget` (row lock). If
+  `spent + reserve > cap`, the call is refused and the UI falls back to the manual form. Failed and
+  safety-blocked calls keep their reservation charged. There are no automatic provider retries.
+- Reservations reset at the UTC date boundary. Input is bounded twice: 2,000 characters and 4,000
+  UTF-8 bytes; the request body is capped at 16 KB.
+- **Fail-closed:** in production (`NODE_ENV=production`) a live provider is refused (`budget_unavailable`)
+  when Supabase is not configured, because per-instance in-memory counters cannot enforce a global cap
+  across serverless instances. With `AI_PROVIDER=mock` there is no paid call and no database is needed.
+- Known limits: a crash after reservation leaves the reservation charged (safe direction — under-spends);
+  the bound assumes catalog prices and byte-level tokenization; an unlisted provider price increase can
+  understate actual cost slightly until the catalog is updated. Freepi is free/ad-supported and its
+  reservation is a virtual guard, not a provider bill.
 
 ## 4. Resend (transactional report email)
 
@@ -97,21 +161,23 @@ Note on data storage: with `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` set, the
 ## 6. Post-deploy verification (record actual results)
 
 1. `PLAYWRIGHT_BASE_URL=https://<domain> npx playwright test` (E2E against the deployed site; the suite expects the demo parser or a live provider to return readable lines — if live AI is on, check the AI path test manually as the deterministic parser tests assume mock/known output).
-2. Manual smoke: run one audit through the plain-English path (live LLM) and one through the manual form; open the results page; reload it (draft persistence is on `/audit`; results link is private capability URL); save a lead and confirm email; create the public share link; open it in a private window; fetch `/share/<id>/opengraph-image` and inspect it.
-3. Lighthouse (mobile, deployed home `/` plus `/audit`, `/example`, `/methodology`): target Performance ≥ 85, Accessibility ≥ 90, Best Practices ≥ 90. Record scores in `README.md` and `TESTS.md`.
-4. Security spot-checks against the deployed URL:
+2. Synthetic intake smoke: `npm run smoke:intake -- https://<domain>` (5 synthetic descriptions; prints provider, `usedMockParser`, validation outcome, latency and normalized usage without keys). It must show `liveProviderVerified: true` and `usedMockParser: false`. For local development with a live key, run `npm run smoke:intake -- http://127.0.0.1:3000` against `npm run dev` and record the real results in `PROMPTS.md`. Do not run the Freepi adapter with real customer data.
+3. Manual smoke: run one audit through the plain-English path (live LLM) and one through the manual form; open the results page; reload it (draft persistence is on `/audit`; results link is private capability URL); save a lead and confirm email; create the public share link; open it in a private window; fetch `/share/<id>/opengraph-image` and inspect it.
+4. Lighthouse (mobile, deployed home `/` plus `/audit`, `/example`, `/methodology`): target Performance ≥ 85, Accessibility ≥ 90, Best Practices ≥ 90. Record scores in `README.md` and `TESTS.md`.
+5. Security spot-checks against the deployed URL:
    - `POST /api/audits` with `Content-Type: text/plain` → 415.
    - `POST /api/audits` with `Origin: https://evil.example` and JSON → 403.
    - `GET /api/audits/<random-32-char-id>` → 404.
    - Response headers include `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Content-Security-Policy` (frame-ancestors 'none' …), no `X-Powered-By`.
-5. `npm run smoke:supabase` against the production project (or a staging project with the same migration).
-6. Update `README.md` Deployed URL, deployed screenshots, `BUILD_LOG.md`, `.planning/SUBMISSION_CHECKLIST.md`. Only then can the status move from PRODUCTION VERIFICATION PENDING to SUBMISSION READY.
+6. `npm run smoke:supabase` against the production project (or a staging project with the same migration).
+7. Update `README.md` Deployed URL, deployed screenshots, `BUILD_LOG.md`, `.planning/SUBMISSION_CHECKLIST.md`. Only then can the status move from PRODUCTION VERIFICATION PENDING to SUBMISSION READY.
 
 ## 7. What is still not production-verified in the repo
 
 - Supabase migration applied to a real project; smoke script `success` path.
-- Real LLM key: live intake call, prompt experiment results in `PROMPTS.md`, provider console limit.
+- Real LLM key (Google Gemini recommended; rotated key in `.env.local`): live intake calls, `smoke:intake` with `liveProviderVerified: true`, prompt experiment results in `PROMPTS.md`, provider console limit.
+- Freepi live development check with synthetic workloads only (optional; never production).
 - Resend delivery.
 - Vercel deployment, deployed screenshots, deployed Lighthouse scores.
-- Public GitHub repo and CI run.
 - Three real customer conversations (`CUSTOMER_CONVERSATIONS.md`), demo video, reflection/self-rating answers (page 5 of the brief), Google Form submission (user only).
+- Public GitHub repo and CI run (repo created 2026-12-16; latest provider-pass CI run must be green after push).

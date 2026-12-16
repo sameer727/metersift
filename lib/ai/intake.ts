@@ -11,9 +11,14 @@ import {
   computeIntakeCallReserveMicroUsd,
   type IntakeModelLimits,
 } from "./limits";
-import { parseJsonObject, validateIntakeOutput } from "./schema";
-import { ProviderHttpError } from "./providers";
-import type { IntakeFailure, IntakeOutcome, LlmProvider } from "./types";
+import { buildIntakeResponseJsonSchema, parseJsonObject, validateIntakeOutput } from "./schema";
+import {
+  ProviderContentBlockedError,
+  ProviderHttpError,
+  ProviderUnsupportedResponseError,
+  isNonSchemaFreepiText,
+} from "./providers";
+import type { IntakeFailure, IntakeOutcome, IntakeUsage, LlmProvider } from "./types";
 
 export interface IntakeDeps {
   /** Configured provider, or null when AI_PROVIDER requests a key we do not have. */
@@ -26,11 +31,14 @@ export interface IntakeDeps {
   distributedBudgetAvailable: boolean;
   timeoutMs?: number;
   now?: () => Date;
+  /** Optional request abort signal propagated to the provider fetch. */
+  signal?: AbortSignal;
 }
 
 export const DEFAULT_INTAKE_TIMEOUT_MS = 15_000;
 
 const SYSTEM_PROMPT = buildIntakeCatalogSystemPrompt();
+const RESPONSE_SCHEMA = buildIntakeResponseJsonSchema();
 
 function failure(code: IntakeFailure["code"], message: string, provider: string): IntakeFailure {
   return { ok: false, code, message, fallbackAvailable: true, provider };
@@ -138,6 +146,7 @@ export async function extractIntake(text: string, deps: IntakeDeps): Promise<Int
 
   const timeoutMs = deps.timeoutMs ?? DEFAULT_INTAKE_TIMEOUT_MS;
   let rawText: string;
+  let usage: IntakeUsage;
   try {
     const result = await withHardTimeout(
       deps.provider.complete({
@@ -145,15 +154,40 @@ export async function extractIntake(text: string, deps: IntakeDeps): Promise<Int
         userPrompt: buildIntakeUserPrompt(description),
         maxOutputTokens: INTAKE_MAX_OUTPUT_TOKENS,
         timeoutMs,
+        responseSchema: RESPONSE_SCHEMA,
+        signal: deps.signal,
       }),
       timeoutMs + 500,
     );
     rawText = result.text;
+    usage = {
+      model: result.model,
+      inputTokens: result.inputTokens,
+      outputTokens: result.outputTokens,
+      ...(result.thoughtTokens !== undefined ? { thoughtTokens: result.thoughtTokens } : {}),
+      ...(result.cachedInputTokens !== undefined
+        ? { cachedInputTokens: result.cachedInputTokens }
+        : {}),
+    };
   } catch (error) {
     if (isAbortError(error)) {
       return failure(
         "timeout",
         "The parser took too long and timed out. Use the manual form below.",
+        providerName,
+      );
+    }
+    if (error instanceof ProviderContentBlockedError) {
+      return failure(
+        "content_blocked",
+        "The AI provider blocked that request under its safety or content policy. Use the manual form below.",
+        providerName,
+      );
+    }
+    if (error instanceof ProviderUnsupportedResponseError) {
+      return failure(
+        "unsupported_response",
+        "The AI provider returned a response this parser cannot use. Use the manual form below.",
         providerName,
       );
     }
@@ -173,6 +207,13 @@ export async function extractIntake(text: string, deps: IntakeDeps): Promise<Int
 
   const parsedJson = parseJsonObject(rawText);
   if (!parsedJson.ok) {
+    if (providerName === "freepi" && isNonSchemaFreepiText(rawText)) {
+      return failure(
+        "unsupported_response",
+        "The Freepi development provider returned a consent or sponsored message that this parser cannot accept automatically. Use the manual form below.",
+        providerName,
+      );
+    }
     return failure(
       "invalid_json",
       "The parser returned an unreadable response. Use the manual form below.",
@@ -203,5 +244,6 @@ export async function extractIntake(text: string, deps: IntakeDeps): Promise<Int
     data: validated.data,
     usedMockParser: deps.provider.name === "mock",
     latencyMs: Date.now() - startedAt,
+    usage,
   };
 }

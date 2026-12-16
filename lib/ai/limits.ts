@@ -4,6 +4,8 @@ import {
   buildIntakeSystemPrompt,
   buildIntakeUserPrompt,
 } from "./prompts";
+import { buildIntakeResponseJsonSchema } from "./schema";
+import type { AiProviderName } from "./types";
 
 /**
  * Worst-case cost accounting for the intake LLM call.
@@ -20,13 +22,22 @@ import {
  * (unknown model or no shared budget store); see lib/ai/intake.ts.
  */
 export interface IntakeModelLimits {
-  provider: "mock" | "anthropic" | "openai";
+  provider: AiProviderName;
   modelId: string | null;
   inputMicroUsdPer1M: number;
   outputMicroUsdPer1M: number;
   /** "mock" = no charge, "catalog" = exact verified model price, "worst_case" = most expensive catalog model. */
   source: "mock" | "catalog" | "worst_case";
 }
+
+/**
+ * Freepi model ids mapped to a verified catalog model for conservative spend
+ * reservation. Freepi is free/ad-supported, but its gateway model identifiers
+ * are not the same strings as the upstream vendor's catalog ids.
+ */
+const FREEPI_MODEL_ALIASES: Record<string, string> = {
+  "deepseek-v4.1-flash": "deepseek-flash",
+};
 
 const MAX_INPUT_PRICE = Math.max(...PRICING_CATALOG.map((m) => m.standard.inputMicroUsdPer1M));
 const MAX_OUTPUT_PRICE = Math.max(...PRICING_CATALOG.map((m) => m.standard.outputMicroUsdPer1M));
@@ -35,7 +46,7 @@ const MAX_OUTPUT_PRICE = Math.max(...PRICING_CATALOG.map((m) => m.standard.outpu
 export const PROMPT_FRAMING_ALLOWANCE_TOKENS = 64n;
 
 export function resolveIntakeModelLimits(
-  provider: "mock" | "anthropic" | "openai",
+  provider: AiProviderName,
   modelId?: string | null,
 ): IntakeModelLimits {
   if (provider === "mock") {
@@ -47,8 +58,9 @@ export function resolveIntakeModelLimits(
       source: "mock",
     };
   }
-  const model = modelId ? getModelPricing(modelId) : undefined;
-  if (model && model.provider === provider) {
+  const catalogModelId = provider === "freepi" ? FREEPI_MODEL_ALIASES[modelId ?? ""] : modelId;
+  const model = catalogModelId ? getModelPricing(catalogModelId) : undefined;
+  if (model && (provider === "freepi" || model.provider === provider)) {
     return {
       provider,
       modelId: model.modelId,
@@ -90,13 +102,30 @@ export function intakePromptBytes(description: string): number {
   return systemPromptBytes() + new TextEncoder().encode(buildIntakeUserPrompt(description)).length;
 }
 
+let cachedStructuredSchemaBytes: number | null = null;
+
+/**
+ * Bytes of the JSON Schema sent in Google's response_format. Gemini may count
+ * schema tokens as input, so Google reservations include these bytes too.
+ */
+export function intakeStructuredSchemaBytes(): number {
+  if (cachedStructuredSchemaBytes === null) {
+    cachedStructuredSchemaBytes = new TextEncoder().encode(
+      JSON.stringify(buildIntakeResponseJsonSchema()),
+    ).length;
+  }
+  return cachedStructuredSchemaBytes;
+}
+
 /** Conservative upper bound in micro-USD for one intake call with this description. */
 export function computeIntakeCallReserveMicroUsd(
   description: string,
   limits: IntakeModelLimits,
 ): number {
   if (limits.source === "mock") return 0;
-  const inputTokenBound = BigInt(intakePromptBytes(description)) + PROMPT_FRAMING_ALLOWANCE_TOKENS;
+  const schemaBytes = limits.provider === "google" ? intakeStructuredSchemaBytes() : 0;
+  const inputTokenBound =
+    BigInt(intakePromptBytes(description) + schemaBytes) + PROMPT_FRAMING_ALLOWANCE_TOKENS;
   const numerator =
     inputTokenBound * BigInt(limits.inputMicroUsdPer1M) +
     BigInt(INTAKE_MAX_OUTPUT_TOKENS) * BigInt(limits.outputMicroUsdPer1M);

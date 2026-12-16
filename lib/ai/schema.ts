@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { getModelPricing } from "@/lib/pricing/catalog";
+import { PRICING_CATALOG, getModelPricing } from "@/lib/pricing/catalog";
 import { PROVIDER_IDS, QUALITY_REQUIREMENTS, TASK_TYPES } from "@/lib/pricing/types";
 import { EXTRACTED_FIELDS } from "./prompts";
 import type { ExtractedWorkload, IntakeExtraction } from "./types";
@@ -50,6 +50,68 @@ export const intakeExtractionSchema = z
     notes: z.array(z.string().trim().max(300)).max(10).default([]),
   })
   .strict();
+
+/**
+ * JSON Schema for providers with native structured output (Google Gemini).
+ * This mirrors the Zod contract above; every response is still validated with
+ * `validateIntakeOutput` in code because not every JSON Schema constraint
+ * (cross-field provider/model matching, string trims/lengths) is enforced by
+ * the model API.
+ */
+export function buildIntakeResponseJsonSchema(): Record<string, unknown> {
+  return {
+    type: "object",
+    properties: {
+      workloads: {
+        type: "array",
+        maxItems: MAX_EXTRACTED_WORKLOADS,
+        items: {
+          type: "object",
+          properties: {
+            label: { type: "string" },
+            provider: { type: "string", enum: [...PROVIDER_IDS] },
+            modelId: {
+              type: "string",
+              enum: PRICING_CATALOG.map((model) => model.modelId),
+            },
+            requestsPerMonth: { type: "integer", minimum: 0, maximum: 1_000_000_000 },
+            avgInputTokens: { type: "integer", minimum: 0, maximum: 2_000_000 },
+            avgOutputTokens: { type: "integer", minimum: 0, maximum: 2_000_000 },
+            taskType: { type: "string", enum: [...TASK_TYPES] },
+            qualityRequirement: { type: "string", enum: [...QUALITY_REQUIREMENTS] },
+            repeatedPrefixBp: { type: "integer", minimum: 0, maximum: 10_000 },
+            batchableBp: { type: "integer", minimum: 0, maximum: 10_000 },
+            inferred: {
+              type: "array",
+              items: { type: "string", enum: [...EXTRACTED_FIELDS] },
+            },
+          },
+          required: [
+            "label",
+            "provider",
+            "modelId",
+            "requestsPerMonth",
+            "avgInputTokens",
+            "avgOutputTokens",
+            "taskType",
+            "qualityRequirement",
+            "repeatedPrefixBp",
+            "batchableBp",
+            "inferred",
+          ],
+          additionalProperties: false,
+        },
+      },
+      notes: {
+        type: "array",
+        maxItems: 10,
+        items: { type: "string" },
+      },
+    },
+    required: ["workloads", "notes"],
+    additionalProperties: false,
+  };
+}
 
 export type ParsedExtraction = { ok: true; data: IntakeExtraction } | { ok: false; reason: string };
 
