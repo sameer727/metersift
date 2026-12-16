@@ -79,6 +79,7 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
   // ---------------- OpenAI (Standard tier, short context ≤272K input tokens) ----------------
   {
     modelId: "gpt-6.3-astra",
+    availability: "public",
     displayName: "GPT-6.3 Astra",
     provider: "openai",
     providerTier: "flagship",
@@ -98,6 +99,7 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
   },
   {
     modelId: "gpt-6.2-sol",
+    availability: "public",
     displayName: "GPT-6.2 Sol",
     provider: "openai",
     providerTier: "mid",
@@ -117,6 +119,7 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
   },
   {
     modelId: "gpt-6.1-terra",
+    availability: "public",
     displayName: "GPT-6.1 Terra",
     provider: "openai",
     providerTier: "mid",
@@ -136,6 +139,7 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
   },
   {
     modelId: "gpt-6-luna",
+    availability: "public",
     displayName: "GPT-6 Luna",
     provider: "openai",
     providerTier: "small",
@@ -157,6 +161,7 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
   // ---------------- Anthropic ----------------
   {
     modelId: "claude-fable-5-2",
+    availability: "public",
     displayName: "Claude Fable 5.2",
     provider: "anthropic",
     providerTier: "flagship",
@@ -176,6 +181,7 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
   },
   {
     modelId: "claude-opus-5-5",
+    availability: "public",
     displayName: "Claude Opus 5.5",
     provider: "anthropic",
     providerTier: "flagship",
@@ -194,6 +200,7 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
   },
   {
     modelId: "claude-sonnet-5-5",
+    availability: "public",
     displayName: "Claude Sonnet 5.5",
     provider: "anthropic",
     providerTier: "mid",
@@ -212,6 +219,7 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
   },
   {
     modelId: "claude-haiku-5-5",
+    availability: "public",
     displayName: "Claude Haiku 5.5",
     provider: "anthropic",
     providerTier: "small",
@@ -233,6 +241,7 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
   // ---------------- Google (Vertex AI / Gemini platform pricing, Global region, Standard tier) ----------------
   {
     modelId: "gemini-4-argon",
+    availability: "public",
     displayName: "Gemini 4 Argon",
     provider: "google",
     providerTier: "flagship",
@@ -253,6 +262,7 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
   },
   {
     modelId: "gemini-4-neon",
+    availability: "public",
     displayName: "Gemini 4 Neon",
     provider: "google",
     providerTier: "mid",
@@ -271,6 +281,7 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
   },
   {
     modelId: "gemini-4-hydrogen",
+    availability: "public",
     displayName: "Gemini 4 Hydrogen",
     provider: "google",
     providerTier: "small",
@@ -291,6 +302,7 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
   // ---------------- DeepSeek (peak rates used conservatively; off-peak is half) ----------------
   {
     modelId: "deepseek-v4-pro",
+    availability: "public",
     displayName: "DeepSeek V4 Pro",
     provider: "deepseek",
     providerTier: "flagship",
@@ -310,6 +322,7 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
   },
   {
     modelId: "deepseek-flash",
+    availability: "public",
     displayName: "DeepSeek V4.1 Flash",
     provider: "deepseek",
     providerTier: "small",
@@ -331,6 +344,7 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
   // ---------------- Mistral AI ----------------
   {
     modelId: "mistral-large-4",
+    availability: "public",
     displayName: "Mistral Large 4",
     provider: "mistral",
     providerTier: "flagship",
@@ -349,6 +363,7 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
   },
   {
     modelId: "mistral-small-4",
+    availability: "public",
     displayName: "Mistral Small 4",
     provider: "mistral",
     providerTier: "mid",
@@ -368,6 +383,7 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
   },
   {
     modelId: "ministral-3-3b",
+    availability: "public",
     displayName: "Ministral 3 (3B)",
     provider: "mistral",
     providerTier: "small",
@@ -389,6 +405,7 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
   // ---------------- Groq (hosted open-weight models) ----------------
   {
     modelId: "groq-gpt-oss-120b",
+    availability: "public",
     displayName: "GPT-OSS 120B (Groq)",
     provider: "groq",
     providerTier: "flagship",
@@ -408,6 +425,7 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
   },
   {
     modelId: "groq-qwen3.8-27b",
+    availability: "preview",
     displayName: "Qwen3.8 27B (Groq, preview)",
     provider: "groq",
     providerTier: "mid",
@@ -426,6 +444,7 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
   },
   {
     modelId: "groq-gpt-oss-20b",
+    availability: "public",
     displayName: "GPT-OSS 20B (Groq)",
     provider: "groq",
     providerTier: "small",
@@ -446,6 +465,7 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
   // ---------------- Together AI (hosted open-weight models) ----------------
   {
     modelId: "together-kimi-k3.1-pro",
+    availability: "public",
     displayName: "Kimi K3.1 Pro (Together)",
     provider: "together",
     providerTier: "flagship",
@@ -465,6 +485,7 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
   },
   {
     modelId: "together-glm-5.3",
+    availability: "public",
     displayName: "GLM-5.3 (Together)",
     provider: "together",
     providerTier: "mid",
@@ -484,6 +505,7 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
   },
   {
     modelId: "together-minimax-m3.1-flash",
+    availability: "public",
     displayName: "MiniMax M3.1 Flash (Together)",
     provider: "together",
     providerTier: "small",
@@ -521,6 +543,7 @@ function modelPricing(m: ModelCatalogEntry): ModelPricing {
     displayName: m.displayName,
     provider: m.provider,
     providerTier: m.providerTier,
+    availability: m.availability,
     openWeight: m.openWeight,
     contextWindowTokens: m.contextWindowTokens,
     standard: m.standard,
