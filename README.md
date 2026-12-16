@@ -1,11 +1,13 @@
 # MeterSift — free LLM cost audit by Meterline
 
-> **Brand naming (decided 2026-12-16):** **MeterSift** is the product name (package `metersift`, live metadata, OG images, emails). **Meterline** is the fictional client company from the official brief whose committed capacity is the lead-gen offer. **LLM Cost Optimizer** is the project name in the brief. The local working directory is still called `spendlens` and some planning docs mention a rejected earlier codename (`TokenTally`) or the kickoff prompt's out-of-scope `SpendLens` seat-audit idea; those are historical only and the official PDF wins. The public GitHub repo should be named `metersift`.
+> **Brand naming (decided 2026-12-16):** **MeterSift** is the product name (package `metersift`, live metadata, OG images, emails). **Meterline** is the fictional client company from the official brief whose committed capacity is the lead-gen offer. **LLM Cost Optimizer** is the project name in the brief. The local working directory is still called `spendlens` and some planning docs mention a rejected earlier codename (`TokenTally`) or the kickoff prompt's out-of-scope `SpendLens` seat-audit idea; those are historical only and the official PDF wins. The public GitHub repo is `metersift` (<https://github.com/sameer727/metersift>).
 
 MeterSift is a free web app that tells engineering teams what their LLM API workloads cost today, which cheaper models still meet their quality bar, and how much they could save with model downgrades, prompt caching, batch pricing, routing and committed capacity. A visitor describes their workloads in plain English (or fills the form manually), reviews the extracted lines, and gets a sourced report with a private link and an optional sanitized public share page. It is built for Heads of Engineering, CTOs and founding engineers at Series A–B SaaS companies (roughly 20–150 engineers) paying $2,000–$50,000 a month in LLM API invoices — and for Meterline's own sales motion. The results page includes an interactive assumption simulator, and `/methodology` publishes the full sourced price table.
 
-## Deployed URL
+## Links
 
+- **GitHub repository:** <https://github.com/sameer727/metersift> (public; 18 commits pushed 2026-12-16)
+- **CI:** GitHub Actions `CI` run [#49800399495](https://github.com/sameer727/metersift/actions/runs/49800399495) — **success** on `87b7295` (2026-12-16): lint, format check, type check, 169 unit/integration tests, pricing validation, production build.
 - **Live app:** _pending — requires Vercel credentials; exact steps in `docs/PRODUCTION_SETUP.md` and blockers in `docs/RELEASE_READINESS_REPORT.md`._ Local production build verified on 2026-12-16.
 - **Demo video:** _pending (3-minute walkthrough script is prepared; recording is user-owned)._
 
