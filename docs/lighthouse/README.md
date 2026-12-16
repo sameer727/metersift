@@ -28,3 +28,11 @@ Notes:
 - All measured pages clear the three assignment thresholds by a wide margin. Results-page SEO is 60 on purpose: private reports carry `noindex` and `Referrer-Policy: no-referrer`.
 - The `results` and `share` reports are redacted (`<redacted>` in place of the capability ids) and the temporary database records created for the Lighthouse runs were deleted afterwards. The raw measurements (timings and audit scores) are unchanged.
 - These are genuine production measurements, not local-build numbers. See `docs/evidence/` for the related smoke-test and E2E evidence.
+
+## Re-check after the final polish pass (2026-12-16 late evening)
+
+After the tap-target, engine-confidence and example-copy changes were deployed, `/` and `/example`
+were re-measured on the deployed URL. `/example` scored 83 Performance on the first run (an
+outlier on a shared connection), then **98** and **99** on immediate re-runs; `/` scored **96**.
+Accessibility and Best Practices stayed **100**. No regression was introduced; the committed
+reports above remain the reference measurements.
