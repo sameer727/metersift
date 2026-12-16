@@ -1,7 +1,6 @@
 import { RateLimiter } from "@/lib/security/rate-limit";
 import {
   MemoryBudgetStore,
-  DEFAULT_CALL_RESERVE_MICRO_USD,
   capUsdToMicroUsd,
   reserveLlmBudget,
   todayUtc,
@@ -54,7 +53,7 @@ describe("hard daily LLM spend cap", () => {
   it("caps a $5/day budget at 83 reservations of the $0.06 worst-case call cost", async () => {
     const store = new MemoryBudgetStore();
     const cap = capUsdToMicroUsd(5);
-    const reserve = DEFAULT_CALL_RESERVE_MICRO_USD;
+    const reserve = 60_000; // example fixed reservation used to test the ledger math
     expect(cap).toBe(5_000_000);
     let allowed = 0;
     for (let i = 0; i < 200; i += 1) {

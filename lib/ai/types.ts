@@ -40,7 +40,8 @@ export type IntakeFailureCode =
   | "invalid_json"
   | "schema_invalid"
   | "empty_result"
-  | "budget_exhausted";
+  | "budget_exhausted"
+  | "budget_unavailable";
 
 export interface IntakeFailure {
   ok: false;

@@ -1,6 +1,12 @@
 export const INTAKE_PROMPT_VERSION = "intake-v1";
 
 export const INTAKE_MAX_INPUT_CHARS = 2_000;
+/**
+ * Hard UTF-8 byte limit for the description. The 2,000-char limit alone allows
+ * 6,000 bytes of CJK text; capping at 4,000 bytes tightens the worst-case call
+ * cost used by the spend reservation (a prompt can never exceed 4,000 bytes).
+ */
+export const INTAKE_MAX_INPUT_BYTES = 4_000;
 export const INTAKE_MAX_OUTPUT_TOKENS = 1_024;
 
 export const EXTRACTED_FIELDS = [

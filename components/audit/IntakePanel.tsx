@@ -5,6 +5,7 @@ import { WandSparkles } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Badge, Textarea } from "@/components/ui/field";
+import { INTAKE_MAX_INPUT_BYTES } from "@/lib/ai/prompts";
 import { trackEvent } from "@/lib/analytics/client";
 import { extractedToDraftLine, type DraftLine } from "@/lib/audit-wizard/draft";
 
@@ -30,6 +31,12 @@ export function IntakePanel({ aiLive, aiProviderLabel, onExtracted, onManual }: 
     setNotes([]);
     if (text.trim().length === 0) {
       setError("Describe your workload first, or skip to the manual form.");
+      return;
+    }
+    if (new TextEncoder().encode(text).length > INTAKE_MAX_INPUT_BYTES) {
+      setError(
+        `That description is too large (${INTAKE_MAX_INPUT_BYTES} bytes max; emoji and some scripts use several bytes per character). Shorten it or use the manual form.`,
+      );
       return;
     }
     setLoading(true);

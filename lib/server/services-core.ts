@@ -1,11 +1,13 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 
+import { resolveIntakeModelLimits, type IntakeModelLimits } from "@/lib/ai/limits";
 import {
   createAnthropicProvider,
   createMockProvider,
   createOpenAiProvider,
 } from "@/lib/ai/providers";
 import type { LlmProvider } from "@/lib/ai/types";
+import { getModelPricing } from "@/lib/pricing/catalog";
 import { getIntegrationReadiness, getServerEnv } from "@/lib/config/env";
 import { LocalStore } from "@/lib/database/local-store";
 import { SupabaseStore } from "@/lib/database/supabase-store";
@@ -15,7 +17,7 @@ import {
   createUnconfiguredEmailSender,
   type EmailSender,
 } from "@/lib/email/sender";
-import { DEFAULT_CALL_RESERVE_MICRO_USD, capUsdToMicroUsd } from "@/lib/security/budget";
+import { capUsdToMicroUsd } from "@/lib/security/budget";
 import { defaultRateLimiter } from "@/lib/security/rate-limit";
 
 let cachedStore: AuditStore | null = null;
@@ -44,20 +46,22 @@ export function getStore(): AuditStore {
 export function getLlmProvider(): { provider: LlmProvider | null; label: string } {
   const env = getServerEnv();
   if (env.AI_PROVIDER === "anthropic") {
-    if (!env.ANTHROPIC_API_KEY || !env.ANTHROPIC_MODEL) {
+    const model = env.ANTHROPIC_MODEL ? getModelPricing(env.ANTHROPIC_MODEL) : undefined;
+    if (!env.ANTHROPIC_API_KEY || !model || model.provider !== "anthropic") {
       return { provider: null, label: "anthropic" };
     }
     return {
-      provider: createAnthropicProvider(env.ANTHROPIC_API_KEY, env.ANTHROPIC_MODEL),
+      provider: createAnthropicProvider(env.ANTHROPIC_API_KEY, model.modelId),
       label: "anthropic",
     };
   }
   if (env.AI_PROVIDER === "openai") {
-    if (!env.OPENAI_API_KEY || !env.OPENAI_MODEL) {
+    const model = env.OPENAI_MODEL ? getModelPricing(env.OPENAI_MODEL) : undefined;
+    if (!env.OPENAI_API_KEY || !model || model.provider !== "openai") {
       return { provider: null, label: "openai" };
     }
     return {
-      provider: createOpenAiProvider(env.OPENAI_API_KEY, env.OPENAI_MODEL, env.OPENAI_BASE_URL),
+      provider: createOpenAiProvider(env.OPENAI_API_KEY, model.modelId, env.OPENAI_BASE_URL),
       label: "openai",
     };
   }
@@ -75,11 +79,27 @@ export function getEmailSender(): EmailSender {
   return cachedEmailSender;
 }
 
-export function getBudgetConfig(): { dailyCapMicroUsd: number; callReserveMicroUsd: number } {
+export interface BudgetConfig {
+  dailyCapMicroUsd: number;
+  /** Verified prices for the configured intake model (worst case when the model is unknown). */
+  modelLimits: IntakeModelLimits;
+  /** True only when the daily ledger lives in the shared Supabase database. */
+  distributedBudgetAvailable: boolean;
+}
+
+export function getBudgetConfig(): BudgetConfig {
   const env = getServerEnv();
+  const readiness = getIntegrationReadiness(env);
+  const modelId =
+    env.AI_PROVIDER === "anthropic"
+      ? env.ANTHROPIC_MODEL
+      : env.AI_PROVIDER === "openai"
+        ? env.OPENAI_MODEL
+        : null;
   return {
     dailyCapMicroUsd: capUsdToMicroUsd(env.LLM_DAILY_SPEND_CAP_USD),
-    callReserveMicroUsd: DEFAULT_CALL_RESERVE_MICRO_USD,
+    modelLimits: resolveIntakeModelLimits(env.AI_PROVIDER, modelId),
+    distributedBudgetAvailable: readiness.databaseLive,
   };
 }
 

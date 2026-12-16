@@ -24,9 +24,24 @@ describe("environment validation", () => {
     expect(getIntegrationReadiness(noKey).aiLive).toBe(false);
     expect(getIntegrationReadiness(noKey).aiProvider).toBe("mock");
 
+    // Key, provider and a catalog-priced model are all required before AI is "live".
+    const keyOnly = getServerEnv({
+      AI_PROVIDER: "anthropic",
+      ANTHROPIC_API_KEY: "placeholder-value",
+    });
+    expect(getIntegrationReadiness(keyOnly).aiLive).toBe(false);
+
+    const unknownModel = getServerEnv({
+      AI_PROVIDER: "anthropic",
+      ANTHROPIC_API_KEY: "placeholder-value",
+      ANTHROPIC_MODEL: "not-in-the-catalog",
+    });
+    expect(getIntegrationReadiness(unknownModel).aiLive).toBe(false);
+
     const withKey = getServerEnv({
       AI_PROVIDER: "anthropic",
       ANTHROPIC_API_KEY: "placeholder-value",
+      ANTHROPIC_MODEL: "claude-haiku-5-5",
     });
     expect(getIntegrationReadiness(withKey).aiLive).toBe(true);
     expect(getIntegrationReadiness(withKey).aiProvider).toBe("anthropic");
@@ -41,6 +56,15 @@ describe("environment validation", () => {
     expect(env.ANTHROPIC_API_KEY).toBeUndefined();
     expect(env.LLM_DAILY_SPEND_CAP_USD).toBe(5);
     expect(getIntegrationReadiness(env).consultationUrl).toBeNull();
+  });
+
+  it("drops a non-http(s) consultation URL instead of rendering it as a link", () => {
+    const js = getServerEnv({ NEXT_PUBLIC_CONSULTATION_URL: "javascript:alert(1)" });
+    expect(getIntegrationReadiness(js).consultationUrl).toBeNull();
+    const data = getServerEnv({ NEXT_PUBLIC_CONSULTATION_URL: "data:text/html,hi" });
+    expect(getIntegrationReadiness(data).consultationUrl).toBeNull();
+    const ok = getServerEnv({ NEXT_PUBLIC_CONSULTATION_URL: "https://cal.example/metersift" });
+    expect(getIntegrationReadiness(ok).consultationUrl).toBe("https://cal.example/metersift");
   });
 
   it("rejects an unknown AI provider or a non-numeric spend cap", () => {

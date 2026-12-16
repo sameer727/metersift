@@ -121,7 +121,10 @@ export function createMockProvider(): LlmProvider {
   return {
     name: "mock",
     async complete(options: LlmCallOptions): Promise<LlmCallResult> {
-      const extracted = mockExtract(options.userPrompt);
+      // The user prompt wraps the description in <description> tags; parse only
+      // the description so parser rules never fire on the wrapper instructions.
+      const match = /<description>\n?([\s\S]*?)\n?<\/description>/.exec(options.userPrompt);
+      const extracted = mockExtract(match ? (match[1] ?? "") : options.userPrompt);
       return {
         text: JSON.stringify(extracted),
         model: "mock-local-parser",

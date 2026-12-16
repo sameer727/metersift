@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { extractIntake } from "@/lib/ai/intake";
+import { computeIntakeCallReserveMicroUsd, resolveIntakeModelLimits } from "@/lib/ai/limits";
 import { createMockProvider, ProviderHttpError } from "@/lib/ai/providers";
 import { validateIntakeOutput, parseJsonObject } from "@/lib/ai/schema";
 import { INTAKE_MAX_INPUT_CHARS } from "@/lib/ai/prompts";
@@ -46,7 +47,8 @@ function deps(
     provider,
     budgetStore: new MemoryBudgetStore(),
     dailyCapMicroUsd: 5_000_000,
-    callReserveMicroUsd: 60_000,
+    modelLimits: resolveIntakeModelLimits("anthropic", "claude-haiku-5-5"),
+    distributedBudgetAvailable: true,
     now: () => new Date("2026-12-16T12:00:00Z"),
     ...overrides,
   };
@@ -187,24 +189,32 @@ describe("intake orchestration and graceful fallback", () => {
 
   it("refuses the call when the hard daily spend cap would be exceeded", async () => {
     const provider = fakeProvider(JSON.stringify(validPayload));
+    const description = "support bot 40k chats";
+    const reserve = computeIntakeCallReserveMicroUsd(
+      description,
+      resolveIntakeModelLimits("anthropic", "claude-haiku-5-5"),
+    );
+    expect(reserve).toBeGreaterThan(0);
+
     const refused = await extractIntake(
-      "support bot 40k chats",
-      deps(provider, { dailyCapMicroUsd: 50_000, callReserveMicroUsd: 60_000 }),
+      description,
+      deps(provider, { dailyCapMicroUsd: reserve - 1 }),
     );
     expect(refused.ok).toBe(false);
     if (!refused.ok) expect(refused.code).toBe("budget_exhausted");
     expect(provider.complete).not.toHaveBeenCalled();
 
-    // First call fits (60k ≤ 100k), second one does not.
+    // A cap of 2 × reserve − 1 fits exactly one call, not two.
     const store = new MemoryBudgetStore();
+    const cap = reserve * 2 - 1;
     const first = await extractIntake(
-      "support bot 40k chats",
-      deps(provider, { dailyCapMicroUsd: 100_000, budgetStore: store }),
+      description,
+      deps(provider, { dailyCapMicroUsd: cap, budgetStore: store }),
     );
     expect(first.ok).toBe(true);
     const second = await extractIntake(
-      "support bot 40k chats",
-      deps(provider, { dailyCapMicroUsd: 100_000, budgetStore: store }),
+      description,
+      deps(provider, { dailyCapMicroUsd: cap, budgetStore: store }),
     );
     expect(second.ok).toBe(false);
     if (!second.ok) expect(second.code).toBe("budget_exhausted");
