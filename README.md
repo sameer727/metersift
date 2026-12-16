@@ -1,15 +1,17 @@
 # MeterSift — free LLM cost audit by Meterline
 
-MeterSift is a free web app that tells engineering teams what their LLM API workloads cost today, which cheaper models still meet their quality bar, and how much they could save with model downgrades, prompt caching, batch pricing, routing and committed capacity. A visitor describes their workloads in plain English (or fills the form manually), reviews the extracted lines, and gets a sourced report with a private link and an optional sanitized public share page. It is built for Heads of Engineering, CTOs and founding engineers at 20–150-person software companies paying $2,000–$50,000 a month in LLM API invoices — and for Meterline's own sales motion.
+> **Brand naming (decided 2026-12-16):** **MeterSift** is the product name (package `metersift`, live metadata, OG images, emails). **Meterline** is the fictional client company from the official brief whose committed capacity is the lead-gen offer. **LLM Cost Optimizer** is the project name in the brief. The local working directory is still called `spendlens` and some planning docs mention a rejected earlier codename (`TokenTally`) or the kickoff prompt's out-of-scope `SpendLens` seat-audit idea; those are historical only and the official PDF wins. The public GitHub repo should be named `metersift`.
+
+MeterSift is a free web app that tells engineering teams what their LLM API workloads cost today, which cheaper models still meet their quality bar, and how much they could save with model downgrades, prompt caching, batch pricing, routing and committed capacity. A visitor describes their workloads in plain English (or fills the form manually), reviews the extracted lines, and gets a sourced report with a private link and an optional sanitized public share page. It is built for Heads of Engineering, CTOs and founding engineers at Series A–B SaaS companies (roughly 20–150 engineers) paying $2,000–$50,000 a month in LLM API invoices — and for Meterline's own sales motion. The results page includes an interactive assumption simulator, and `/methodology` publishes the full sourced price table.
 
 ## Deployed URL
 
-- **Live app:** _pending — requires Vercel credentials; see `.planning/SUBMISSION_CHECKLIST.md`._ Local production build verified on 2026-12-16.
+- **Live app:** _pending — requires Vercel credentials; exact steps in `docs/PRODUCTION_SETUP.md` and blockers in `docs/RELEASE_READINESS_REPORT.md`._ Local production build verified on 2026-12-16.
 - **Demo video:** _pending (3-minute walkthrough script is prepared; recording is user-owned)._
 
 ## Screenshots
 
-Taken from the local production build (`npm run build && npm run start`), 1366 px desktop, 2026-12-16. Deployed screenshots will replace these after deployment.
+Taken from the local production build (`npm run build && npm run start`), 1366 px desktop, 2026-12-16. Deployed screenshots will replace these after deployment. Full index with routes, viewports and states: `docs/screenshots/INDEX.md` (no vision-model or human visual inspection yet).
 
 | Landing                                          | Audit review step                                                 |
 | ------------------------------------------------ | ----------------------------------------------------------------- |
@@ -36,9 +38,11 @@ npm run dev                  # http://localhost:3000
 Without any keys the app uses the local JSON store, writes no email, and labels the plain-English parser as a deterministic local demo parser (not an LLM). The manual form and all cost math are identical either way.
 
 ```bash
-npm test           # 99 unit + integration tests
-npm run test:e2e   # 10 Playwright runs (desktop + Pixel 7); run npm run build first
-npm run verify     # format check, lint, typecheck, tests, production build
+npm test                # 169 unit + integration + independent tests
+npm run test:e2e        # 12 Playwright runs (6 journeys x desktop + Pixel 7); run npm run build first
+npm run validate:pricing # machine-check prices, sources, tiers and docs sync
+npm run smoke:supabase  # read-only Supabase schema/RLS smoke test (needs credentials)
+npm run verify          # format check, lint, typecheck, tests, pricing validation, production build
 npm run test:coverage
 ```
 
@@ -46,23 +50,23 @@ npm run test:coverage
 
 All variables are optional for local runs and validated in `lib/config/env.ts`. See `.env.example` for the annotated list.
 
-| Variable                                                                  | Purpose                                                                                                                             |
-| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `AI_PROVIDER`                                                             | `mock` (default), `anthropic` or `openai`. Anything other than `mock` needs the matching key.                                       |
-| `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` / `OPENAI_API_KEY`, `OPENAI_MODEL` | Server-side intake parser credentials and model. Never exposed to the browser.                                                      |
-| `LLM_DAILY_SPEND_CAP_USD`                                                 | Hard daily LLM budget (default 5, clamped to 100). Each call reserves $0.06, so $5 allows 83 calls/day.                             |
-| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`                               | Enables the Supabase Postgres store; apply `supabase/migrations/0001_init.sql` first. Without these the local JSON adapter is used. |
-| `RESEND_API_KEY`, `EMAIL_FROM`                                            | Enables the transactional report email. Without these, leads are stored and the API honestly reports `skipped_not_configured`.      |
-| `NEXT_PUBLIC_SITE_URL`                                                    | Public base URL used in share links and emails.                                                                                     |
-| `NEXT_PUBLIC_CONSULTATION_URL`                                            | Booking link shown in the high-savings Meterline block.                                                                             |
-| `LOCAL_STORE_PATH`                                                        | Path for the local JSON adapter (default `.data/metersift-store.json`).                                                             |
+| Variable                                                                  | Purpose                                                                                                                                                                                                                               |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AI_PROVIDER`                                                             | `mock` (default), `anthropic` or `openai`. Anything other than `mock` needs the matching key.                                                                                                                                         |
+| `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` / `OPENAI_API_KEY`, `OPENAI_MODEL` | Server-side intake parser credentials and model. Never exposed to the browser.                                                                                                                                                        |
+| `LLM_DAILY_SPEND_CAP_USD`                                                 | Hard daily LLM budget (default 5, max 100). Each call reserves its strict worst-case cost (prompt bytes + 1,024 output tokens at the configured catalog model price) in a shared DB ledger; production fails closed without Supabase. |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`                               | Enables the Supabase Postgres store; apply `supabase/migrations/0001_init.sql` first. Without these the local JSON adapter is used.                                                                                                   |
+| `RESEND_API_KEY`, `EMAIL_FROM`                                            | Enables the transactional report email. Without these, leads are stored and the API honestly reports `skipped_not_configured`.                                                                                                        |
+| `NEXT_PUBLIC_SITE_URL`                                                    | Public base URL used in share links and emails.                                                                                                                                                                                       |
+| `NEXT_PUBLIC_CONSULTATION_URL`                                            | Booking link shown in the high-savings Meterline block.                                                                                                                                                                               |
+| `LOCAL_STORE_PATH`                                                        | Path for the local JSON adapter (default `.data/metersift-store.json`).                                                                                                                                                               |
 
 ### Deploy
 
 1. Push this repository to GitHub and import it into Vercel (framework preset: Next.js; build command `npm run build`).
 2. Create a Supabase project, run `supabase/migrations/0001_init.sql` in the SQL editor, and set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in Vercel (server-side only).
 3. Set `AI_PROVIDER`, the matching provider key and model, `LLM_DAILY_SPEND_CAP_USD=5`, `RESEND_API_KEY`, `EMAIL_FROM`, `NEXT_PUBLIC_SITE_URL` and `NEXT_PUBLIC_CONSULTATION_URL`.
-4. In the LLM provider's console, set a hard monthly/daily spend limit of $5/day as a second backstop outside the app.
+4. In the LLM provider's console, set the lowest spend/usage limit available as a second backstop (limits are often monthly and plan-dependent; check the console).
 5. Deploy, then run Lighthouse mobile against the deployed home page and record the scores.
 
 ## Decisions and trade-offs
@@ -81,4 +85,4 @@ All variables are optional for local runs and validated in `lib/config/env.ts`. 
 - `PROMPTS.md` — intake prompt versions, schema, rationale, experiments
 - `TESTS.md` — every test mapped to brief minimums and observed results
 - `LANDING_COPY.md`, `GTM.md`, `UNIT_ECONOMICS.md`, `METRICS.md`, `CUSTOMER_CONVERSATIONS.md` (real conversations, user-supplied), `RETRO.md`, `BUILD_LOG.md`
-- `docs/` — discovery report, requirement matrix, audit report, local QA screenshots, pricing source extracts, interview kit
+- `docs/` — discovery report, requirement matrix, assignment compliance audit, audit report, production setup, entrepreneurial audit, outreach messages, release readiness report, screenshot index, local QA screenshots, pricing source extracts, interview kit

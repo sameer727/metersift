@@ -36,7 +36,7 @@ When real quotes exist, each one should carry the speaker’s permission, role a
 Your workload inputs and the calculated report are stored so your report link keeps working (180 days by default). Your email, if you give it, is stored only to send the report link. The public share link is a separate, sanitized snapshot that never includes your email, company name or workload labels.
 
 **2. How accurate is this?**
-Every cost is computed deterministically from official vendor list prices checked on 2026-12-16, using a fixed order of levers so nothing is double-counted. It is an estimate, not an invoice: taxes, negotiated discounts, and pricing tiers not modelled (such as peak off-hour discounts or long-context rates) can move the real bill. Each model in the report links to its pricing source.
+Every cost is computed deterministically from official vendor list prices checked on 2026-12-16, using a fixed order of levers so nothing is double-counted. It is an estimate, not an invoice: taxes, negotiated discounts, and pricing tiers not modelled (such as DeepSeek off-peak discounts, priority tiers or long-context rates) can move the real bill. Each model in the report links to its pricing source.
 
 **3. How does the plain-English parser work?**
 An LLM converts your description into structured workload lines. Every field it had to guess is marked as inferred for you to review and edit before any cost is calculated. If the parser fails or times out, the manual form works exactly the same.

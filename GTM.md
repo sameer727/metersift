@@ -19,7 +19,7 @@ Hacker News; r/LocalLLaMA and r/ExperiencedDevs; the AI Engineer community Disco
 - **Week 3 — answer pricing questions with numbers.** Monitor Hacker News and Reddit threads about model prices and reply with a fresh, sourced breakdown linking to the example report, never to an email gate. Pitch one guest post to an AI newsletter: “What 100 LLM workloads actually cost”.
 - **Week 4 — Meterline’s channel.** Hand the report to Meterline account teams for their warm prospects (see below), and follow up every high-savings report that did not book a call with a short, specific email (what changed since their audit, e.g. a price change).
 
-Target for the month: **100 completed audits, 20 saved emails, 8 conversations, 3–5 report shares.** These are targets, not results.
+Target for the month: **100 completed audits, 20 saved emails, 5 booked calls (plus 3 research conversations), 3–5 report shares.** These are targets, not results.
 
 ## The one channel only Meterline could use
 

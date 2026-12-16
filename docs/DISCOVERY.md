@@ -127,7 +127,7 @@ Naming is explicitly part of the test. Working shortlist (conflict check pending
 - TokenAudit (descriptive, likely crowded)
 - InferenceBill (technical, narrower)
 
-Status: working title `TokenTally`; domain/trademark check + final choice after user review.
+Status: **superseded 2026-12-16.** A conflict check found an existing product at tokentally.ai, so the product was named **MeterSift** (package `metersift`, metadata, OG images, emails, docs). "Meterline" stays the fictitious client company from the official brief; "LLM Cost Optimizer" is the project name in the brief. The local repo folder is still named `spendlens` for historical reasons; the public GitHub repo should be `metersift`.
 
 ## 9. Assumptions log (documented per official "no questions" rule)
 
