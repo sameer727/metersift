@@ -15,7 +15,9 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
-    "verify": "npm run lint && npm run typecheck && npm run test && npm run build"
+    "validate:pricing": "node scripts/validate-pricing.mjs",
+    "smoke:supabase": "node scripts/smoke-supabase.mjs",
+    "verify": "npm run lint && npm run typecheck && npm run test && npm run validate:pricing && npm run build"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.1",
@@ -41,10 +43,12 @@
     "@vitest/coverage-v8": "5.1.2",
     "eslint": "10.17.0",
     "eslint-config-next": "16.5.2",
+    "fast-check": "^4.11.0",
     "jsdom": "31.3.0",
     "prettier": "3.10.3",
     "tailwindcss": "4.3.5",
     "typescript": "5.9.3",
+    "vite": "8.4.4",
     "vite": "8.4.4",
     "vitest": "5.1.2"
   },
