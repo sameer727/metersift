@@ -18,7 +18,9 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
 
   const store = services.getStore();
   const audit = await store.getAuditByAccessIdHash(services.hashAccessId(id));
-  if (!audit) return jsonError(404, "not_found", "Audit not found.");
+  if (!audit || Date.parse(audit.expiresAt) < Date.now()) {
+    return jsonError(404, "not_found", "Audit not found.");
+  }
 
   const existing = await store.getShareByAuditId(audit.id);
   if (existing) {
@@ -45,14 +47,19 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     createdAt,
     revokedAt: null,
   });
+  // Re-read so a concurrent request that won the unique constraint race gets
+  // the same persisted link instead of a URL that was never stored.
+  const persisted = await store.getShareByAuditId(audit.id);
+  const effectivePublicId = persisted?.publicId ?? publicId;
+  const effectiveCreatedAt = persisted?.createdAt ?? createdAt;
 
   return jsonOk(
     {
       ok: true,
-      publicId,
-      url: `${services.getSiteUrl()}/share/${publicId}`,
-      createdAt,
-      alreadyShared: false,
+      publicId: effectivePublicId,
+      url: `${services.getSiteUrl()}/share/${effectivePublicId}`,
+      createdAt: effectiveCreatedAt,
+      alreadyShared: effectivePublicId !== publicId,
     },
     201,
     rateLimitHeaders(decision),

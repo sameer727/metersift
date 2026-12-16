@@ -35,6 +35,19 @@ describe("rate limiter", () => {
     now = 1_001;
     expect(limiter.check("k", 1, 1_000).allowed).toBe(true);
   });
+
+  it("prunes idle keys so one-off IPs do not grow memory without bound", () => {
+    let now = 0;
+    const limiter = new RateLimiter(() => now);
+    for (let i = 0; i < 3_000; i += 1) {
+      limiter.check(`ip:${i}`, 5, 60_000);
+    }
+    expect(limiter.trackedKeys).toBeLessThanOrEqual(2_048);
+    // A fresh request from a new IP after the sweep still works.
+    now = 20 * 60 * 1000;
+    expect(limiter.check("ip:fresh", 5, 60_000).allowed).toBe(true);
+    expect(limiter.trackedKeys).toBeLessThanOrEqual(2_048);
+  });
 });
 
 describe("hard daily LLM spend cap", () => {

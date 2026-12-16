@@ -342,6 +342,35 @@ describe("leads, idempotency and email honesty", () => {
   });
 });
 
+describe("expired audits", () => {
+  it("refuses to share or capture leads for an audit past its retention window", async () => {
+    const auditId = await createSampleAudit();
+    const storePath = process.env.LOCAL_STORE_PATH;
+    if (!storePath) throw new Error("LOCAL_STORE_PATH not set");
+    const data = JSON.parse(fs.readFileSync(storePath, "utf8")) as {
+      audits: Array<{ expiresAt: string }>;
+    };
+    const yesterday = new Date(Date.now() - 86_400_000).toISOString();
+    for (const audit of data.audits) audit.expiresAt = yesterday;
+    fs.writeFileSync(storePath, JSON.stringify(data));
+
+    const share = await shareAudit(postJson(`http://localhost/api/audits/${auditId}/share`, {}), {
+      params: Promise.resolve({ id: auditId }),
+    });
+    expect(share.status).toBe(404);
+
+    const lead = await submitLead(
+      postJson("http://localhost/api/leads", {
+        auditId,
+        email: "late@example.com",
+        marketingConsent: false,
+        idempotencyKey: "lead-key-expired-001",
+      }),
+    );
+    expect(lead.status).toBe(404);
+  });
+});
+
 describe("analytics events endpoint", () => {
   it("accepts allowlisted anonymous events, strips PII-like properties and rejects unknown event names", async () => {
     const ok = await recordEvent(

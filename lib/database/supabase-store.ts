@@ -80,7 +80,9 @@ export class SupabaseStore implements AuditStore {
       created_at: share.createdAt,
       revoked_at: share.revokedAt,
     });
-    if (error) throw new Error(`createShare failed: ${error.message}`);
+    // 23505 = another request created the active share for this audit first;
+    // the caller re-reads the persisted share so both callers get the same URL.
+    if (error && error.code !== "23505") throw new Error(`createShare failed: ${error.message}`);
   }
 
   private mapShareRow(row: Record<string, unknown>): StoredShare {
@@ -118,34 +120,8 @@ export class SupabaseStore implements AuditStore {
     lead: StoredLead,
     delivery: StoredEmailDelivery,
   ): Promise<{ lead: StoredLead; delivery: StoredEmailDelivery; created: boolean }> {
-    // Idempotency: unique constraint on idempotency_key; also dedupe (audit_id, email).
-    const existingRes = await this.client
-      .from("leads")
-      .select("*")
-      .or(
-        lead.auditInternalId
-          ? `idempotency_key.eq.${lead.idempotencyKey},and(audit_id.eq.${lead.auditInternalId},email.eq.${lead.email})`
-          : `idempotency_key.eq.${lead.idempotencyKey}`,
-      )
-      .maybeSingle();
-    if (existingRes.error && existingRes.error.code !== "PGRST116") {
-      throw new Error(`lead lookup failed: ${existingRes.error.message}`);
-    }
-    if (existingRes.data) {
-      const existing = this.mapLeadRow(existingRes.data as Record<string, unknown>);
-      const deliveryRes = await this.client
-        .from("email_deliveries")
-        .select("*")
-        .eq("lead_id", existing.id)
-        .maybeSingle();
-      return {
-        lead: existing,
-        delivery: deliveryRes.data
-          ? this.mapDeliveryRow(deliveryRes.data as Record<string, unknown>)
-          : delivery,
-        created: false,
-      };
-    }
+    const existing = await this.findExistingLead(lead, delivery);
+    if (existing) return existing;
 
     const leadInsert = await this.client.from("leads").insert({
       id: lead.id,
@@ -160,9 +136,9 @@ export class SupabaseStore implements AuditStore {
     });
     if (leadInsert.error) {
       if (leadInsert.error.code === "23505") {
-        // Concurrent duplicate: re-read and return it.
-        const retry = await this.createLeadWithDelivery(lead, delivery);
-        return { ...retry, created: false };
+        // Concurrent duplicate or case-insensitive email match: re-read once.
+        const retry = await this.findExistingLead(lead, delivery);
+        if (retry) return retry;
       }
       throw new Error(`createLead failed: ${leadInsert.error.message}`);
     }
@@ -181,6 +157,34 @@ export class SupabaseStore implements AuditStore {
     if (deliveryInsert.error)
       throw new Error(`createDelivery failed: ${deliveryInsert.error.message}`);
     return { lead, delivery, created: true };
+  }
+
+  /** Looks up an existing lead by idempotency key or by (audit, email). Emails are lowercased by the schema. */
+  private async findExistingLead(
+    lead: StoredLead,
+    fallbackDelivery: StoredEmailDelivery,
+  ): Promise<{ lead: StoredLead; delivery: StoredEmailDelivery; created: boolean } | null> {
+    const filter = lead.auditInternalId
+      ? `idempotency_key.eq.${lead.idempotencyKey},and(audit_id.eq.${lead.auditInternalId},email.eq.${lead.email})`
+      : `idempotency_key.eq.${lead.idempotencyKey}`;
+    const existingRes = await this.client.from("leads").select("*").or(filter).maybeSingle();
+    if (existingRes.error && existingRes.error.code !== "PGRST116") {
+      throw new Error(`lead lookup failed: ${existingRes.error.message}`);
+    }
+    if (!existingRes.data) return null;
+    const existing = this.mapLeadRow(existingRes.data as Record<string, unknown>);
+    const deliveryRes = await this.client
+      .from("email_deliveries")
+      .select("*")
+      .eq("lead_id", existing.id)
+      .maybeSingle();
+    return {
+      lead: existing,
+      delivery: deliveryRes.data
+        ? this.mapDeliveryRow(deliveryRes.data as Record<string, unknown>)
+        : fallbackDelivery,
+      created: false,
+    };
   }
 
   private mapLeadRow(row: Record<string, unknown>): StoredLead {
