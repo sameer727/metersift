@@ -3,73 +3,82 @@ gsd_state_version: "1.0"
 status: in_progress
 progress:
   total_phases: 6
-  completed_phases: 3
+  completed_phases: 5
   total_plans: 2
   completed_plans: 2
-  percent: 80
+  percent: 92
 ---
 
 # Project State
 
 ## Project Reference
 
-See: `.planning/PROJECT.md`, `.planning/REQUIREMENTS.md`, `.planning/ROADMAP.md`,
-`.planning/SUBMISSION_CHECKLIST.md`, `.planning/HANDOFF.md` (all updated 2026-12-16).
-See: `docs/RELEASE_READINESS_REPORT.md` (status: PRODUCTION VERIFICATION PENDING),
-`docs/ASSIGNMENT_COMPLIANCE_AUDIT.md`, `docs/RECOVERY_REPORT.md`, `docs/AUDIT_REPORT.md`,
-`docs/source/provider-research-2026-12-16.md`.
+Official brief: **Meterline (fictional company) | LLM Cost Optimizer** — product **MeterSift**. The PDF overrides the kickoff prompt's SpendLens seat-audit idea. Deadline **2026-12-21 23:59 IST**.
 
-**Core value:** Trustworthy, defensible LLM API savings numbers — sourced prices, deterministic math, no double-counting.
-**Current focus:** Google Gemini + Freepi provider pass implemented and tested with mocks; production integration still blocked on rotated credentials, Supabase, Resend, Vercel, real conversations and calendar days.
+- Public repo: <https://github.com/sameer727/metersift>
+- Live production: <https://metersift.vercel.app>
+- Production verification: `docs/PRODUCTION_VERIFICATION_2026-12-16.md`
+- Evidence: `docs/evidence/`, `docs/lighthouse/`, `docs/screenshots/deployed/`, `docs/demo/`
+- Task board for remaining human items: `.planning/SUBMISSION_CHECKLIST.md`
 
-## Current Position
+**Core value:** Trustworthy, defensible LLM API savings numbers — sourced prices, deterministic math, no double-counting. AI is used only to parse intake text and never computes prices.
 
-- Repository: public GitHub <https://github.com/sameer727/metersift>, branch `main`; Google/Freepi provider pass committed as `3f31361` and pushed; GitHub Actions CI run [49807318182](https://github.com/sameer727/metersift/actions/runs/49807318182) **success** on `3f31361` (lint, format, typecheck, 191 tests, pricing validation, build). Working tree clean after the follow-up README/planning docs commit.
-- Last activity 2026-12-16: added **Google Gemini** (preferred production provider; official Interactions REST API + native JSON Schema; recommended `gemini-4-hydrogen`, $1.50/$7.50 paid per 1M, free tier eligible) and **Freepi** (development-only, OpenAI-compatible, `deepseek-v4.1-flash`); preserved Anthropic/OpenAI/mock. Spending cap counts Google response-schema bytes and covers Gemini thinking tokens inside the 1,024 max output tokens. Freepi rejected in production; consent/sponsored responses become `unsupported_response`.
-- **Live provider calls NOT run:** dev server `/api/health` reported `"aiProvider":"mock","aiLive":false,"databaseLive":false,"emailLive":false` (no rotated key configured). `smoke:intake` was verified against the mock server only (`usedMockParser:true`, `liveProviderVerified:false`).
+**Current focus:** Production is live and verified on real free-tier accounts. Remaining work is human-owned submission material and calendar-day cadence: 3 real customer conversations, real `BUILD_LOG.md` hours + Days 2–6, `RETRO.md` self-ratings/voice, genuine commits on 4 more calendar days, Resend domain (if needed), consultation URL, human visual review, and the user's Google Form submission.
 
-## Verification Snapshot (2026-12-16, local, after provider pass)
+## Production state (2026-12-16 evening)
 
-- `npm test`: **19 files, 191 tests passed** (22 new mocked-provider tests).
-- `npx playwright test`: **12 passed** (6 journeys × chromium + mobile-chromium).
-- `npm run verify`, `npm run format:check`: exit 0.
-- `npm run qa:layout -- http://127.0.0.1:3000`: **exit 0, 22/22 states**, 0 failures; no-server run exits 1 at 0/22.
-- `npm run smoke:intake -- http://127.0.0.1:3000` (mock): 5/5 cases, exit 0, **not live**.
-- `npm run validate:pricing`: `ok: true`, 22 models / 7 providers / 1 preview warning.
-- `npm run smoke:supabase`: only `not_configured` / `connection_failed` exercised; live project not configured.
-- Commit cadence: **20+ commits, all dated 2026-12-16 = 1 of ≥5 distinct calendar days** (real-day cadence; never fake timestamps).
+- **Vercel:** project linked to existing GitHub repo; Git push production deploy **Ready**; public alias `https://metersift.vercel.app` returns 200.
+- **Health:** `status: ok`, `pricingVersion: 2026.12.16.2`, `aiProvider: google`, `aiLive: true`, `databaseLive: true`, `emailLive: true`.
+- **Google Gemini:** dedicated project `metersift-prod-20261216`, API key restricted to Generative Language API, no billing. Live model **`gemini-3.1-flash-lite`** on free tier (Gemini 4 returned free-tier quota 0; 3.5 Flash-Lite returned 503). Adapter uses Interactions API, `store:false`, `thinking_level: "minimal"` for 3.1 Flash-Lite and a simplified JSON Schema (Zod enforces bounds). Production smoke 5/5, `liveProviderVerified: true`, 1.75–3.25 s, real usage.
+- **Supabase:** project `metersift` (`vdyjyldwwmaprndqxmon`, `ap-south-1`, `ACTIVE_HEALTHY`); migration applied; `smoke:supabase` `success`; live API/DB + Resend test **29/29**; RLS anon denied; atomic budget RPC concurrency test 10/10 allowed/denied with exact ledger; test rows cleaned, real `llm_spend` ledger retained (**44 calls / 205,063 micro-USD reserved** vs $5 cap).
+- **Resend:** dedicated sending-only API key; test sender `onboarding@resend.dev` only (0 verified domains, no purchase); direct send `delivered`; app lead email `sent` + `opened`. Arbitrary-recipient email blocked until a domain is verified.
+- **Production E2E:** Playwright **12/12 passed** against deployed URL (desktop + Pixel 7).
+- **Production Lighthouse mobile (12.8.2):** `/` 100/100/100/100; `/audit` 99/100/100/100; `/example` 99/100/100/100; `/methodology` 98/100/100/100; results 96/100/100/60 (noindex); share 99/100/100/100.
+- **Security:** 415 text/plain, 403 cross-origin, random audit/share 404, CSP/COOP/HSTS/nosniff/DENY present, no `X-Powered-By`; 5 pages + 11 client JS bundles scanned for real secrets → 0 leaks; production rate-limit 429 observed.
+- **Screenshots/demo:** `docs/screenshots/deployed/` (desktop + mobile) and `docs/demo/metersift-demo.webm` with `docs/DEMO_SCRIPT.md`. Vision review unavailable (`look_at_image`), video not watched back.
 
-## Critical Facts
+## Verification snapshot (2026-12-16)
 
-- Official brief is Meterline **"LLM Cost Optimizer"** (official PDF overrides kickoff prompt's SpendLens seat audit). Product name **MeterSift**; deadline **2026-12-21 23:59 IST**.
-- Pricing catalog unchanged: 22 models / 7 providers, `PRICING_CHECKED_AT=2026-12-16`, version `2026.12.16.1`; Google entries use Vertex pricing (AI Studio paid rates for Hydrogen match; see provider research doc).
-- GSD health remains `degraded` only for intentional W006 (no phase-1/2 directories; phases inline) and W019 (`SUBMISSION_CHECKLIST.md` non-canonical). `gsd_dispatch` unavailable.
+- `npm test`: **19 files, 192 tests passed** (google-provider now 13 tests).
+- Local `npx playwright test`: **12 passed** (6 journeys × chromium + mobile-chromium); production E2E also **12 passed**.
+- `npm run verify` / `format:check` / `lint` / `typecheck` / `build`: exit 0 (`.data/**`, `.vercel/**` added to ESLint ignores).
+- `npm run validate:pricing`: `ok: true`, **23 models / 7 providers**, stats 9 open-weight / 1 preview / 18 cache-read / 10 cache-write / 15 batch, 0 errors, 1 preview warning.
+- `npm run qa:layout -- http://127.0.0.1:3000`: 22/22 states (local run earlier; not re-run against production).
+- `npm run smoke:supabase`: `success`.
+- `npm run smoke:intake -- https://metersift.vercel.app`: exit 0, 5/5, live.
+- Latest catalog version `2026.12.16.2`; `PRICING_CHECKED_AT=2026-12-16`.
+- Commit cadence: all commits still on **2026-12-16 = 1 of ≥5 required distinct days**; never fake timestamps.
 
 ## Key Decisions
 
-1. Next.js 16 App Router + React 19 + TypeScript 5.9 strict + Tailwind 4; Vitest 5 + Playwright 1.66; Vercel; GitHub Actions.
-2. LLM only for intake parsing (providers: `google`, `anthropic`, `openai`, `freepi` dev-only, `mock`); all cost math deterministic in `lib/audit-engine` micro-USD BigInt.
-3. Levers fixed order downgrade → caching → batch → routing (40%) → committed (flat 20%, last); marginal savings sum exactly to total.
-4. Spend cap: per-call strict upper-bound reservation (prompt bytes + Google response-schema bytes + 64 framing tokens at paid standard catalog price + 1,024 output tokens, covering Gemini thinking + final output) in shared DB ledger; fail closed in production (`budget_unavailable`) without Supabase. Free-tier quotas never bypass the cap. No automatic retries.
-5. Gemini adapter: Interactions REST `v1beta/interactions`, `x-goog-api-key`, `Api-Revision: 2026-05-20`, `store:false`, `thinking_level:"low"`, `response_format` JSON Schema; response re-validated with Zod + catalog. No temperature sent for Gemini 4.
-6. Freepi dev-only: OpenAI-compatible Chat Completions, no `response_format`; synthetic data only; consent/sponsored not auto-accepted; refused when `NODE_ENV=production`.
-7. Honesty: configured live provider missing key/model → `aiMode:"unavailable"`, `ai_not_configured`, UI says AI parser unavailable (never silently substitutes mock); explicit mock stays `aiMode:"demo"`.
-8. Charts are hand-built HTML/CSS; results page simulator runs the deterministic engine; `vitest.config.mts` removes the Vite config warning.
-9. `docs/SKILL_LOG.md` records every skill/tool used or failed; `look_at_image` remains unavailable.
+1. Build the official PDF product (MeterSift), not the kickoff prompt's SpendLens seat audit.
+2. Next.js 16 App Router + React 19 + TypeScript strict + Tailwind 4; pure deterministic BigInt micro-USD engine; Supabase Postgres (service role, RLS, no public policies); Resend; Vercel + GitHub Actions; Vitest + Playwright.
+3. Levers fixed order downgrade → caching → batch → routing (40%) → committed (20% last); marginal savings sum exactly; caching/batch unclaimed if not strictly cheaper.
+4. Intake only from LLM; Zod schema + pricing catalog validation always in code; strict `inferred` marks; prompt-injection wrapper.
+5. Gemini Interactions REST API: `x-goog-api-key`, `Api-Revision: 2026-05-20`, `store:false`, `thinking_level` model-dependent (`minimal` for 3.1 Flash-Lite, `low` for Gemini 4), simplified JSON Schema (shape/required/enums), no temperature.
+6. Hard $5/day cap: per-call upper bound (prompt UTF-8 bytes + Google schema bytes + 64 framing tokens × paid catalog input price + 1,024 output tokens × output price), atomic Supabase ledger, failed calls charged, UTC reset, fail closed production without shared ledger, no automatic retries. Free-tier quotas never bypass the cap.
+7. Freepi development-only, synthetic data only, never auto-accept consent/sponsored messages, rejected in production. Not configured in production.
+8. Honest readiness: `aiMode` live/demo/unavailable; no silent mock substitution; email status verbatim.
+9. Hand-built HTML/CSS charts; local/JSON adapter for dev; `look_at_image` unavailable.
 
-## Blockers / User-Owned Tasks
+## Blockers / user-owned tasks
 
-| Item                                                                                                                                                                                                                                                           | Owner                             | Needed by         |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ----------------- |
-| Push provider-pass commits + confirm latest CI green                                                                                                                                                                                                           | Agent (now)                       | 2026-12-16        |
-| Supabase project + run `supabase/migrations/0001_init.sql` + `npm run smoke:supabase` → success; set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` in `.env.local`/Vercel                                                                                        | User                              | Day 2             |
-| Rotated Google Gemini key in `.env.local` (never chat) + `AI_PROVIDER=google`, `GEMINI_MODEL=gemini-4-hydrogen` + console budget backstop; run `smoke:intake` until `liveProviderVerified:true`; record real prompt experiments in `PROMPTS.md`; `RETRO.md` Q3 | User                              | Day 2–3           |
-| Resend key + verified `EMAIL_FROM` + authorized test recipient; verify live email                                                                                                                                                                              | User                              | Day 3             |
-| Vercel deploy with env vars from `docs/PRODUCTION_SETUP.md`; deployed E2E/Lighthouse/security checks; replace README URL/screenshots; record demo video                                                                                                        | User                              | Day 4–5           |
-| 3 real customer conversations → `CUSTOMER_CONVERSATIONS.md`; real hours for `BUILD_LOG.md` Day 1 + Days 2–6; finish `RETRO.md` Q3 + self-ratings; human review of screenshots                                                                                  | User                              | Dec 20            |
-| Commits on ≥5 distinct calendar days (currently 1/5: Dec 16)                                                                                                                                                                                                   | Real work Dec 17–20               | Dec 21            |
-| Google Form submission                                                                                                                                                                                                                                         | User only (agent must not submit) | Dec 21, 23:59 IST |
+| Item                                                                  | Owner               | Status                                         |
+| --------------------------------------------------------------------- | ------------------- | ---------------------------------------------- |
+| 3 real customer conversations → `CUSTOMER_CONVERSATIONS.md`           | User                | **Missing** (template only; never invent)      |
+| `BUILD_LOG.md` real hours + Days 2–6                                  | User                | **Incomplete**                                 |
+| `RETRO.md` own voice/self-ratings (Q3 live facts now in `PROMPTS.md`) | User                | **Incomplete**                                 |
+| Commits on ≥5 distinct calendar days (currently 1/5: Dec 16)          | Real work Dec 17–20 | **Incomplete**                                 |
+| Resend verified sending domain for arbitrary leads                    | User                | Optional for account-owner tests; **not done** |
+| `NEXT_PUBLIC_CONSULTATION_URL`                                        | User                | Unset; UI honestly shows not configured        |
+| Human review of screenshots/demo video                                | User                | **Pending** (`look_at_image` unavailable)      |
+| Google Form submission                                                | User only           | **Not submitted**; deadline Dec 21 23:59 IST   |
+| Latest docs commit CI green                                           | Agent/user          | Check after final push                         |
 
-## Next Step
+## Next Steps
 
-Push the provider-pass commits and confirm CI green. Then, with the user's credentials: (1) Supabase migration + `npm run smoke:supabase` to `success`; (2) rotated Google key in `.env.local` + `npm run smoke:intake -- http://127.0.0.1:3000` until `liveProviderVerified: true` and record genuine results in `PROMPTS.md`; (3) Resend live verification; (4) Vercel deploy + deployed E2E/Lighthouse/screenshots; (5) real conversations, RETRO, BUILD_LOG days/hours; (6) user submits Google Form. Full detail: `.planning/HANDOFF.md`.
+1. Push final docs/evidence commit and confirm GitHub Actions green on the latest `main` commit.
+2. User: review `docs/screenshots/deployed/` and `docs/demo/metersift-demo.webm`; complete 3 real conversations, real BUILD_LOG hours/Days, RETRO voice/ratings; supply consultation URL / Resend domain if available.
+3. Make genuine commits on Dec 17, 18, 19 and 20 (even small real work) to meet ≥5 distinct calendar days without faking timestamps.
+4. Re-run `npm run verify`, local E2E, production smoke/E2E as needed on the final commit; confirm `/api/health` live.
+5. User submits the Google Form before 2026-12-21 23:59 IST; move checklist to SUBMISSION READY only after all checks pass.

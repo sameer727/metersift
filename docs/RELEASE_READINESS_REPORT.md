@@ -1,145 +1,92 @@
 # Release Readiness Report
 
-**Status: `PRODUCTION VERIFICATION PENDING`** (scale: NOT READY → LOCALLY VERIFIED → **PRODUCTION VERIFICATION PENDING** → SUBMISSION READY).
+**Status: `PRODUCTION VERIFIED — SUBMISSION DOCS STILL INCOMPLETE`** (scale: NOT READY → LOCALLY VERIFIED → PRODUCTION VERIFIED → SUBMISSION READY).
 
-**Date:** 2026-12-16 (UTC). **Deadline:** 2026-12-21 23:59 IST.
+**Date:** 2026-12-16 (IST/UTC). **Deadline:** 2026-12-21 23:59 IST.
 
-**Plain meaning:** the six MVP features are built and pass all local checks (169 unit/integration/independent tests, 12 E2E runs, local Lighthouse 98–100, pricing validator, DOM audit). The submission is **not submittable today**: nothing is deployed, no external service has been exercised live, the public repo and CI do not exist yet, `CUSTOMER_CONVERSATIONS.md` contains a template instead of three real conversations, `RETRO.md` is a draft, `BUILD_LOG.md` has only Day 1 (hours TBD), and commits exist on only 1 of the required ≥5 distinct calendar days. Submitting now would trigger automatic rejection on several clauses.
+**Plain meaning:** MeterSift is publicly deployed at <https://metersift.vercel.app>, connected to the public GitHub repo <https://github.com/sameer727/metersift>, and the live integrations have been exercised against real free-tier accounts (Google Gemini, Supabase, Resend, Vercel). It is **not yet submittable** because four human-owned items remain: three real customer conversations (`CUSTOMER_CONVERSATIONS.md` is still a template), real author hours/Days 2–6 in `BUILD_LOG.md` and the author's own `RETRO.md` voice/self-ratings, genuine commits on four more calendar days (only 2026-12-16 so far), and the user's Google Form submission. Resend also needs a verified sending domain before emailing arbitrary leads. Never fabricate these items.
 
-## What this review pass changed (commits on 2026-12-16)
+Full production evidence: `docs/PRODUCTION_VERIFICATION_2026-12-16.md`, `docs/evidence/`, `docs/lighthouse/`, `docs/screenshots/deployed/`, `docs/demo/`.
 
-Baseline before this pass: 7 commits (`ea811e9` … `ae0309c`), 99 tests, no independent audit.
+## Verified in production (2026-12-16)
 
-| Commit        | Summary                                                                                                                                                                                                                                                                    |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `a0ef917`     | `fix(audit-engine): prevent negative lever savings and anchor levers sequentially` — 2 financial-correctness bugs fixed, token-overflow cap, 25 new independent engine tests.                                                                                              |
-| `79f8905`     | `feat(ai): bound intake spend per call and harden parsing and fallbacks` — per-call upper-bound $5/day reservation, production fail-closed without shared ledger, 4,000-byte input bound, catalog-model requirement, adversarial intake suite, demo-parser model-id fixes. |
-| `c2d1dcd`     | `fix(security): require JSON same-origin POST bodies and add CSP headers` — CSRF hardening, CSP/COOP, rate-limiter comment correction.                                                                                                                                     |
-| `6a4a1ef`     | `feat(pricing): add availability flags and machine-validated catalog checks` — public/preview status, validator CLI + 9 tests, re-verified prices incl. re-fetched Mistral Large 4 extract.                                                                                |
-| `4a2bbd9`     | `feat(db): grant budget RPC to service role and add read-only smoke test` — migration grant + `scripts/smoke-supabase.mjs`.                                                                                                                                                |
-| `06a05ca`     | `chore(ci): add pricing validation step and verification scripts` — CI step, npm scripts, fast-check/vite dev deps.                                                                                                                                                        |
-| `42459a8`     | `feat(results): add assumption simulator, sourced price table and trade-off caveat` — product improvements, accessibility fix, fresh screenshots + index.                                                                                                                  |
-| `84201d2`     | `docs: record independent compliance audit, production setup and entrepreneurial review` — compliance audit, PRODUCTION_SETUP, entrepreneurial audit, outreach messages, flagged templates for customer conversations and retro, doc corrections.                          |
-| (this report) | `docs: add release readiness report`                                                                                                                                                                                                                                       |
+| Capability                                       | Evidence                                                                                                                                                                                                           | Status                                                          |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
+| Public GitHub repo + latest CI                   | `https://github.com/sameer727/metersift`; Actions `ci.yml` runs lint, format, typecheck, 192 tests, pricing validation, build                                                                                      | **Verified** (re-check latest run after docs commits)           |
+| Vercel production deploy                         | Project connected to existing GitHub repo; production alias `https://metersift.vercel.app` returns HTTP 200                                                                                                        | **Verified**                                                    |
+| Health / readiness                               | `/api/health` → `aiProvider: "google"`, `aiLive: true`, `databaseLive: true`, `emailLive: true`, `pricingVersion: "2026.12.16.2"`                                                                                  | **Verified**                                                    |
+| Live LLM intake (Google Gemini)                  | `npm run smoke:intake -- https://metersift.vercel.app` → 5/5 cases valid, `liveProviderVerified: true`, `usedMockParser: false`, 1.75–3.25 s, real token usage; `gemini-3.1-flash-lite` on free tier               | **Verified**                                                    |
+| Intake fallback + error handling                 | Bad schema earlier returned safe fallback; production timeout under `low` thinking fell back cleanly; rate limit 429 observed; typed failure codes unit-tested                                                     | **Verified**                                                    |
+| Hard $5/day spend cap                            | Supabase shared ledger; 44 calls / 205,063 micro-USD reserved after all testing; live concurrency test 20 × 100 µUSD against 1,000 µUSD cap admitted exactly 10; fail-closed tests; failed calls keep reservations | **Verified**                                                    |
+| Supabase schema / RLS / budget RPC               | Migration pushed; `npm run smoke:supabase` → `success`; anon denied HTTP 401; live API/DB suite 29/29; isolated records cleaned up                                                                                 | **Verified**                                                    |
+| Deterministic engine + no double-counting        | Hand-reference + fast-check properties + unit tests; production E2E checks results and simulator                                                                                                                   | **Verified**                                                    |
+| Manual form, persistence, multi-line, add/remove | Production Playwright E2E (desktop + Pixel 7) passed                                                                                                                                                               | **Verified**                                                    |
+| Public share + sanitization + dynamic OG image   | Production E2E verified no email/company/private id in public HTML; 200 PNG OG route; share idempotency and expiry live-tested                                                                                     | **Verified**                                                    |
+| Lead capture + dedupe + DB persistence           | Live Supabase test: lead row, delivery row `sent`, provider message id, `attempt_count = 1`, same-key and same-audit/email dedupe, single row                                                                      | **Verified**                                                    |
+| Resend delivery                                  | Dedicated sending-only key; direct controlled email `delivered`; app report link email `opened`; test sender only reaches account owner                                                                            | **Verified for account owner only**                             |
+| Security headers / CSRF / validation             | Production: 415 text/plain, 403 cross-origin, random audit/share 404, CSP/COOP/HSTS/nosniff/DENY present, no `X-Powered-By`; 5 pages + 11 JS bundles scanned for real secrets → 0 leaks                            | **Verified**                                                    |
+| Rate limiting                                    | Per-IP sliding window observed returning 429 in production; in-memory per instance (documented limitation)                                                                                                         | **Verified (instance-scoped)**                                  |
+| Lighthouse mobile on deployed URL                | Home 100/100/100/100; `/audit` 99/100/100/100; `/example` 99/100/100/100; `/methodology` 98/100/100/100; results 96/100/100/60 (`noindex`); share 99/100/100/100                                                   | **Verified**                                                    |
+| Production Playwright E2E                        | 12/12 passed against `https://metersift.vercel.app`                                                                                                                                                                | **Verified**                                                    |
+| Deployed screenshots                             | Desktop + mobile in `docs/screenshots/deployed/`                                                                                                                                                                   | **Captured; not vision-reviewed** (`look_at_image` unavailable) |
+| Demo recording                                   | `docs/demo/metersift-demo.webm` + `docs/DEMO_SCRIPT.md`                                                                                                                                                            | **Recorded (screen-only); not watched back**                    |
 
-Total: 16 local commits (15 listed above plus this report), **all dated 2026-12-16** (GIT-01 requires ≥5 distinct calendar days; do not backdate — add genuine work on Dec 17–20).
+## Still incomplete or blocked
 
-## Evidence actually observed in this pass
+| Item                                     | Status                                                                                                                     | Owner / next action                                                                                                                 |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| 3 real customer conversations            | **Missing** — template only                                                                                                | Author must conduct real 10–15 min interviews, fill `CUSTOMER_CONVERSATIONS.md` with verbatim quotes and what changed; never invent |
+| `BUILD_LOG.md` hours + Days 2–6          | **Incomplete** — Day 1 hours TBD, only one day                                                                             | Author supplies real hours and writes remaining day entries                                                                         |
+| `RETRO.md` Q3 + self-ratings             | **Partly blocked** — live prompt/model experiment facts now exist in `PROMPTS.md`; self-ratings and voice must be author's | Author rewrites in own voice                                                                                                        |
+| Commits on ≥5 distinct calendar days     | **1 of 5** (2026-12-16 only)                                                                                               | Genuine work/commits on Dec 17–20; never backdate/fake timestamps                                                                   |
+| Resend arbitrary-recipient email         | **Blocked by domain**                                                                                                      | Verify a sending domain in Resend; no domain was purchased. Current sender reaches account owner only                               |
+| `NEXT_PUBLIC_CONSULTATION_URL`           | Unset                                                                                                                      | Supply Meterline booking URL if available; UI honestly says consultation booking not configured                                     |
+| Human visual review of screenshots/video | Not done                                                                                                                   | `look_at_image` is unavailable on this account; author should inspect before submitting                                             |
+| Git history / CI on final commit         | Last code commits pushed; docs/final commit still pending at report time                                                   | Push final commits and confirm latest GitHub Actions run green                                                                      |
+| Google Form submission                   | Not submitted                                                                                                              | User-only action before 2026-12-21 23:59 IST                                                                                        |
 
-| Check                              | Command                                                                            | Result                                                                                                                                                                                                                                                                 |
-| ---------------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Full local verify                  | `npm run verify`                                                                   | **exit 0**: Prettier check, ESLint 0 errors/0 warnings, `tsc --noEmit` clean, Vitest **17 files / 169 tests passed**, `validate:pricing` `ok: true`, production build success                                                                                          |
-| End-to-end                         | `npx playwright test`                                                              | **12 passed** (6 journeys × desktop Chromium + Pixel 7)                                                                                                                                                                                                                |
-| Pricing validator                  | `npm run validate:pricing`                                                         | 22 models, 7 providers, 9 open-weight, 1 preview, 17 cache-read, 10 cache-write, 14 batch; 0 errors; 1 expected warning (preview model)                                                                                                                                |
-| Lighthouse 12 mobile (local build) | CLI on `/`, `/audit`, `/example`, `/methodology`, `/results/<id>`                  | 99/100/100/100; 100/100/100/100; 100/100/100/100; 100/100/100/100; 98/100/100 + SEO 60 (intentional noindex)                                                                                                                                                           |
-| DOM layout audit                   | `node scripts/qa-layout.mjs`                                                       | 11 screens × 2 viewports (22 renders): 0 horizontal overflow, 0 console errors, 0 browser errors, 0 failed navigations/states, 0 unexpected network failures; 2 expected 404 console entries tracked separately; exit 0 only at 22/22, exit 1 at 0/22 without a server |
-| Supabase smoke                     | `npm run smoke:supabase`                                                           | `not_configured` (exit 2) and `connection_failed` (exit 1) paths observed; **`success` path not run** (no project)                                                                                                                                                     |
-| Vision inspection                  | `look_at_image` attempt                                                            | **refused by tool** (account age/credits requirement) — screenshots are generated and indexed but not visually inspected                                                                                                                                               |
-| Secret scan                        | manual + `.gitignore` checks                                                       | No real credentials in repo or client bundle; placeholder-only `.env.example`; `.env.local`, `.data/`, raw HTML snapshots, local screenshots ignored                                                                                                                   |
-| `npm audit --omit=dev`             | run during earlier round; dependency set unchanged except dev-only fast-check/vite | 0 production vulnerabilities; re-run after deploy installation if desired                                                                                                                                                                                              |
+## Production configuration summary
 
-Artifacts: `docs/ASSIGNMENT_COMPLIANCE_AUDIT.md` (status of every PDF requirement), `docs/AUDIT_REPORT.md` (10 new defects found & fixed with reproduction and tests, residual risks), `docs/ENTREPRENEURIAL_AUDIT.md`, `docs/PRODUCTION_SETUP.md`, `docs/screenshots/INDEX.md`, `docs/SKILL_LOG.md`.
+- **Vercel env vars (values not committed):** `NEXT_PUBLIC_SITE_URL=https://metersift.vercel.app`, `AI_PROVIDER=google`, `GEMINI_API_KEY` (restricted key, sensitive), `GEMINI_MODEL=gemini-3.1-flash-lite`, `LLM_DAILY_SPEND_CAP_USD=5`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (sensitive), `SUPABASE_ANON_KEY`, `RESEND_API_KEY` (sensitive), `EMAIL_FROM=onboarding@resend.dev`. Freepi is not configured in production.
+- **Gemini model:** Gemini 4 models returned free-tier quota 0 (Neon/Carbon 429, Hydrogen timeout) on the new project; `gemini-3.1-flash-lite` is live on the free tier (paid text $0.25/$1.50, batch $0.125/$0.75, cache read $0.025). The adapter uses `thinking_level: "minimal"` for 3.1 Flash-Lite and a simplified JSON Schema; Zod enforces bounds. Free-tier content may be used by Google to improve products.
+- **Supabase:** project `metersift` (`vdyjyldwwmaprndqxmon`, `ap-south-1`), migration applied; all public/anon access denied; service-role only on server; test records cleaned; actual `llm_spend` ledger retained.
+- **Resend:** dedicated `sending_access` key `MeterSift production`; test sender only; no domain bought.
+- **Vercel:** project linked to existing repo; production deploy triggered from `main`; standard deployment-specific URL is SSO-protected, production alias is public.
 
-## Verified vs unverified (no mock counted as live)
+## Historical passes (2026-12-16)
 
-| Capability                                                                               | Local status                                                                | Production status                                                                               |
-| ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Deterministic cost engine (all 5 levers, ordering, no double-counting, honest $0, bands) | **Verified** (hand reference + property tests)                              | Same code; not yet run on deployed URL                                                          |
-| Workload form (7 providers / 22 models, multi-line, persistence)                         | **Verified** (E2E + schema tests)                                           | —                                                                                               |
-| Plain-English intake via live LLM (Anthropic/OpenAI)                                     | **Implemented, not live-tested** (fake provider + mock parser only)         | Requires key + model + shared DB                                                                |
-| Intake fallback on failure/timeout/invalid output                                        | **Verified**                                                                | —                                                                                               |
-| $5/day app spend cap (per-call upper bound, atomic ledger, fail-closed)                  | **Verified** with in-memory/shared-style store and fake provider (10 tests) | Requires Supabase migration applied + smoke `success`; provider-console backstop not configured |
-| Lead capture                                                                             | **Verified** against local JSON store                                       | `SupabaseStore` **implemented, unverified live**                                                |
-| Transactional email (Resend)                                                             | **Verified honest unconfigured path only**                                  | **Unverified live** (no key/domain)                                                             |
-| Public share URL + sanitization + dynamic OG image                                       | **Verified** (E2E + unit)                                                   | Not yet opened on a deployed domain                                                             |
-| Rate limiting / CSRF / headers                                                           | **Verified** locally                                                        | CDN/edge behaviour unverified                                                                   |
-| Lighthouse ≥85/90/90 **on deployed URL**                                                 | Local 98–100                                                                | **Not measured**                                                                                |
-| CI green on latest commit (GitHub)                                                       | Workflow written, validated locally                                         | **Never run** (no remote)                                                                       |
-| 3 real customer conversations                                                            | **Not present** (template only)                                             | Blocked on user                                                                                 |
-| Real hours + Days 2–6 of BUILD_LOG                                                       | **Day 1 only, hours TBD**                                                   | Blocked on user                                                                                 |
-| RETRO prompt-evolution + self-ratings                                                    | Draft; Q3 and ratings incomplete                                            | Blocked on user/live key                                                                        |
+The earlier release-readiness report covered: initial build (7 commits, 99 tests), independent review pass (169 tests, engine/security/spend-cap fixes), recovery pass (Vitest config warning, layout audit gate), and multi-provider pass (191 tests, Google/Freepi adapters with mocked HTTP only). Those historical numbers were superseded by the production pass above: **19 test files / 192 tests**, **12 local + 12 production E2E**, catalog **23 models / 7 providers / version `2026.12.16.2`**, and live production verification recorded in `docs/PRODUCTION_VERIFICATION_2026-12-16.md`.
 
-## Blockers and exact actions the user must perform
+Key commits on 2026-12-16 include: `a0ef917` (engine fixes), `79f8905` (spend cap/hardening), `c2d1dcd` (CSRF/CSP), `6a4a1ef` (catalog validator), `3f31361` (Gemini/Freepi adapters), `2f02a29` (Actions versions), `726ea4b` (free-tier Gemini 3.1 Flash-Lite + simplified schema), `ca812d5` (minimal thinking), `e0831fe` (Vercel ignore), and E2E production fixes `ce8014a`, `7b83573`, `93bf523`. Commit dates are genuine; see `git log`.
 
-These need accounts, credentials, human conversations or decisions the agent cannot supply. Nothing below is done yet.
+## Submission gate
 
-1. **GitHub (required):** create a **public** repo named `metersift`, add it as `origin`, push the existing history unchanged. Confirm Actions runs `.github/workflows/ci.yml` green on `main` (`npm ci`, format check, lint, typecheck, 169 tests, `validate:pricing`, build). Evidence: repo URL + green run link in README.
-2. **Supabase (required for production data + live AI cap):** create a project; run `supabase/migrations/0001_init.sql` in the SQL editor; copy Project URL, `service_role` key (and optionally `anon` key) into Vercel env / local `.env.local`; run `npm run smoke:supabase` and keep the `success` JSON. If it reports `schema_missing` / `migration_mismatch` / `rls_exposure`, fix per the message before deploying.
-3. **LLM provider (required for the AI feature to be real):** choose `AI_PROVIDER=anthropic` or `openai`; create a project-scoped key; set the key and a **catalog model** (e.g. `ANTHROPIC_MODEL=claude-haiku-5-5` or `OPENAI_MODEL=gpt-6-luna`); set the lowest spend/usage limit the provider console offers as a backstop (often monthly, plan-dependent — record what you set). Then run live intake tests (normal cases, a breaking input, a prompt-injection attempt, an oversized input) and update `PROMPTS.md` with before/after prompt versions and verbatim outputs, and `RETRO.md` Q3.
-4. **Resend (required for the email step):** create a key, verify a sending domain (or use the onboarding sender for test only), set `RESEND_API_KEY` + `EMAIL_FROM`; submit a lead on the deployed site and confirm `emailStatus: "sent"` and receipt.
-5. **Vercel (required):** import the GitHub repo (Next.js preset, build `npm run build`, Node 24), set every env var from the table in `docs/PRODUCTION_SETUP.md` §0 (notably `NEXT_PUBLIC_SITE_URL=https://<domain>` set **before** deploying), deploy. Then:
-   - `curl https://<domain>/api/health` → `aiLive: true`, `databaseLive: true`, `emailLive: true`, `pricingVersion: "2026.12.16.1"`.
-   - Run the smoke audit flow in a private window (plain-English with live LLM, manual form, reload draft, share link + OG image, lead email).
-   - Run Lighthouse mobile on the deployed `/` (and ideally `/audit`, `/example`, `/methodology`, `/results/<id>`) and record actual scores in README/TESTS (must be Perf ≥85, A11y ≥90, BP ≥90).
-   - Run security spot checks listed in `docs/PRODUCTION_SETUP.md` §6 (415 for text/plain, 403 for cross-origin, 404 for random audit id, headers present).
-   - Replace local screenshots with deployed screenshots and add the deployed URL + 3-minute demo video link to README.
-6. **Calendar-day commits (required, auto-checked):** make genuine commits on at least 4 more distinct days from Dec 17–20 (5 total incl. Dec 16). Do not backdate or alter timestamps. Realistic split: Dec 17 deploy/Supabase/CI; Dec 18 live prompt experiments + Resend + fixes; Dec 19 customer conversations → docs; Dec 20 demo video, retro, final verify.
-7. **Three real customer conversations (required, Dec 20 latest):** use `docs/OUTREACH_MESSAGES.md` as a starting point; talk 10–15 minutes with three people who actually pay for LLM APIs; fill `CUSTOMER_CONVERSATIONS.md` from real notes (150–300 words each, 3+ verbatim quotes, most surprising thing, what changed in the product) and remove the template warning block. Do not invent or paraphrase into quotes. Confirm consent.
-8. **Human docs:** fill real hours in `BUILD_LOG.md` Day 1 and write Days 2–6 in the exact required format (`## Day N -- YYYY-MM-DD`, Hours worked, Shipped today, Learned, Stuck on, Tomorrow); rewrite `RETRO.md` in your own voice including the 5 self-ratings and the real prompt-evolution story; check `README.md` decisions/screenshots/video; view the screenshots yourself (the agent could not) and fix anything that looks off.
-9. **Submit the Google Form yourself** with repo URL, deployed URL, and every listed field, before **2026-12-21 23:59 IST**. The agent must not and did not submit it.
-
-## Submission gate (all must be true before submitting)
-
-- [ ] Public repo URL loads without login; latest `main` commit has green CI.
-- [ ] `git log --pretty=format:"%ad" --date=short | sort -u | wc -l` ≥ 5 (real days).
-- [ ] Root files present and complete: README (URL, video, ≥3 screenshots, decisions, quick start), ARCHITECTURE, BUILD_LOG (6 days + hours), RETRO (all 5 answers + ratings), TESTS (updated counts), `.github/workflows/ci.yml`, PRICING_SOURCES, MODEL_TIERS, PROMPTS, GTM (300–700 words), UNIT_ECONOMICS (300–700), CUSTOMER_CONVERSATIONS (3 real), LANDING_COPY, METRICS (200–500).
-- [ ] Deployed URL reachable; `/api/health` shows all three integrations live; a live LLM intake works and a forced failure falls back cleanly.
-- [ ] Lead submitted on deployed site arrives by email; share link + OG image work; no PII on public page.
-- [ ] Deployed Lighthouse mobile: Performance ≥ 85, Accessibility ≥ 90, Best Practices ≥ 90.
-- [ ] `npm run smoke:supabase` prints `status: "success"`.
-- [ ] `npm run verify` and `npx playwright test` pass on the final commit.
-- [ ] No secrets in repo or bundle (`.env.local` untracked; run a secret scan).
+- [x] Public repo URL loads without login; CI workflow green on pushed code (confirm final docs commit).
+- [ ] `git log --pretty=format:"%ad" --date=short | sort -u | wc -l` ≥ 5 (currently 1: 2026-12-16).
+- [ ] Root files present and complete: README, ARCHITECTURE, BUILD_LOG (6 days + real hours), RETRO (5 answers + ratings), TESTS, `.github/workflows/ci.yml`, PRICING_SOURCES, MODEL_TIERS, PROMPTS, GTM (300–700 words), UNIT_ECONOMICS (300–700), CUSTOMER_CONVERSATIONS (3 real), LANDING_COPY, METRICS (200–500).
+- [x] Deployed URL reachable; health shows all three integrations live; live LLM intake works; forced failures fall back cleanly.
+- [x] Lead submitted on deployed site arrived by email to account owner; share link + OG image work; no PII on public page.
+- [x] Deployed Lighthouse mobile: Performance ≥ 85, Accessibility ≥ 90, Best Practices ≥ 90 on all measured pages.
+- [x] `npm run smoke:supabase` prints `status: "success"`.
+- [x] `npm run verify`, local E2E and production E2E pass (192 tests; 12/12 production).
+- [x] No secrets in repo or client bundle (production bundle scan 0 leaks; `.env.local` untracked).
+- [ ] Resend sending domain verified (if arbitrary-recipient email is required by the brief).
+- [x] Demo video recorded + narration script prepared (human review pending).
 - [ ] Google Form submitted by the user.
 
-## Exact local re-check command (Windows-friendly, Node-based)
+## Exact local re-check command
 
 ```bash
 npm ci
 npm run verify        # format:check + lint + typecheck + test + validate:pricing + build
-npx playwright test   # needs: npx playwright install chromium
-npm run smoke:supabase # after setting Supabase env vars
+npx playwright test   # local E2E (12 runs)
+npm run smoke:supabase
 ```
 
-Final local verification: `npx playwright test` passed 12/12 on the working tree whose code and tests were then committed as `a0ef917`…`84201d2`; `npm run verify` was re-run after all code commits `a0ef917`…`84201d2` and passed (exit 0: 17 files / 169 tests, pricing validator `ok: true`, build ok). Commits after that point are documentation only.
+Production re-check:
 
-## Recovery pass addendum (2026-12-16)
-
-After the release-readiness report was written, a recovery pass fixed tooling/QA issues without changing application behavior: `vitest.config.ts` → `vitest.config.mts` (removes the Vite 8 `configLoader: 'native'` warning; no dependency upgrade), duplicate `vite` key removed from `package.json`, and `scripts/qa-layout.mjs` rewritten as a real gate (explicit expected/inspected states, 22 renders across 11 screens × 2 viewports, preflight health check, failure exit codes, zero states never passes). The `tests/unit/security/http.test.ts` proxied-Host regression test was already present and passing; no patch was needed. The SSR module-evaluation error from an ad-hoc Vite probe was caused by the probe's missing `@/` alias, not an app defect. See `docs/RECOVERY_REPORT.md` and commit `be6a140`. The status of this report remains **PRODUCTION VERIFICATION PENDING**: all items in §6 and the submission gate above still require the user's accounts/credentials, real conversations, real hours and calendar-day commits.
-
-## Multi-provider LLM pass addendum (2026-12-16, later)
-
-Targeted enhancement to add Google Gemini (preferred production provider) and Freepi (development-only)
-while preserving Anthropic, OpenAI and mock. No financial-engine logic changed.
-
-- **Google Gemini adapter:** `createGoogleProvider` uses the official Interactions REST API
-  (`POST https://generativelanguage.googleapis.com/v1beta/interactions`), `x-goog-api-key` header,
-  `Api-Revision: 2026-05-20`, `store: false`, `thinking_level: "low"`, `max_output_tokens: 1024` and
-  native `response_format` JSON Schema mirroring the Zod contract; all output is re-validated by Zod
-  and the pricing catalog. Selected model: **`gemini-4-hydrogen`** (stable, native structured output,
-  1,048,576 context, paid $1.50/$7.50 per 1M, free tier available with content used to improve Google
-  products on free tier / not on paid tier). Sources: `docs/source/provider-research-2026-12-16.md`.
-- **Freepi adapter:** OpenAI-compatible Chat Completions, default `deepseek-v4.1-flash`, omits
-  `response_format` (compatibility not documented), dev-only: rejected in production (readiness false,
-  provider null, no mock fallback); consent/sponsored responses become `unsupported_response` and fall
-  back to manual entry. Synthetic data only; documentation warns prompts may be stored/trained/sold.
-- **Spend cap:** new tests verify Gemini paid standard-catalog reservation, inclusion of response JSON
-  Schema bytes in the input bound, 1,024 max output tokens (covering thinking + final output per
-  Gemini docs), `total_thought_tokens` added to billable output, call-count cap exactness, and
-  Freepi DeepSeek Flash catalog mapping. Existing Anthropic/OpenAI/mock spend-cap tests unchanged.
-- **Readiness honesty:** configured live provider without a valid key/model (or Freepi in production)
-  reports `aiLive: false`, `aiMode: "unavailable"` and `ai_not_configured` on `/api/intake`; the UI
-  says the AI parser is unavailable instead of claiming the demo parser is active. Explicit mock keeps
-  `aiMode: "demo"`.
-- **Evidence observed locally:** `npm test` → **19 files, 191 tests passed** (22 new provider tests);
-  `npm run typecheck`, `npm run lint`, `npm run build`, `npm run format:check` pass; `npx playwright test`
-  → 12 passed; `npm run qa:layout` → 22/22 states. Provider pass committed as `3f31361`; GitHub Actions
-  CI run [49807318182](https://github.com/sameer727/metersift/actions/runs/49807318182) **success** on
-  `3f31361`. **Live provider calls not yet run:** starting the dev server and calling `GET /api/health`
-  returned `"aiProvider":"mock","aiLive":false` (rotated keys had not been placed in `.env.local` at
-  that time). `npm run smoke:intake` was verified against the mock server (5/5 cases,
-  `usedMockParser: true`, `liveProviderVerified: false`), which is **not** live-provider evidence.
-- **Still required before submission:** place rotated Gemini key in `.env.local` / Vercel (never in
-  chat), run `npm run smoke:intake` until `liveProviderVerified: true`, record genuine prompt
-  experiments in `PROMPTS.md`, configure provider-console backstop, then Supabase, Resend, Vercel,
-  deployed Lighthouse/E2E/screenshots, real customer conversations, RETRO, Build Log days/hours and
-  calendar-day commits. Status remains **PRODUCTION VERIFICATION PENDING**.
+```bash
+curl -s https://metersift.vercel.app/api/health
+npm run smoke:intake -- https://metersift.vercel.app
+PLAYWRIGHT_BASE_URL=https://metersift.vercel.app npx playwright test
+```

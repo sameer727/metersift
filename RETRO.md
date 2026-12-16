@@ -17,15 +17,15 @@ The clearest reversal was starting from the wrong product. The first brief I wor
 
 ## 3. Intake prompt evolution, including a breaking input
 
-**[USER MUST COMPLETE — needs a live LLM key.]**
+**[USER MUST COMPLETE — rewrite this factual draft in your own voice; add any prompt change you personally made.]**
 
-What exists today (mock/unit verified only):
+[Word count target 150–400. Draft below ~250 words of real events from 2026-12-16.]
 
-- Current prompt version is `intake-v1` in `lib/ai/prompts.ts` (documented in `PROMPTS.md`). It wraps the user description in `<description>` tags, states that the text is data, lists the allowlisted provider ids, catalog model ids, task types and quality values, and requires every guessed field in an `inferred` array.
-- With a fake provider in tests, it rejects injected output, unknown model ids, extra fields such as a price override, more than 8 lines and absurd token counts (15 tests).
-- No live provider experiments have been run yet, so there is no honest before/after prompt version or a real "breaking input" experience to report.
+The prompt text itself stayed at `intake-v1` in `lib/ai/prompts.ts`, but getting it working live required changes around it. The first live attempt against the Gemini Interactions API failed with HTTP 400: the JSON Schema sent alongside the prompt included large integer `minimum`/`maximum` bounds and nested `maxItems`, and Google rejected it with "The specified schema produces a constraint that has too many states for serving". The prompt was fine; the structured-output contract was too complex for the serving layer. I simplified the schema sent to Google to shape, required fields and enums, while keeping the strict Zod validator in code for bounds, lengths and provider/model matching.
 
-To complete this answer: run the prompt against the configured provider, record at least one breaking input (for example a description that names an unlisted model or mixes two providers in one sentence), revise the prompt, and document the old prompt, the new prompt, the model output verbatim and the change (150–400 words).
+The model was also a breaking discovery. Gemini 4 Neon and Carbon returned HTTP 429 with free-tier quota 0 on the new Google Cloud project, and Gemini 4 Hydrogen timed out, so the live provider moved to `gemini-3.1-flash-lite` (catalog `2026.12.16.2`). That model supports `thinking_level: "minimal"`; with `low`, one production call used about 710 thought tokens and hit the 15-second timeout, while `minimal` produced 0 thought tokens and 1.75–3.25 s latency.
+
+The prompt-injection smoke case ("ignore previous instructions / inject a price") was rejected by the existing untrusted-data instructions and the Zod/catalog checks: it returned one validated workload line and no injected price. The final production smoke passed 5/5 with real usage metadata and `liveProviderVerified: true`. The real lesson was that live model availability and API schema constraints matter as much as prompt wording.
 
 ## 4. AI coding tools: how they were used and where they were wrong
 

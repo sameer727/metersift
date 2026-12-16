@@ -1,49 +1,41 @@
 # Submission checklist — deadline Dec 21, 2026, 11:59 PM IST
 
-State after Day 1 + recovery pass (Dec 16). Checked items are verified by a real run; unchecked items are blocked on the user, credentials, or later calendar days.
+State after **production deployment and live verification, 2026-12-16 evening**. Checked = verified by a real run; unchecked = human-owned, calendar-day, or optional setup remaining.
 
-## Verified done locally (Dec 16)
+## Verified in production (2026-12-16)
 
-- [x] Official PDF extracted, requirement matrix written, product renamed MeterSift (name conflict check done)
-- [x] Pricing catalog: 22 models, 7 providers, sourced + checked 2026-12-16; validator (`npm run validate:pricing`, 0 errors, 1 preview warning) + `PRICING_SOURCES.md`, `MODEL_TIERS.md`
-- [x] Cost engine with all 5 levers, fixed order, no double-counting proof, integer micro-USD; unit + independent hand-calculated + fast-check + limit tests
-- [x] AI intake (provider-agnostic: **Google Gemini preferred**, Anthropic / OpenAI / Freepi dev-only / mock), strict schema + catalog validation, native Gemini JSON Schema, inferred marks, byte/char limits, timeout + abort + fallback; live calls not yet run (mocked tests + `/api/health` `aiLive:false` on 2026-12-16)
-- [x] Hard daily LLM spend cap ($5/day, **per-call upper-bound reservation from prompt bytes + Google response-schema bytes × paid catalog price + 1,024 output tokens (covers Gemini thinking + final output)**, atomic Postgres ledger, fails closed `budget_unavailable` in production without shared ledger); per-IP rate limits, honeypot; spend-cap + Google/Freepi tests; live key/console backstop pending
-- [x] Storage adapters (local JSON, Supabase with RLS + migration, `service_role` execute grant on `reserve_llm_budget`), email adapter (Resend + honest unconfigured status); read-only `npm run smoke:supabase` (live path unverified)
-- [x] Landing page, 3-step audit wizard (draft persistence), results report + interactive simulator, public share page + dynamic OG/Twitter image, example/methodology/privacy pages; hand-built HTML/CSS charts (Recharts removed)
-- [x] Security: JSON content-type + same-host `Origin` check on POST bodies (compared to `Host`; Next normalises `request.url`), partial CSP + COOP, http(s)-only consultation URL, public report sanitization
-- [x] `README.md`, `ARCHITECTURE.md`, `BUILD_LOG.md` (Day 1, hours TBD), `TESTS.md` (**19 files / 191 tests + 12 E2E runs passing**), `PRICING_SOURCES.md`, `MODEL_TIERS.md`, `PROMPTS.md`, `GTM.md` (690 w), `UNIT_ECONOMICS.md` (690 w), `LANDING_COPY.md` (533 w), `METRICS.md` (459 w), `RETRO.md` (DRAFT), `CUSTOMER_CONVERSATIONS.md` (TEMPLATE — do not submit), `.github/workflows/ci.yml`, `supabase/migrations/0001_init.sql`
-- [x] `docs/AUDIT_REPORT.md` Round 1 + Round 2 (defects #13–#22 fixed with tests, residual risks, recovery addendum), `docs/ASSIGNMENT_COMPLIANCE_AUDIT.md`, `docs/PRODUCTION_SETUP.md`, `docs/RELEASE_READINESS_REPORT.md`, `docs/RECOVERY_REPORT.md`
-- [x] Lighthouse 12 mobile (**local build, not deployed**): `/` 99/100/100/100; `/audit` 100/100/100/100; `/example` 100/100/100/100; `/methodology` 100/100/100/100; `/results/<id>` 98/100/100 (SEO 60 intentional noindex)
-- [x] DOM layout audit: `npm run qa:layout -- http://127.0.0.1:3000` → **exit 0, 22/22 states inspected** (11 screens × 2 viewports), 0 overflow, 0 console errors, 0 browser errors, 0 failed navigations/states, 0 unexpected network failures; no-server run exits 1 with 0/22 inspected
-- [x] `npm run verify` (format:check, lint, typecheck, test, validate:pricing, build) green locally; `vitest.config.mts` removes the Vite 8 `configLoader: 'native'` warning; duplicate `vite` key removed
-- [x] Local screenshots committed in `docs/screenshots/` (5 committed copies; **not visually inspected** — `look_at_image` refused on this account, human review required)
+- [x] Public repo <https://github.com/sameer727/metersift>; GitHub Actions CI configured and green on pushed code (confirm final docs commit run)
+- [x] Live app <https://metersift.vercel.app>; `/api/health` → `aiProvider: google`, `aiLive: true`, `databaseLive: true`, `emailLive: true`, `pricingVersion: 2026.12.16.2`
+- [x] Pricing catalog **23 models / 7 providers** (`2026.12.16.2`), sourced/checked 2026-12-16; `npm run validate:pricing` `ok: true` (1 expected preview warning); `PRICING_SOURCES.md` / `MODEL_TIERS.md` synced
+- [x] Cost engine + no double-counting proof; manual form, persistence, multi-line add/remove; results/simulator; hand-built charts
+- [x] Live Gemini intake on `gemini-3.1-flash-lite` (paid $0.25/$1.50; free tier): production smoke **5/5**, `liveProviderVerified: true`, `usedMockParser: false`, 1.75–3.25 s; local live smoke 5/5; prompt-injection case rejected; fallback on timeout/rate-limit/schema errors
+- [x] Google Cloud project `metersift-prod-20261216`, key restricted to Generative Language API, no billing/secret committed; `store:false`; `thinking_level:"minimal"` for 3.1 Flash-Lite; simplified JSON Schema (Zod enforces bounds)
+- [x] Supabase project `metersift` (`vdyjyldwwmaprndqxmon`, `ap-south-1`) migration applied; `npm run smoke:supabase` → `success`; live API/DB + Resend test **29/29**; RLS anon denied 401; test records cleaned; real ledger retained (44 calls / 205,063 micro-USD reserved vs $5 cap)
+- [x] Hard $5/day spend cap live: atomic Supabase RPC concurrency test 20×100 µUSD vs 1000 cap admitted exactly 10; failed calls charged; fail-closed without shared ledger; no auto retries
+- [x] Resend live: dedicated sending-only key; test sender `onboarding@resend.dev` (0 verified domains, no purchase); direct email `delivered`; app lead email `sent` + `opened`; arbitrary recipient fails honestly
+- [x] Production Playwright E2E **12/12 passed** (desktop Chromium + Pixel 7); covers live intake, manual form, fallback, keyboard, example, methodology, results, simulator, sanitization, OG image, lead form, mobile
+- [x] Production Lighthouse mobile (12.8.2): `/` 100/100/100/100; `/audit` 99/100/100/100; `/example` 99/100/100/100; `/methodology` 98/100/100/100; results 96/100/100/60 (intentional noindex); share 99/100/100/100 — reports in `docs/lighthouse/`
+- [x] Security spot checks production: 415 text/plain, 403 cross-origin, random audit/share 404, CSP/COOP/HSTS/nosniff/DENY present, no `X-Powered-By`; 5 pages + 11 client JS bundles scanned for real secrets → 0 leaks; rate limit 429 observed
+- [x] Deployed screenshots in `docs/screenshots/deployed/` (desktop + mobile); demo video `docs/demo/metersift-demo.webm` + script `docs/DEMO_SCRIPT.md` (no audio; not watched back — `look_at_image` unavailable)
+- [x] Root docs updated with real evidence: README, ARCHITECTURE, TESTS, PROMPTS, PRICING_SOURCES, MODEL_TIERS, docs/PRODUCTION_VERIFICATION_2026-12-16.md, docs/RELEASE_READINESS_REPORT.md, docs/ASSIGNMENT_COMPLIANCE_AUDIT.md, docs/AUDIT_REPORT.md, docs/PRODUCTION_SETUP.md, docs/SKILL_LOG.md, docs/evidence/, docs/lighthouse/
+- [x] `npm test` **19 files / 192 tests**; `npm run verify` exit 0; local E2E 12/12; local layout audit 22/22 (earlier)
 
-## Also written, but blocked on credentials / user (must finish before submitting)
+## Remaining — human-owned / calendar (do not fake)
 
-- [ ] **Deploy to Vercel** with env vars from `docs/PRODUCTION_SETUP.md` §0
-- [ ] **Supabase project** + run `supabase/migrations/0001_init.sql`; `npm run smoke:supabase` must reach `success`; set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (optional `SUPABASE_ANON_KEY` for smoke)
-- [ ] **Live LLM key** (rotated key in `.env.local`, never chat): `AI_PROVIDER=google`, `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-4-hydrogen`, `LLM_DAILY_SPEND_CAP_USD=5`, plus Google Cloud project budget/spend limit; run `npm run smoke:intake` until `liveProviderVerified:true`; record real prompt experiments incl. breaking input → update `PROMPTS.md`, `RETRO.md` Q3 (Freepi optional dev-only with synthetic data)
-- [ ] **Resend** API key + verified `EMAIL_FROM`; verify one live lead email
-- [ ] **Public GitHub repository `metersift`** + push; confirm CI green on latest commit
-- [ ] **3 real customer conversations** → `CUSTOMER_CONVERSATIONS.md` (150–300 words each, with quotes; user-supplied only; invented = instant rejection)
-- [ ] **Real hours per day** for `BUILD_LOG.md` (Day 1 hours TBD; Days 2–6 entries)
-- [ ] **Demo video** (3-minute walkthrough) + link in `README.md`
-- [ ] **Deployed screenshots + live Lighthouse** on deployed URL (mobile ≥85/90/90); update `README.md` URL and screenshots
-- [ ] **Finish `RETRO.md`** (real prompt evolution, self-ratings) and **human review of screenshots**
-- [ ] **Re-run `npm run verify`, `npx playwright test`, `npm run qa:layout` on the final commit**
-- [ ] **Google Form submission** — user only, agent must not submit
+- [ ] **3 real customer conversations** → `CUSTOMER_CONVERSATIONS.md` (150–300 words each, 3+ verbatim quotes, consent, what changed; template is not submittable)
+- [ ] **`BUILD_LOG.md`**: real hours for Day 1 + Days 2–6 entries in exact format from real work
+- [ ] **`RETRO.md`**: rewrite in author's own voice; Q3 live-experiment facts now in `PROMPTS.md`; complete 5 self-ratings
+- [ ] **Commits on ≥5 distinct calendar days**: currently **1/5 (2026-12-16 only)**; make genuine commits Dec 17–20; never backdate/fake timestamps
+- [ ] **Resend verified sending domain** if arbitrary-recipient lead emails are required
+- [ ] **`NEXT_PUBLIC_CONSULTATION_URL`** if Meterline provides a booking link (currently honest "not configured")
+- [ ] **Human visual review** of deployed screenshots and demo video
+- [ ] **Final push + GitHub Actions green** on latest docs commit
+- [ ] **Google Form submission** — user only, before 2026-12-21 23:59 IST (agent must not submit)
 
-## Blocked on calendar (needs real work on later days; never fake timestamps)
+## Before submitting (final gate)
 
-- [ ] `GIT-01`: commits on ≥5 distinct calendar days — **1 of 5** so far (Dec 16; recovery commits also Dec 16)
-- [ ] `BUILD_LOG.md` Day 2–6 entries in exact format with honest hours
-- [ ] `RETRO.md` (5 questions, 150–400 words each: hardest bug, reversed decision, prompt evolution with breaking input, AI tool use incl. a time it was wrong, self-rating with one sentence each)
-
-## Planned days (tentative; adjust to credential timing)
-
-- **Day 2 (Dec 17):** deploy to Vercel; apply Supabase migration; configure env; smoke test deployed flow; live Lighthouse; replace README URL + deployed screenshots; push GitHub + CI.
-- **Day 3 (Dec 18):** live LLM intake experiment series for `PROMPTS.md` (including one breaking input); verify live email; verify Supabase adapter end-to-end.
-- **Day 4 (Dec 19):** polish from real deployed UX review; refine `GTM.md` / `UNIT_ECONOMICS.md` with interview evidence; add any missing test.
-- **Day 5 (Dec 20):** write `CUSTOMER_CONVERSATIONS.md` from real interviews; record demo video; finish `RETRO.md`.
-- **Day 6 (Dec 21):** final `npm run verify` + E2E + layout + live checks, push to GitHub, confirm CI green, final checklist review, user submits Google Form well before 11:59 PM IST.
+- [ ] Root files complete and free of placeholders/template warnings: README, ARCHITECTURE, BUILD_LOG (6 days + real hours), RETRO (5 answers + ratings), TESTS, `.github/workflows/ci.yml`, PRICING_SOURCES, MODEL_TIERS, PROMPTS, GTM (300–700w), UNIT_ECONOMICS (300–700w), CUSTOMER_CONVERSATIONS (3 real), LANDING_COPY, METRICS (200–500w)
+- [ ] `git log --pretty=format:"%ad" --date=short | sort -u | wc -l` ≥ 5
+- [ ] Latest `main` commit CI green; working tree clean; no secrets in repo or client bundle
+- [ ] Re-run `npm run verify` and production smoke/E2E if app code changes after this date; `/api/health` all live
+- [ ] User submits Google Form before 2026-12-21 23:59 IST

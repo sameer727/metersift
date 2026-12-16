@@ -1,0 +1,61 @@
+
+> metersift@0.1.0 smoke:supabase
+> node scripts/smoke-supabase.mjs
+
+{
+  "status": "success",
+  "message": "Schema, budget RPC and access controls look correct (read-only checks).",
+  "checkedAt": "2026-12-16T14:31:28.469Z",
+  "tables": [
+    {
+      "table": "audits",
+      "status": "ok"
+    },
+    {
+      "table": "shared_reports",
+      "status": "ok"
+    },
+    {
+      "table": "leads",
+      "status": "ok"
+    },
+    {
+      "table": "email_deliveries",
+      "status": "ok"
+    },
+    {
+      "table": "analytics_events",
+      "status": "ok"
+    },
+    {
+      "table": "llm_spend",
+      "status": "ok"
+    }
+  ],
+  "anonProbe": [
+    {
+      "table": "audits",
+      "status": "denied"
+    },
+    {
+      "table": "shared_reports",
+      "status": "denied"
+    },
+    {
+      "table": "leads",
+      "status": "denied"
+    },
+    {
+      "table": "email_deliveries",
+      "status": "denied"
+    },
+    {
+      "table": "analytics_events",
+      "status": "denied"
+    },
+    {
+      "table": "llm_spend",
+      "status": "denied"
+    }
+  ]
+}

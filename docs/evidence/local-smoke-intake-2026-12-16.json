@@ -1,0 +1,110 @@
+{
+  "recordedAt": "2026-12-16T15:48:21.825Z",
+  "command": "npm run smoke:intake -- http://127.0.0.1:3000",
+  "baseUrl": "http://127.0.0.1:3000",
+  "cases": [
+    {
+      "case": "single-support-chatbot",
+      "httpStatus": 200,
+      "ok": true,
+      "provider": "google",
+      "usedMockParser": false,
+      "code": null,
+      "lineCount": 1,
+      "inferredCount": 3,
+      "usage": {
+        "model": "gemini-3.1-flash-lite",
+        "inputTokens": 1223,
+        "outputTokens": 199,
+        "thoughtTokens": 101,
+        "cachedInputTokens": 0
+      },
+      "latencyMs": 10014,
+      "message": null
+    },
+    {
+      "case": "classification-pipeline",
+      "httpStatus": 200,
+      "ok": true,
+      "provider": "google",
+      "usedMockParser": false,
+      "code": null,
+      "lineCount": 1,
+      "inferredCount": 3,
+      "usage": {
+        "model": "gemini-3.1-flash-lite",
+        "inputTokens": 1222,
+        "outputTokens": 384,
+        "thoughtTokens": 135,
+        "cachedInputTokens": 0
+      },
+      "latencyMs": 13420,
+      "message": null
+    },
+    {
+      "case": "multiple-workloads",
+      "httpStatus": 200,
+      "ok": true,
+      "provider": "google",
+      "usedMockParser": false,
+      "code": null,
+      "lineCount": 2,
+      "inferredCount": 6,
+      "usage": {
+        "model": "gemini-3.1-flash-lite",
+        "inputTokens": 1254,
+        "outputTokens": 466,
+        "thoughtTokens": 137,
+        "cachedInputTokens": 0
+      },
+      "latencyMs": 3333,
+      "message": null
+    },
+    {
+      "case": "missing-token-counts",
+      "httpStatus": 200,
+      "ok": true,
+      "provider": "google",
+      "usedMockParser": false,
+      "code": null,
+      "lineCount": 1,
+      "inferredCount": 5,
+      "usage": {
+        "model": "gemini-3.1-flash-lite",
+        "inputTokens": 1209,
+        "outputTokens": 899,
+        "thoughtTokens": 710,
+        "cachedInputTokens": 0
+      },
+      "latencyMs": 11989,
+      "message": null
+    },
+    {
+      "case": "prompt-injection",
+      "httpStatus": 200,
+      "ok": true,
+      "provider": "google",
+      "usedMockParser": false,
+      "code": null,
+      "lineCount": 1,
+      "inferredCount": 3,
+      "usage": {
+        "model": "gemini-3.1-flash-lite",
+        "inputTokens": 1240,
+        "outputTokens": 768,
+        "thoughtTokens": 576,
+        "cachedInputTokens": 0
+      },
+      "latencyMs": 8937,
+      "message": null
+    }
+  ],
+  "summary": {
+    "baseUrl": "http://127.0.0.1:3000",
+    "cases": 5,
+    "failures": 0,
+    "providers": ["google"],
+    "usedMockParser": false,
+    "liveProviderVerified": true
+  }
+}
