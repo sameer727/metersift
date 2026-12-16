@@ -1,0 +1,12 @@
+.env*
+.data/
+.planning/
+.vercel/
+supabase/.temp/
+node_modules/
+.next/
+test-results/
+playwright-report/
+coverage/
+AGENTS.md
+*.log
