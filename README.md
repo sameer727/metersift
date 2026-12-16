@@ -1,11 +1,84 @@
-# TokenTally (working title) — Meterline LLM Cost Optimizer
+# MeterSift — free LLM cost audit by Meterline
 
-> Status: Phase 0 discovery complete, implementation not started. This README will be replaced with the final submission README after the app is built.
+MeterSift is a free web app that tells engineering teams what their LLM API workloads cost today, which cheaper models still meet their quality bar, and how much they could save with model downgrades, prompt caching, batch pricing, routing and committed capacity. A visitor describes their workloads in plain English (or fills the form manually), reviews the extracted lines, and gets a sourced report with a private link and an optional sanitized public share page. It is built for Heads of Engineering, CTOs and founding engineers at 20–150-person software companies paying $2,000–$50,000 a month in LLM API invoices — and for Meterline's own sales motion.
 
-A free web app that tells teams building on LLM APIs what they spend today, which cheaper models meet their quality bar, which pricing levers (prompt caching, batch pricing, routing, committed capacity) they are leaving on the table, and what they could realistically save per month and per year. Built for engineers and founders at startups, as a lead-generation tool for Meterline's committed-use LLM capacity.
+## Deployed URL
 
-- Live URL: TBD
-- Screenshots + demo video: TBD (required before submission)
-- Decisions: TBD (5 trade-offs required)
+- **Live app:** _pending — requires Vercel credentials; see `.planning/SUBMISSION_CHECKLIST.md`._ Local production build verified on 2026-12-16.
+- **Demo video:** _pending (3-minute walkthrough script is prepared; recording is user-owned)._
 
-See `docs/DISCOVERY.md`, `docs/REQUIREMENT_MATRIX.md`, `.planning/`, and the official brief at `docs/source/credex-assignment.pdf`.
+## Screenshots
+
+Taken from the local production build (`npm run build && npm run start`), 1366 px desktop, 2026-12-16. Deployed screenshots will replace these after deployment.
+
+| Landing                                          | Audit review step                                                 |
+| ------------------------------------------------ | ----------------------------------------------------------------- |
+| ![Landing page](docs/screenshots/01-landing.png) | ![Audit wizard review step](docs/screenshots/02-audit-review.png) |
+
+| Results report                                            | Public share page                                          |
+| --------------------------------------------------------- | ---------------------------------------------------------- |
+| ![Results report](docs/screenshots/03-results-report.png) | ![Public share page](docs/screenshots/04-public-share.png) |
+
+Dynamic Open Graph card generated per shared report:
+
+![Dynamic OG image](docs/screenshots/05-og-image.png)
+
+## Quick start
+
+Requirements: Node.js 20+ (developed on Node 24), npm. No credentials are needed to run locally.
+
+```bash
+npm install
+cp .env.example .env.local   # optional: everything works with the defaults
+npm run dev                  # http://localhost:3000
+```
+
+Without any keys the app uses the local JSON store, writes no email, and labels the plain-English parser as a deterministic local demo parser (not an LLM). The manual form and all cost math are identical either way.
+
+```bash
+npm test           # 99 unit + integration tests
+npm run test:e2e   # 10 Playwright runs (desktop + Pixel 7); run npm run build first
+npm run verify     # format check, lint, typecheck, tests, production build
+npm run test:coverage
+```
+
+### Environment variables
+
+All variables are optional for local runs and validated in `lib/config/env.ts`. See `.env.example` for the annotated list.
+
+| Variable                                                                  | Purpose                                                                                                                             |
+| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `AI_PROVIDER`                                                             | `mock` (default), `anthropic` or `openai`. Anything other than `mock` needs the matching key.                                       |
+| `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` / `OPENAI_API_KEY`, `OPENAI_MODEL` | Server-side intake parser credentials and model. Never exposed to the browser.                                                      |
+| `LLM_DAILY_SPEND_CAP_USD`                                                 | Hard daily LLM budget (default 5, clamped to 100). Each call reserves $0.06, so $5 allows 83 calls/day.                             |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`                               | Enables the Supabase Postgres store; apply `supabase/migrations/0001_init.sql` first. Without these the local JSON adapter is used. |
+| `RESEND_API_KEY`, `EMAIL_FROM`                                            | Enables the transactional report email. Without these, leads are stored and the API honestly reports `skipped_not_configured`.      |
+| `NEXT_PUBLIC_SITE_URL`                                                    | Public base URL used in share links and emails.                                                                                     |
+| `NEXT_PUBLIC_CONSULTATION_URL`                                            | Booking link shown in the high-savings Meterline block.                                                                             |
+| `LOCAL_STORE_PATH`                                                        | Path for the local JSON adapter (default `.data/metersift-store.json`).                                                             |
+
+### Deploy
+
+1. Push this repository to GitHub and import it into Vercel (framework preset: Next.js; build command `npm run build`).
+2. Create a Supabase project, run `supabase/migrations/0001_init.sql` in the SQL editor, and set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in Vercel (server-side only).
+3. Set `AI_PROVIDER`, the matching provider key and model, `LLM_DAILY_SPEND_CAP_USD=5`, `RESEND_API_KEY`, `EMAIL_FROM`, `NEXT_PUBLIC_SITE_URL` and `NEXT_PUBLIC_CONSULTATION_URL`.
+4. In the LLM provider's console, set a hard monthly/daily spend limit of $5/day as a second backstop outside the app.
+5. Deploy, then run Lighthouse mobile against the deployed home page and record the scores.
+
+## Decisions and trade-offs
+
+1. **The official PDF brief replaced the kickoff prompt's product.** The kickoff prompt described a SaaS seat-audit tool called SpendLens; the official assignment PDF describes Meterline's LLM API cost optimizer. The PDF won, and every spend-audit feature was dropped. Cost: some kickoff ideas (seat optimisation) are out of scope.
+2. **Deterministic engine with integer micro-USD math, not percentages stacked in a spreadsheet.** Levers are applied in a fixed order on the remaining cost (right-size → caching → batch → routing → committed capacity) and tests assert the sum of marginal savings equals the total. The LLM is used only to parse intake text; it never computes a price. Trade-off: the engine models documented assumptions (40% routing share, flat 20% committed discount) rather than customer-specific terms — labelled as such everywhere.
+3. **Next.js App Router as one deployable, with local adapters for everything external.** One codebase runs server-rendered pages, API routes, OG image generation and the engine; switching to Supabase, Resend and Anthropic/OpenAI is configuration, not a rewrite. Trade-off: no microservices, Redis or queue — deferred until traffic needs them (documented in `ARCHITECTURE.md`).
+4. **Honest product over persuasive product.** Savings under $50/month are reported as already lean with a price-drop option instead of a sales call; unknown models are skipped with a visible note; unpublishable cache/batch prices reduce savings to zero; email status is shown verbatim (`skipped_not_configured`, `failed`). Trade-off: fewer Meterline leads from small teams, and the free tier may feel blunt to someone expecting "you could save 90%".
+5. **Hand-built HTML/CSS charts and local UI primitives instead of a chart library and a component template.** Recharts was installed, then removed after Lighthouse mobile showed the results page at 84–85 (TBT ~500 ms); server-rendered bars took it to 95–96. Trade-off: no hover tooltips or animated charts; the numbers are plain text and screen-reader labels.
+
+## Submission documents
+
+- `ARCHITECTURE.md` — system diagram, data flow, LLM bounds, scaling to 10,000 reports/day
+- `PRICING_SOURCES.md` — every price with official URL, checked date and conditions
+- `MODEL_TIERS.md` — quality tier per model per task type, with rationale
+- `PROMPTS.md` — intake prompt versions, schema, rationale, experiments
+- `TESTS.md` — every test mapped to brief minimums and observed results
+- `LANDING_COPY.md`, `GTM.md`, `UNIT_ECONOMICS.md`, `METRICS.md`, `CUSTOMER_CONVERSATIONS.md` (real conversations, user-supplied), `RETRO.md`, `BUILD_LOG.md`
+- `docs/` — discovery report, requirement matrix, audit report, local QA screenshots, pricing source extracts, interview kit
