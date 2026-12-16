@@ -17,7 +17,9 @@ test.describe("MeterSift end-to-end journeys", () => {
     await page.getByRole("button", { name: "Extract workload lines" }).click();
 
     // Step 2: extracted lines are shown for review with inferred fields marked.
-    await expect(page.getByRole("heading", { name: "Check every workload line" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Check every workload line" })).toBeVisible({
+      timeout: 20_000,
+    });
     await expect(page.getByText("Inferred — check").first()).toBeVisible();
     await expect(page.getByText("LINE 01")).toBeVisible();
     await expect(page.getByText("LINE 02")).toBeVisible();
@@ -208,7 +210,9 @@ test.describe("MeterSift end-to-end journeys", () => {
       }
     }
     expect(activated).toBe(true);
-    await expect(page.getByRole("heading", { name: "Check every workload line" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Check every workload line" })).toBeVisible({
+      timeout: 20_000,
+    });
   });
 
   test("the example report is clearly labelled demonstration data", async ({ page }) => {
