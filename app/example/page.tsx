@@ -64,7 +64,9 @@ export default function ExamplePage() {
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--color-ink-muted)]">
             This page runs the real engine on two sample workloads and renders the same public view
-            a shared report uses. Everything below is demonstration data, not a customer.
+            a shared report uses. Everything below is demonstration data, not a customer. Savings
+            assume the documented quality tiers are right for your use case; treat them as an upper
+            bound under these assumptions, not a quote.
           </p>
           <p className="mt-3 text-sm">
             <Link href="/audit" className="font-semibold underline">

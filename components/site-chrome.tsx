@@ -14,18 +14,21 @@ export function SiteHeader({ compact = false }: { compact?: boolean }) {
         </Link>
         <nav aria-label="Primary" className="flex items-center gap-5 text-sm">
           <Link
-            className="hidden text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] sm:inline"
+            className="hidden py-1 text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] sm:inline-block"
             href="/example"
           >
             Example report
           </Link>
           <Link
-            className="hidden text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] sm:inline"
+            className="hidden py-1 text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] sm:inline-block"
             href="/methodology"
           >
             Methodology
           </Link>
-          <Link className="font-semibold text-[var(--color-accent)] hover:underline" href="/audit">
+          <Link
+            className="inline-block py-1 font-semibold text-[var(--color-accent)] hover:underline"
+            href="/audit"
+          >
             Start a free audit
           </Link>
         </nav>
@@ -49,22 +52,22 @@ export function SiteFooter() {
           <p className="font-semibold text-[var(--color-ink)]">Pages</p>
           <ul className="mt-1 space-y-1">
             <li>
-              <Link className="hover:underline" href="/audit">
+              <Link className="inline-block py-0.5 hover:underline" href="/audit">
                 Audit my LLM spend
               </Link>
             </li>
             <li>
-              <Link className="hover:underline" href="/example">
+              <Link className="inline-block py-0.5 hover:underline" href="/example">
                 Example report (sample data)
               </Link>
             </li>
             <li>
-              <Link className="hover:underline" href="/methodology">
+              <Link className="inline-block py-0.5 hover:underline" href="/methodology">
                 Methodology &amp; sources
               </Link>
             </li>
             <li>
-              <Link className="hover:underline" href="/privacy">
+              <Link className="inline-block py-0.5 hover:underline" href="/privacy">
                 Privacy
               </Link>
             </li>

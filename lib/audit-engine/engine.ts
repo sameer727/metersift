@@ -126,15 +126,22 @@ function daysBetween(isoEarlier: string, isoLater: string): number {
   return Math.floor((b - a) / 86_400_000);
 }
 
-function fitsContext(model: ModelCatalogEntry, avgInputTokens: number): boolean {
+function fitsContext(
+  model: ModelCatalogEntry,
+  avgInputTokens: number,
+  avgOutputTokens: number,
+): boolean {
   if (model.contextWindowTokens === null) return true; // unknown context is not used as a filter
-  return model.contextWindowTokens >= avgInputTokens;
+  // The request must fit in full: input plus the expected output share the same window.
+  return model.contextWindowTokens >= avgInputTokens + avgOutputTokens;
 }
 
 function meetsRequirement(model: ModelCatalogEntry, workload: WorkloadInput): boolean {
   const requiredRank = REQUIRED_QUALITY_RANK[workload.qualityRequirement];
   const rank = QUALITY_LEVEL_RANK[model.quality[workload.taskType]];
-  return rank >= requiredRank && fitsContext(model, workload.avgInputTokens);
+  return (
+    rank >= requiredRank && fitsContext(model, workload.avgInputTokens, workload.avgOutputTokens)
+  );
 }
 
 function standardCostFor(model: ModelCatalogEntry, workload: WorkloadInput): number {
@@ -397,7 +404,7 @@ export function runAudit(input: AuditInput): AuditResult {
           m.providerTier === "small" &&
           m.modelId !== recommended.modelId &&
           QUALITY_LEVEL_RANK[m.quality[workload.taskType]] >= 1 &&
-          fitsContext(m, workload.avgInputTokens),
+          fitsContext(m, workload.avgInputTokens, workload.avgOutputTokens),
       ).sort((a, b) => {
         const costDiff =
           costWithLeversFor(a, workload, workload.requestsPerMonth) -
@@ -512,6 +519,8 @@ export function runAudit(input: AuditInput): AuditResult {
 
     let confidence: Confidence = "high";
     if (staleModels.length > 0) confidence = "low";
+    else if (recommended.provider !== workload.provider)
+      confidence = "medium"; // switching vendors is an operational change (new API, tooling, latency profile)
     else if (recommended.contextWindowTokens === null) confidence = "medium";
 
     const sourceUrls = [...new Set(usedModels.map((m) => m.sourceUrl))];

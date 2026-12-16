@@ -91,7 +91,7 @@ export function Simulator({ workloads, assumptions, baseline }: SimulatorProps) 
               step={5}
               value={routingPercent}
               onChange={(event) => setRoutingPercent(Number(event.target.value))}
-              className="mt-2 w-full accent-[var(--color-accent)]"
+              className="mt-2 h-6 w-full accent-[var(--color-accent)]"
             />
             <p className="mt-1 text-xs text-[var(--color-ink-muted)]">
               Applies only to workloads that are not &ldquo;must stay frontier&rdquo;. {routedLabel}
@@ -110,7 +110,7 @@ export function Simulator({ workloads, assumptions, baseline }: SimulatorProps) 
               step={0.25}
               value={trafficMultiplier}
               onChange={(event) => setTrafficMultiplier(Number(event.target.value))}
-              className="mt-2 w-full accent-[var(--color-accent)]"
+              className="mt-2 h-6 w-full accent-[var(--color-accent)]"
             />
             <p className="mt-1 text-xs text-[var(--color-ink-muted)]">
               Scales monthly request volume on every line; token sizes stay the same.

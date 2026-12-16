@@ -1,6 +1,7 @@
 # MeterSift demo recording
 
-- **Recording:** `docs/demo/metersift-demo.webm` (screen recording, 1280×720, 2026-12-16, recorded against <https://metersift.vercel.app>)
+- **Recording:** `docs/demo/metersift-demo-narrated.mp4` (1 min 52 s, 1280×720, H.264 + AAC, burned-in captions; 2026-12-16, recorded against <https://metersift.vercel.app>)
+- **Narration disclosure:** the voiceover is **AI-generated** — synthesized locally with the Windows SAPI system voice "Microsoft David Desktop" from this script. It is not a human recording and does not imitate any person. Segments were aligned to recorded interaction milestones (`.data/demo-milestones.json`); captions are burned into the video.
 - **Audio:** none in the file — record the voiceover below separately in your own voice, or present the recording live.
 - **Data shown:** a fictional sample workload, not a real customer. No credentials, API keys, email addresses or real customer data appear.
 - **What the recording actually shows:** landing page → live plain-English extraction by Google Gemini (`gemini-3.1-flash-lite`) → editable review step → generated report with the deterministic savings breakdown → interactive simulator → email-capture form (not submitted) → public share link and sanitized public report.
