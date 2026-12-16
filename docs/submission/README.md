@@ -66,6 +66,9 @@ limits per IP per endpoint; honeypot on the lead form; public reports built from
 4. **Rate limiting is per-instance** (in-memory), not global; the financial cap is global (DB).
 5. **Retention** (180-day expiry) is documented in SQL comments but no scheduler is configured.
 6. **Tier placements are judgment calls** with cited sources, not benchmark scores.
+7. **Free-tier Gemini quotas apply**: after several audits in a short window the provider can
+   return HTTP 429; the UI then shows the honest timeout/rate-limit message and the manual form
+   keeps working (observed live during repeated evening smoke runs on 2026-12-16).
 
 ## Assignment compliance checklist
 

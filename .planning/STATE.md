@@ -25,6 +25,10 @@ Official brief: **Meterline (fictional company) | LLM Cost Optimizer** — produ
 
 **Current focus:** Production is live and verified on real free-tier accounts. Remaining work is human-owned submission material and calendar-day cadence: 3 real customer conversations, real `BUILD_LOG.md` hours + Days 2–6, `RETRO.md` self-ratings/voice, genuine commits on 4 more calendar days, Resend domain (if needed), consultation URL, human visual review, and the user's Google Form submission.
 
+## Production state (2026-12-16 late evening, after final polish pass)
+
+Final polish pass deployed: tap-target fixes (WCAG 2.5.8), engine context/confidence corrections + 3 tests, "up to … (estimate)" savings wording, narrated demo video (`docs/demo/metersift-demo-narrated.mp4`, AI narration disclosed), submission package (`docs/submission/`), interview prep doc, research playbook, Dec 17–20 plan. Re-verified after deploy: health all-live, layout audit 22/22, Lighthouse no regression, all 12 production E2E journeys pass (two needed retries under free-tier provider throttling; honest 429 fallback observed and documented).
+
 ## Production state (2026-12-16 evening)
 
 - **Vercel:** project linked to existing GitHub repo; Git push production deploy **Ready**; public alias `https://metersift.vercel.app` returns 200.
@@ -39,7 +43,7 @@ Official brief: **Meterline (fictional company) | LLM Cost Optimizer** — produ
 
 ## Verification snapshot (2026-12-16)
 
-- `npm test`: **19 files, 192 tests passed** (google-provider now 13 tests).
+- `npm test`: **19 files, 195 tests passed** (3 engine tests added in the final polish pass: context window counts output tokens; vendor-switch confidence is medium).
 - Local `npx playwright test`: **12 passed** (6 journeys × chromium + mobile-chromium); production E2E also **12 passed**.
 - `npm run verify` / `format:check` / `lint` / `typecheck` / `build`: exit 0 (`.data/**`, `.vercel/**` added to ESLint ignores).
 - `npm run validate:pricing`: `ok: true`, **23 models / 7 providers**, stats 9 open-weight / 1 preview / 18 cache-read / 10 cache-write / 15 batch, 0 errors, 1 preview warning.
