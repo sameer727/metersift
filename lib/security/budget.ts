@@ -2,17 +2,20 @@
  * Hard daily LLM spend cap.
  *
  * Two layers protect the LLM key:
- *  1. Provider-side hard spend limit ($5/day) configured in the Anthropic/OpenAI
- *     console — documented in README; this is the backstop outside our code.
- *  2. This app-side budget ledger. Before every LLM call we reserve a
- *     worst-case call cost against today's cap. If the reservation would exceed
- *     the cap, the call is refused and the UI falls back to the manual form.
+ *  1. Provider-side spend controls configured in the provider console — see
+ *     docs/PRODUCTION_SETUP.md for what each vendor actually offers.
+ *  2. This app-side budget ledger. Before every LLM call we reserve a strict
+ *     upper bound for THAT call, computed in lib/ai/limits.ts from the actual
+ *     prompt bytes (tokens ≤ UTF-8 bytes) and the configured model's verified
+ *     catalog price, plus the max output tokens. If the reservation would
+ *     exceed today's cap, the call is refused and the UI falls back to the
+ *     manual form. Failed calls keep their reservation charged.
  *
- * The reservation is a conservative upper bound for the allowed call shape
- * (≤2,000 input chars + prompt, ≤1,024 output tokens) on the most expensive
- * catalog model ($8 input / $40 output per 1M): ~2,500×$8/M + 1,024×$40/M ≈
- * $0.061, rounded to $0.06. With the default $5 cap that allows at most 83
- * calls per UTC day.
+ * With the default $5 cap the number of calls per UTC day is
+ * floor($5 / reserve-per-call): about 5,500 calls/day on the cheapest catalog
+ * model (Haiku 5.5) with a short description, about 3,800/day on Haiku 5.5 with
+ * a maximum-size description, and about 48/day on the most expensive (Fable 5.2 with
+ * a maximum-length prompt).
  */
 export interface BudgetStore {
   getSpentMicroUsd(day: string): Promise<number>;
@@ -26,7 +29,6 @@ export interface BudgetStore {
 }
 
 export const DEFAULT_DAILY_CAP_USD = 5;
-export const DEFAULT_CALL_RESERVE_MICRO_USD = 60_000; // $0.06 per LLM call
 
 export function todayUtc(now: Date = new Date()): string {
   return now.toISOString().slice(0, 10);

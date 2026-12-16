@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { getModelPricing } from "@/lib/pricing/catalog";
+
 /**
  * Environment contract.
  *
@@ -63,6 +65,17 @@ export interface IntegrationReadiness {
   consultationUrl: string | null;
 }
 
+/** Accepts only http(s) URLs so the consultation link can never be javascript:/data:. */
+function safeHttpUrl(value: string | undefined): string | null {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:" ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Derives which integrations are actually configured. Never exposes secrets. */
 export function getIntegrationReadiness(env: ServerEnv = getServerEnv()): IntegrationReadiness {
   const aiKey =
@@ -71,12 +84,24 @@ export function getIntegrationReadiness(env: ServerEnv = getServerEnv()): Integr
       : env.AI_PROVIDER === "openai"
         ? env.OPENAI_API_KEY
         : undefined;
-  const aiLive = env.AI_PROVIDER !== "mock" && Boolean(aiKey);
+  const configuredModel =
+    env.AI_PROVIDER === "anthropic"
+      ? env.ANTHROPIC_MODEL
+      : env.AI_PROVIDER === "openai"
+        ? env.OPENAI_MODEL
+        : undefined;
+  // Live intake is only claimed when the key exists AND the configured model is
+  // in the verified pricing catalog (needed to reserve a provable spend bound).
+  const catalogModel = configuredModel ? getModelPricing(configuredModel) : undefined;
+  const aiLive =
+    env.AI_PROVIDER !== "mock" &&
+    Boolean(aiKey) &&
+    Boolean(catalogModel && catalogModel.provider === env.AI_PROVIDER);
   return {
     aiProvider: aiLive ? env.AI_PROVIDER : "mock",
     aiLive,
     databaseLive: Boolean(env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY),
     emailLive: Boolean(env.RESEND_API_KEY && env.EMAIL_FROM),
-    consultationUrl: env.NEXT_PUBLIC_CONSULTATION_URL ?? null,
+    consultationUrl: safeHttpUrl(env.NEXT_PUBLIC_CONSULTATION_URL),
   };
 }

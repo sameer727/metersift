@@ -1,5 +1,5 @@
 import { extractIntake } from "@/lib/ai/intake";
-import { INTAKE_MAX_INPUT_CHARS } from "@/lib/ai/prompts";
+import { INTAKE_MAX_INPUT_BYTES, INTAKE_MAX_INPUT_CHARS } from "@/lib/ai/prompts";
 import { jsonError, rateLimitedResponse, rateLimitHeaders, readJsonBody } from "@/lib/api/http";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import services from "@/lib/server/services";
@@ -31,6 +31,13 @@ export async function POST(request: Request) {
       `Description must be ${INTAKE_MAX_INPUT_CHARS} characters or fewer.`,
     );
   }
+  if (new TextEncoder().encode(text).length > INTAKE_MAX_INPUT_BYTES) {
+    return jsonError(
+      413,
+      "text_too_long",
+      `Description must be ${INTAKE_MAX_INPUT_BYTES} bytes or fewer (multi-byte characters and emoji use more).`,
+    );
+  }
 
   const { provider } = services.getLlmProvider();
   const budget = services.getBudgetConfig();
@@ -38,7 +45,8 @@ export async function POST(request: Request) {
     provider,
     budgetStore: services.getStore(),
     dailyCapMicroUsd: budget.dailyCapMicroUsd,
-    callReserveMicroUsd: budget.callReserveMicroUsd,
+    modelLimits: budget.modelLimits,
+    distributedBudgetAvailable: budget.distributedBudgetAvailable,
   });
 
   // Fallback failures are returned as a structured 200 so the UI can show the

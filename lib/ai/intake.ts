@@ -1,12 +1,16 @@
 import { reserveLlmBudget, todayUtc, type BudgetStore } from "@/lib/security/budget";
-import { PRICING_CATALOG } from "@/lib/pricing/catalog";
 import {
+  INTAKE_MAX_INPUT_BYTES,
   INTAKE_MAX_INPUT_CHARS,
   INTAKE_MAX_OUTPUT_TOKENS,
   INTAKE_PROMPT_VERSION,
-  buildIntakeSystemPrompt,
   buildIntakeUserPrompt,
 } from "./prompts";
+import {
+  buildIntakeCatalogSystemPrompt,
+  computeIntakeCallReserveMicroUsd,
+  type IntakeModelLimits,
+} from "./limits";
 import { parseJsonObject, validateIntakeOutput } from "./schema";
 import { ProviderHttpError } from "./providers";
 import type { IntakeFailure, IntakeOutcome, LlmProvider } from "./types";
@@ -16,20 +20,17 @@ export interface IntakeDeps {
   provider: LlmProvider | null;
   budgetStore: BudgetStore;
   dailyCapMicroUsd: number;
-  callReserveMicroUsd: number;
+  /** Verified prices for the configured model, used to reserve a strict upper bound per call. */
+  modelLimits: IntakeModelLimits;
+  /** True when the daily budget ledger is shared across all server instances (Supabase). */
+  distributedBudgetAvailable: boolean;
   timeoutMs?: number;
   now?: () => Date;
 }
 
 export const DEFAULT_INTAKE_TIMEOUT_MS = 15_000;
 
-const SYSTEM_PROMPT = buildIntakeSystemPrompt(
-  PRICING_CATALOG.map((m) => ({
-    modelId: m.modelId,
-    provider: m.provider,
-    displayName: m.displayName,
-  })),
-);
+const SYSTEM_PROMPT = buildIntakeCatalogSystemPrompt();
 
 function failure(code: IntakeFailure["code"], message: string, provider: string): IntakeFailure {
   return { ok: false, code, message, fallbackAvailable: true, provider };
@@ -83,6 +84,14 @@ export async function extractIntake(text: string, deps: IntakeDeps): Promise<Int
       providerName,
     );
   }
+  const descriptionBytes = new TextEncoder().encode(description).length;
+  if (descriptionBytes > INTAKE_MAX_INPUT_BYTES) {
+    return failure(
+      "schema_invalid",
+      `Description is too long (${descriptionBytes} bytes). The limit is ${INTAKE_MAX_INPUT_BYTES} bytes because multi-byte or emoji-heavy text costs more tokens.`,
+      providerName,
+    );
+  }
   if (!deps.provider) {
     return failure(
       "ai_not_configured",
@@ -91,13 +100,33 @@ export async function extractIntake(text: string, deps: IntakeDeps): Promise<Int
     );
   }
 
+  // Fail closed: with a live provider in production, the $5/day cap is only a
+  // hard cap when the budget ledger is shared across every server instance.
+  // Without it (for example a serverless deploy with no database configured),
+  // each instance would keep its own counter, so refuse live calls instead.
+  if (
+    deps.provider.name !== "mock" &&
+    process.env.NODE_ENV === "production" &&
+    !deps.distributedBudgetAvailable
+  ) {
+    return failure(
+      "budget_unavailable",
+      "The plain-English parser is disabled because the shared daily spend limit cannot be enforced on this deployment (database not configured). Use the manual form below.",
+      providerName,
+    );
+  }
+
   const now = deps.now ?? (() => new Date());
   const day = todayUtc(now());
+  // Reserve a strict upper bound for THIS call (prompt bytes + max output tokens
+  // at the configured model's catalog price), so the sum of reservations can
+  // never exceed the daily cap. Failed calls keep their reservation charged.
+  const callReserveMicroUsd = computeIntakeCallReserveMicroUsd(description, deps.modelLimits);
   const budget = await reserveLlmBudget({
     store: deps.budgetStore,
     day,
     capMicroUsd: deps.dailyCapMicroUsd,
-    reserveMicroUsd: deps.callReserveMicroUsd,
+    reserveMicroUsd: callReserveMicroUsd,
   });
   if (!budget.allowed) {
     return failure(
