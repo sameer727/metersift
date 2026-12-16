@@ -2,7 +2,7 @@
 
 Captured 2026-12-16 from the local production build (`npm run build && npm run start`) against `http://127.0.0.1:3000` with `AI_PROVIDER=mock` and the local JSON store. Scripts: `scripts/capture-screenshots.mjs` (images) and `scripts/qa-layout.mjs` (DOM audit).
 
-**Visual inspection status:** `look_at_image` is unavailable on this account (requires a linked GitHub + Freepi account at least 7 days old, or credits), so **no vision model has inspected these screenshots**. They were checked programmatically (9 screens at 1280 px and 390 px (18 renders): 0 horizontal overflow, 0 console errors, 0 page errors, 0 failed requests) and by Lighthouse mobile audits. A human must still look at them before submission.
+**Visual inspection status:** `look_at_image` is unavailable on this account (requires a linked GitHub + Freepi account at least 7 days old, or credits), so **no vision model has inspected these screenshots**. They were checked programmatically (11 screens at 1280 px and 390 px = 22 renders: 0 horizontal overflow, 0 console errors, 0 browser errors, 0 failed navigations, 0 unexpected network failures; see `scripts/qa-layout.mjs`) and by Lighthouse mobile audits. A human must still look at them before submission.
 
 ## Committed copies (in `docs/screenshots/`)
 
@@ -33,7 +33,7 @@ Captured 2026-12-16 from the local production build (`npm run build && npm run s
 
 ## Page states covered by the DOM audit (`scripts/qa-layout.mjs`)
 
-Landing, audit step 1, audit step 2 (parsed lines), audit step 3 (review), results, share, example, methodology (including the price table), privacy — 9 screens at 2 viewports.
+Landing, audit step 1, audit step 2 (parsed lines), audit step 3 (review), results, share, example, methodology (including the price table), privacy, not-found (HTTP 404), audit parser-fallback — **11 screens × 2 viewports = 22 renders**. The script fails (non-zero exit) if fewer than 22 are inspected or any overflow / console / browser / navigation / network failure occurs; zero inspected states is never a pass.
 
 ## Lighthouse 12 mobile (local production build, 2026-12-16)
 
