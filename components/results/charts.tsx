@@ -1,23 +1,18 @@
-"use client";
-
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-
-const ACCENT = "#0e7a5f";
 const NEUTRAL = "#9aa39f";
 
 function usd(value: number): string {
   return `$${value.toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
 }
 
+function barWidth(value: number, max: number): string {
+  if (value <= 0 || max <= 0) return "0%";
+  return `${Math.max(2, Math.min(100, (value / max) * 100))}%`;
+}
+
+/**
+ * Two-bar monthly spend comparison. Pure HTML/CSS so the results page ships no
+ * charting library, renders on the server and exposes the numbers as text.
+ */
 export function SpendComparisonChart({
   currentUsd,
   optimizedUsd,
@@ -25,42 +20,59 @@ export function SpendComparisonChart({
   currentUsd: number;
   optimizedUsd: number;
 }) {
-  const data = [
-    { name: "Current", value: Math.round(currentUsd * 100) / 100, fill: NEUTRAL },
-    { name: "Optimised", value: Math.round(optimizedUsd * 100) / 100, fill: ACCENT },
+  const max = Math.max(currentUsd, optimizedUsd, 0.01);
+  const rows = [
+    { label: "Today (list price)", value: currentUsd, color: NEUTRAL },
+    { label: "Optimised", value: optimizedUsd, color: "var(--color-accent)" },
   ];
+  const savedPct = currentUsd > 0 ? ((currentUsd - optimizedUsd) / currentUsd) * 100 : 0;
+
   return (
     <div
       role="img"
       aria-label={`Monthly spend comparison: current ${usd(currentUsd)}, optimised ${usd(optimizedUsd)}`}
-      className="h-56 w-full"
+      className="mt-4 flex h-56 flex-col justify-center gap-4"
     >
-      <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#e3dfd6" vertical={false} />
-          <XAxis dataKey="name" tickLine={false} axisLine={false} fontSize={12} />
-          <YAxis
-            tickFormatter={(v: number) => usd(v)}
-            tickLine={false}
-            axisLine={false}
-            fontSize={12}
-            width={64}
-          />
-          <Tooltip
-            formatter={(value) => [usd(Number(value)), "Monthly"]}
-            contentStyle={{ borderRadius: 8, borderColor: "#e3dfd6", fontSize: 12 }}
-          />
-          <Bar dataKey="value" radius={[4, 4, 0, 0]} isAnimationActive={false}>
-            {data.map((entry) => (
-              <Cell key={entry.name} fill={entry.fill} />
-            ))}
-          </Bar>
-        </BarChart>
-      </ResponsiveContainer>
+      {rows.map((row) => (
+        <div key={row.label}>
+          <div className="flex items-baseline justify-between gap-3 text-sm">
+            <span className="font-medium">{row.label}</span>
+            <span className="tabular-nums text-lg font-semibold">{usd(row.value)}</span>
+          </div>
+          <div className="mt-1.5 h-6 w-full overflow-hidden rounded bg-black/5">
+            <div
+              className="h-full rounded"
+              style={{ width: barWidth(row.value, max), backgroundColor: row.color }}
+            />
+          </div>
+        </div>
+      ))}
+      <p className="text-xs text-[var(--color-ink-muted)]">
+        <span className="tabular-nums font-semibold text-[var(--color-accent)]">
+          −{Math.max(0, savedPct).toFixed(0)}%
+        </span>{" "}
+        monthly spend after all levers
+      </p>
     </div>
   );
 }
 
+const LEVER_LABELS: Record<string, string> = {
+  downgrade: "Right-size model",
+  prompt_caching: "Prompt caching",
+  batch: "Batch pricing",
+  routing: "Model routing",
+  committed_capacity: "Committed capacity",
+};
+
+function leverLabel(key: string): string {
+  return LEVER_LABELS[key] ?? key.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+/**
+ * Horizontal bars showing each lever's marginal contribution to monthly savings.
+ * Contributions are already non-overlapping (the engine applies levers in order).
+ */
 export function LeverContributionChart({
   levers,
 }: {
@@ -68,10 +80,7 @@ export function LeverContributionChart({
 }) {
   const data = levers
     .filter((l) => l.monthlySavingsUsd > 0)
-    .map((l) => ({
-      name: l.lever.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
-      value: Math.round(l.monthlySavingsUsd * 100) / 100,
-    }));
+    .map((l) => ({ label: leverLabel(l.lever), value: l.monthlySavingsUsd }));
   if (data.length === 0) {
     return (
       <p className="flex h-56 items-center justify-center text-sm text-[var(--color-ink-muted)]">
@@ -79,34 +88,28 @@ export function LeverContributionChart({
       </p>
     );
   }
-  const label = data.map((d) => `${d.name}: ${usd(d.value)} per month`).join("; ");
+  const max = Math.max(...data.map((d) => d.value), 0.01);
+  const ariaLabel = `Monthly savings by lever — ${data.map((d) => `${d.label}: ${usd(d.value)} per month`).join("; ")}`;
+
   return (
-    <div role="img" aria-label={`Monthly savings by lever — ${label}`} className="h-56 w-full">
-      <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} layout="vertical" margin={{ top: 4, right: 12, left: 4, bottom: 4 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#e3dfd6" horizontal={false} />
-          <XAxis
-            type="number"
-            tickFormatter={(v: number) => usd(v)}
-            tickLine={false}
-            axisLine={false}
-            fontSize={12}
-          />
-          <YAxis
-            type="category"
-            dataKey="name"
-            width={120}
-            tickLine={false}
-            axisLine={false}
-            fontSize={12}
-          />
-          <Tooltip
-            formatter={(value) => [usd(Number(value)), "Monthly savings"]}
-            contentStyle={{ borderRadius: 8, borderColor: "#e3dfd6", fontSize: 12 }}
-          />
-          <Bar dataKey="value" fill={ACCENT} radius={[0, 4, 4, 0]} isAnimationActive={false} />
-        </BarChart>
-      </ResponsiveContainer>
+    <div role="img" aria-label={ariaLabel} className="mt-4 flex h-56 flex-col justify-center gap-3">
+      {data.map((d) => (
+        <div
+          key={d.label}
+          className="grid grid-cols-[7.5rem_1fr_4.5rem] items-center gap-2 text-xs"
+        >
+          <span className="truncate font-medium" title={d.label}>
+            {d.label}
+          </span>
+          <span className="h-4 overflow-hidden rounded bg-black/5">
+            <span
+              className="block h-full rounded bg-[var(--color-accent)]"
+              style={{ width: barWidth(d.value, max) }}
+            />
+          </span>
+          <span className="tabular-nums text-right font-semibold">{usd(d.value)}</span>
+        </div>
+      ))}
     </div>
   );
 }

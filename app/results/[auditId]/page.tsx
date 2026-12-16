@@ -14,6 +14,7 @@ function isExpired(expiresAt: string): boolean {
 export const metadata: Metadata = {
   title: "Your LLM cost audit",
   robots: { index: false, follow: false },
+  referrer: "no-referrer",
 };
 
 export default async function ResultsPage({ params }: { params: Promise<{ auditId: string }> }) {

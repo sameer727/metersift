@@ -57,6 +57,8 @@ Progress: [███████░░░] 70%
 4. Storage/email: local adapters now; Supabase + Resend when credentials arrive.
 5. Cadence: real-day cadence Dec 16–21 (no faked timestamps).
 6. Cost engine uses integer micro-USD BigInt math; lever order downgrade → caching → batch → routing → committed capacity; committed = flat 20% off last.
+7. Charts are hand-built HTML/CSS bars instead of Recharts: Recharts kept the results page borderline on Lighthouse mobile (84–85, TBT ~500 ms). Removing it lifted results to 95–97 with a11y 100. Recharts uninstalled.
+8. Favicon/icon added (dip of the old code: 404 favicon dropped Best Practices to 96).
 
 ## Next Step
 

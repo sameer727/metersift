@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect } from "react";
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { AlertTriangle, ArrowUpRight, ExternalLink, Info } from "lucide-react";
 
 import { LeadForm } from "@/components/results/LeadForm";
+import { LeverContributionChart, SpendComparisonChart } from "@/components/results/charts";
 import { SharePanel } from "@/components/results/SharePanel";
 import { Badge } from "@/components/ui/field";
 import { buttonClass } from "@/components/ui/button";
@@ -13,15 +13,6 @@ import { trackEvent } from "@/lib/analytics/client";
 import { formatUsdFromMicroUsd } from "@/lib/audit-engine/money";
 import type { AuditResult, LeverKey } from "@/lib/audit-engine/types";
 import { TASK_TYPE_LABELS } from "@/lib/pricing/types";
-
-const SpendComparisonChart = dynamic(
-  () => import("@/components/results/charts").then((m) => m.SpendComparisonChart),
-  { ssr: false, loading: () => <div className="h-56 w-full animate-pulse rounded bg-black/5" /> },
-);
-const LeverContributionChart = dynamic(
-  () => import("@/components/results/charts").then((m) => m.LeverContributionChart),
-  { ssr: false, loading: () => <div className="h-56 w-full animate-pulse rounded bg-black/5" /> },
-);
 
 const LEVER_LABELS: Record<LeverKey, string> = {
   downgrade: "Right-size the model",
@@ -116,10 +107,10 @@ export function ResultsView({ auditId, createdAt, result, consultationUrl }: Res
             </dt>
             <dd className="tabular-nums mt-1.5 text-3xl font-semibold text-[var(--color-accent)]">
               {usd(result.totalMonthlySavingsMicroUsd)}
+              <span className="mt-1 block text-xs font-medium text-[var(--color-accent)]">
+                {(result.savingsBp / 100).toFixed(1)}% of current spend
+              </span>
             </dd>
-            <p className="mt-1 text-xs font-medium text-[var(--color-accent)]">
-              {(result.savingsBp / 100).toFixed(1)}% of current spend
-            </p>
           </div>
           <div className="rounded-lg border border-[var(--color-line)] bg-white p-5">
             <dt className="text-xs font-medium uppercase tracking-wide text-[var(--color-ink-muted)]">
@@ -127,10 +118,10 @@ export function ResultsView({ auditId, createdAt, result, consultationUrl }: Res
             </dt>
             <dd className="tabular-nums mt-1.5 text-3xl font-semibold">
               {usd(result.annualSavingsMicroUsd)}
+              <span className="mt-1 block text-xs font-normal text-[var(--color-ink-muted)]">
+                Monthly × 12 at current volumes
+              </span>
             </dd>
-            <p className="mt-1 text-xs text-[var(--color-ink-muted)]">
-              Monthly × 12 at current volumes
-            </p>
           </div>
         </dl>
       </section>
