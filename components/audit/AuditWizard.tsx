@@ -28,6 +28,7 @@ import type { PublicCatalog } from "@/lib/pricing/public-catalog";
 interface AuditWizardProps {
   catalog: PublicCatalog;
   aiLive: boolean;
+  aiDemo: boolean;
   aiProviderLabel: string;
 }
 
@@ -37,7 +38,7 @@ const STEPS = [
   { n: 3 as const, title: "Review & generate" },
 ];
 
-export function AuditWizard({ catalog, aiLive, aiProviderLabel }: AuditWizardProps) {
+export function AuditWizard({ catalog, aiLive, aiDemo, aiProviderLabel }: AuditWizardProps) {
   const router = useRouter();
   const [draft, setDraft] = useState<WizardDraft>(() => newDraft());
   const [hydrated, setHydrated] = useState(false);
@@ -266,6 +267,7 @@ export function AuditWizard({ catalog, aiLive, aiProviderLabel }: AuditWizardPro
           <div className="mt-6">
             <IntakePanel
               aiLive={aiLive}
+              aiDemo={aiDemo}
               aiProviderLabel={aiProviderLabel}
               onExtracted={handleExtracted}
               onManual={() => goTo(2)}

@@ -13,6 +13,7 @@ describe("environment validation", () => {
     expect(readiness).toEqual({
       aiProvider: "mock",
       aiLive: false,
+      aiMode: "demo",
       databaseLive: false,
       emailLive: false,
       consultationUrl: null,
@@ -23,6 +24,7 @@ describe("environment validation", () => {
     const noKey = getServerEnv({ AI_PROVIDER: "anthropic" });
     expect(getIntegrationReadiness(noKey).aiLive).toBe(false);
     expect(getIntegrationReadiness(noKey).aiProvider).toBe("mock");
+    expect(getIntegrationReadiness(noKey).aiMode).toBe("unavailable");
 
     // Key, provider and a catalog-priced model are all required before AI is "live".
     const keyOnly = getServerEnv({

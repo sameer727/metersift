@@ -11,6 +11,7 @@ import { extractedToDraftLine, type DraftLine } from "@/lib/audit-wizard/draft";
 
 interface IntakePanelProps {
   aiLive: boolean;
+  aiDemo: boolean;
   aiProviderLabel: string;
   onExtracted: (lines: DraftLine[], notes: string[], usedMockParser: boolean) => void;
   onManual: () => void;
@@ -18,7 +19,13 @@ interface IntakePanelProps {
 
 const MAX_CHARS = 2000;
 
-export function IntakePanel({ aiLive, aiProviderLabel, onExtracted, onManual }: IntakePanelProps) {
+export function IntakePanel({
+  aiLive,
+  aiDemo,
+  aiProviderLabel,
+  onExtracted,
+  onManual,
+}: IntakePanelProps) {
   const [text, setText] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -96,8 +103,12 @@ export function IntakePanel({ aiLive, aiProviderLabel, onExtracted, onManual }: 
       <div className="flex flex-wrap items-center gap-2 text-xs">
         {aiLive ? (
           <Badge tone="accent">AI parser: live ({aiProviderLabel})</Badge>
-        ) : (
+        ) : aiDemo ? (
           <Badge tone="warn">Demo parser — no LLM key configured on this deployment</Badge>
+        ) : (
+          <Badge tone="warn">
+            AI parser unavailable on this deployment — use the manual form below
+          </Badge>
         )}
         <span className="text-[var(--color-ink-muted)]">
           Structured output is validated in code; nothing is priced until you review it.
@@ -119,7 +130,8 @@ export function IntakePanel({ aiLive, aiProviderLabel, onExtracted, onManual }: 
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--color-ink-muted)]">
         <span id="plain-english-hint">
           Mention model, volume, prompt/response size, and whether jobs can wait. More than one job?
-          Describe them together.
+          Describe them together. Do not include secrets, credentials, emails or confidential
+          details — only workload details are needed.
         </span>
         <span className="tabular-nums">
           {text.length}/{MAX_CHARS}

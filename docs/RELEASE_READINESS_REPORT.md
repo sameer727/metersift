@@ -105,3 +105,39 @@ Final local verification: `npx playwright test` passed 12/12 on the working tree
 ## Recovery pass addendum (2026-12-16)
 
 After the release-readiness report was written, a recovery pass fixed tooling/QA issues without changing application behavior: `vitest.config.ts` → `vitest.config.mts` (removes the Vite 8 `configLoader: 'native'` warning; no dependency upgrade), duplicate `vite` key removed from `package.json`, and `scripts/qa-layout.mjs` rewritten as a real gate (explicit expected/inspected states, 22 renders across 11 screens × 2 viewports, preflight health check, failure exit codes, zero states never passes). The `tests/unit/security/http.test.ts` proxied-Host regression test was already present and passing; no patch was needed. The SSR module-evaluation error from an ad-hoc Vite probe was caused by the probe's missing `@/` alias, not an app defect. See `docs/RECOVERY_REPORT.md` and commit `be6a140`. The status of this report remains **PRODUCTION VERIFICATION PENDING**: all items in §6 and the submission gate above still require the user's accounts/credentials, real conversations, real hours and calendar-day commits.
+
+## Multi-provider LLM pass addendum (2026-12-16, later)
+
+Targeted enhancement to add Google Gemini (preferred production provider) and Freepi (development-only)
+while preserving Anthropic, OpenAI and mock. No financial-engine logic changed.
+
+- **Google Gemini adapter:** `createGoogleProvider` uses the official Interactions REST API
+  (`POST https://generativelanguage.googleapis.com/v1beta/interactions`), `x-goog-api-key` header,
+  `Api-Revision: 2026-05-20`, `store: false`, `thinking_level: "low"`, `max_output_tokens: 1024` and
+  native `response_format` JSON Schema mirroring the Zod contract; all output is re-validated by Zod
+  and the pricing catalog. Selected model: **`gemini-4-hydrogen`** (stable, native structured output,
+  1,048,576 context, paid $1.50/$7.50 per 1M, free tier available with content used to improve Google
+  products on free tier / not on paid tier). Sources: `docs/source/provider-research-2026-12-16.md`.
+- **Freepi adapter:** OpenAI-compatible Chat Completions, default `deepseek-v4.1-flash`, omits
+  `response_format` (compatibility not documented), dev-only: rejected in production (readiness false,
+  provider null, no mock fallback); consent/sponsored responses become `unsupported_response` and fall
+  back to manual entry. Synthetic data only; documentation warns prompts may be stored/trained/sold.
+- **Spend cap:** new tests verify Gemini paid standard-catalog reservation, inclusion of response JSON
+  Schema bytes in the input bound, 1,024 max output tokens (covering thinking + final output per
+  Gemini docs), `total_thought_tokens` added to billable output, call-count cap exactness, and
+  Freepi DeepSeek Flash catalog mapping. Existing Anthropic/OpenAI/mock spend-cap tests unchanged.
+- **Readiness honesty:** configured live provider without a valid key/model (or Freepi in production)
+  reports `aiLive: false`, `aiMode: "unavailable"` and `ai_not_configured` on `/api/intake`; the UI
+  says the AI parser is unavailable instead of claiming the demo parser is active. Explicit mock keeps
+  `aiMode: "demo"`.
+- **Evidence observed locally:** `npm test` → **19 files, 191 tests passed** (22 new provider tests);
+  `npm run typecheck`, `npm run lint`, `npm run build` pass; production build succeeds. **Live provider
+  calls not yet run:** starting the dev server and calling `GET /api/health` returned
+  `"aiProvider":"mock","aiLive":false` (rotated keys had not been placed in `.env.local` at that
+  time). `npm run smoke:intake` was verified against the mock server (5/5 cases, `usedMockParser: true`,
+  `liveProviderVerified: false`), which is **not** live-provider evidence.
+- **Still required before submission:** place rotated Gemini key in `.env.local` / Vercel (never in
+  chat), run `npm run smoke:intake` until `liveProviderVerified: true`, record genuine prompt
+  experiments in `PROMPTS.md`, configure provider-console backstop, then Supabase, Resend, Vercel,
+  deployed Lighthouse/E2E/screenshots, real customer conversations, RETRO, Build Log days/hours and
+  calendar-day commits. Status remains **PRODUCTION VERIFICATION PENDING**.
