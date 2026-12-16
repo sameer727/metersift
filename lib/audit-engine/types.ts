@@ -89,7 +89,7 @@ export interface LineResult {
 }
 
 export type IssueCode =
-  "unknown_model" | "invalid_workload" | "stale_pricing" | "no_eligible_model";
+  "unknown_model" | "invalid_workload" | "stale_pricing" | "no_eligible_model" | "deprecated_model";
 
 export interface AuditIssue {
   code: IssueCode;

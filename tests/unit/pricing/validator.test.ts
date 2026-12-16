@@ -38,10 +38,19 @@ describe("pricing catalog validator: the real catalog", () => {
       providers: 7,
       openWeight: 9,
       preview: 1,
+      deprecated: 1,
       withCacheRead: 18,
       withCacheWrite: 10,
       withBatch: 15,
     });
+  });
+
+  it("flags exactly one model as deprecated with a vendor deprecation citation", () => {
+    const result = validateCatalog(PRICING_CATALOG, meta);
+    const deprecated = PRICING_CATALOG.filter((m) => m.availability === "deprecated");
+    expect(deprecated.map((m) => m.modelId)).toEqual(["gemini-4-argon"]);
+    expect(result.warnings.some((w) => w.code === "deprecated_model")).toBe(true);
+    expect(deprecated[0]!.conditions.some((c) => /deprecat/i.test(c))).toBe(true);
   });
 
   it("matches PRICING_SOURCES.md and MODEL_TIERS.md with no drift", () => {

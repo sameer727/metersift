@@ -34,6 +34,7 @@ export interface PricingValidationStats {
   providers: number;
   openWeight: number;
   preview: number;
+  deprecated: number;
   withCacheRead: number;
   withCacheWrite: number;
   withBatch: number;
@@ -139,6 +140,7 @@ export function validateCatalog(
     providers: 0,
     openWeight: 0,
     preview: 0,
+    deprecated: 0,
     withCacheRead: 0,
     withCacheWrite: 0,
     withBatch: 0,
@@ -199,6 +201,21 @@ export function validateCatalog(
         code: "preview_model",
         modelId: id,
         message: `${id} is a preview model; vendors may change or withdraw preview pricing`,
+      });
+    }
+    if (model.availability === "deprecated") {
+      stats.deprecated += 1;
+      if (!model.conditions.some((c) => /deprecat/i.test(c))) {
+        push(
+          "deprecated_not_documented",
+          "Deprecated model must cite the vendor deprecation in conditions",
+          id,
+        );
+      }
+      warnings.push({
+        code: "deprecated_model",
+        modelId: id,
+        message: `${id} is deprecated by the vendor; kept for pricing existing usage only`,
       });
     }
     if (MUST_BE_OPEN_WEIGHT.includes(model.provider) && !model.openWeight) {
@@ -440,6 +457,13 @@ export function validatePricingSourcesDoc(
         message: `${model.modelId} is preview but PRICING_SOURCES.md does not flag preview models`,
       });
     }
+    if (model.availability === "deprecated" && !/deprecat/i.test(markdown)) {
+      issues.push({
+        code: "doc_deprecated_missing",
+        modelId: model.modelId,
+        message: `${model.modelId} is deprecated but PRICING_SOURCES.md does not flag deprecation`,
+      });
+    }
   }
   return issues;
 }
@@ -475,6 +499,13 @@ export function validateModelTiersDoc(
         code: "tiers_preview_missing",
         modelId: model.modelId,
         message: `${model.modelId} is preview but its row in MODEL_TIERS.md does not say preview`,
+      });
+    }
+    if (model.availability === "deprecated" && !/deprecat/i.test(row)) {
+      issues.push({
+        code: "tiers_deprecated_missing",
+        modelId: model.modelId,
+        message: `${model.modelId} is deprecated but its row in MODEL_TIERS.md does not say deprecated`,
       });
     }
   }

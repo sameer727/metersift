@@ -242,7 +242,7 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
   // ---------------- Google (Vertex AI / Gemini platform pricing, Global region, Standard tier) ----------------
   {
     modelId: "gemini-4-argon",
-    availability: "public",
+    availability: "deprecated",
     displayName: "Gemini 4 Argon",
     provider: "google",
     providerTier: "flagship",
@@ -255,6 +255,7 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
     checkedAt: CHECKED,
     conditions: [
       "Price shown is the Gemini 4 Argon rate starting December 1, 2026 ($4 input / $20 output per 1M); it was $2/$10 through November 30, 2026.",
+      "Google deprecated Gemini 4 Argon effective December 15, 2026 (https://ai.google.dev/gemini-api/docs/deprecations); kept here only to price existing usage — MeterSift never recommends it.",
       "Global region Standard tier; Non-global region is 1.1×. Batch/Deferred is 50% of Standard.",
       "Cache write is listed as N/A; cache read is $0.20/1M.",
     ],

@@ -78,10 +78,12 @@ export type ProviderModelTier = "flagship" | "mid" | "small";
  * Lifecycle status of models included in the catalog.
  * - public: generally available at list price.
  * - preview: publicly listed but the vendor marks it preview and may change or withdraw it.
+ * - deprecated: the vendor has deprecated or withdrawn the model; kept for pricing existing
+ *   usage only — the engine never recommends it and flags current-model usage as a warning.
  * Deprecated, enterprise-only (no public price) and unverified models are excluded from
  * the catalog entirely and listed in PRICING_SOURCES.md.
  */
-export const MODEL_AVAILABILITIES = ["public", "preview"] as const;
+export const MODEL_AVAILABILITIES = ["public", "preview", "deprecated"] as const;
 export type ModelAvailability = (typeof MODEL_AVAILABILITIES)[number];
 
 /**

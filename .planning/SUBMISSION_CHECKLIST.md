@@ -25,7 +25,7 @@ State after **production deployment and live verification, 2026-12-16 evening**.
 - [ ] **3 real customer conversations** → `CUSTOMER_CONVERSATIONS.md` (150–300 words each, 3+ verbatim quotes, consent, what changed; template is not submittable)
 - [ ] **`BUILD_LOG.md`**: real hours for Day 1 + Days 2–6 entries in exact format from real work
 - [ ] **`RETRO.md`**: rewrite in author's own voice; Q3 live-experiment facts now in `PROMPTS.md`; complete 5 self-ratings
-- [ ] **Commits on ≥5 distinct calendar days**: currently **1/5 (2026-12-16 only)**; make genuine commits Dec 17–20; never backdate/fake timestamps
+- [ ] **Commits on ≥5 distinct calendar days**: currently **2/5 (Dec 16, Dec 17)**; make genuine commits Dec 18–20; never backdate/fake timestamps
 - [ ] **Resend verified sending domain** if arbitrary-recipient lead emails are required
 - [ ] **`NEXT_PUBLIC_CONSULTATION_URL`** if Meterline provides a booking link (currently honest "not configured")
 - [ ] **Human visual review** of deployed screenshots and demo video

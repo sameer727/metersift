@@ -1,5 +1,7 @@
 # Pricing Sources
 
+Revalidated 2026-12-17 against the live official pages for OpenAI, Anthropic and Google: no price changed. One availability change — Google deprecated Gemini 4 Argon effective 2026-12-15 (evidence: `docs/evidence/pricing-revalidation-2026-12-17.json`).
+
 Every price in the engine lives in `lib/pricing/catalog.ts` and traces to an official vendor pricing page below.
 Catalog version: **2026.12.16.2** · Prices checked on **2026-12-16** (UTC). All amounts are USD per 1,000,000 tokens, list price, excluding taxes.
 The catalog is machine-validated with `npm run validate:pricing` (`lib/pricing/validate-catalog.ts`): duplicates, unit-wrong or non-integer micro-USD prices, cache-read prices not cheaper than input, batch discounts that are missing, wrong or claimed for providers that do not publish one, missing or off-host sources, invalid tiers/quality levels, undocumented preview models, and drift against this file and `MODEL_TIERS.md` all fail the check.
@@ -57,7 +59,7 @@ Conditions modelled: Haiku 5.5 is modelled at the ≤100K-prompt rates; publishe
 
 Source: https://cloud.google.com/vertex-ai/generative-ai/pricing — Gemini platform pricing, Global region, Standard tier (Batch/Deferred is 50% of Standard; Non-global is 1.1×).
 
-- gemini-4-argon: input $4.00 / output $20.00 (rate effective December 1, 2026) -- https://cloud.google.com/vertex-ai/generative-ai/pricing -- checked 2026-12-16
+- gemini-4-argon: input $4.00 / output $20.00 (rate effective December 1, 2026) -- https://cloud.google.com/vertex-ai/generative-ai/pricing -- checked 2026-12-16 -- NOTE: deprecated by Google effective December 15, 2026 (https://ai.google.dev/gemini-api/docs/deprecations, re-checked 2026-12-17); kept for existing-usage pricing only, never recommended
 - gemini-4-argon prompt caching: read $0.20 / write N/A -- https://cloud.google.com/vertex-ai/generative-ai/pricing -- checked 2026-12-16
 - gemini-4-argon batch (50% off): input $2.00 / output $10.00 -- https://cloud.google.com/vertex-ai/generative-ai/pricing -- checked 2026-12-16
 - gemini-4-neon: input $3.00 / output $15.00 -- https://cloud.google.com/vertex-ai/generative-ai/pricing -- checked 2026-12-16
