@@ -1,4 +1,4 @@
-# Meterline LLM Cost Optimizer ("TokenTally" working title)
+# Meterline LLM Cost Optimizer — product name: MeterSift
 
 ## What This Is
 
@@ -57,9 +57,9 @@ Engineers and founders trust the savings number. That means every price is sourc
 
 ## Key Decisions
 
-| Decision                                                                                | Rationale                                                                                      | Status               |
-| --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | -------------------- |
-| Follow official PDF over kickoff prompt spec                                            | User instruction + PDF is source of truth; products differ fundamentally                       | Accepted             |
-| Next.js + TypeScript strict (proposed)                                                  | Official allows; fits server routes + SSR + Vercel; justify in ARCHITECTURE.md                 | Pending user confirm |
-| LLM used only for plain-English intake; deterministic templates for result explanations | Official brief: LLM "only place you must use" = intake; math deterministic; keeps cost bounded | Pending user confirm |
-| Product name open                                                                       | "Naming it is part of the test"; propose TokenTally, verify conflicts before launch            | Pending user confirm |
+| Decision                                                                                | Rationale                                                                                                                                                                                                                             | Status               |
+| --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| Follow official PDF over kickoff prompt spec                                            | User instruction + PDF is source of truth; products differ fundamentally                                                                                                                                                              | Accepted             |
+| Next.js + TypeScript strict (proposed)                                                  | Official allows; fits server routes + SSR + Vercel; justify in ARCHITECTURE.md                                                                                                                                                        | Pending user confirm |
+| LLM used only for plain-English intake; deterministic templates for result explanations | Official brief: LLM "only place you must use" = intake; math deterministic; keeps cost bounded                                                                                                                                        | Pending user confirm |
+| Product name **MeterSift**                                                              | "Naming it is part of the test"; TokenTally conflicted with an existing product (tokentally.ai), so MeterSift was chosen and swept through code, metadata, email and docs. Meterline remains the fictitious client brand in the brief | Accepted 2026-12-16  |

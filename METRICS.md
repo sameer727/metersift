@@ -12,7 +12,7 @@
 
 ## What to instrument first
 
-Events already recorded: `report_viewed` (with savings band and line count), `email_submitted`, `share_created`, `consultation_clicked`, `audit_completed`, `intake_submitted`. Add `audit_started` and `intake_result` (outcome code: success or the specific failure code) first — they turn the three input metrics above into one query each and tell us whether parser timeouts are hurting completion. Analytics events are anonymous, allowlisted and sit in the same database as audits, so each metric is a small SQL count, not a new tool.
+Events already recorded (allowlisted in `lib/validation/lead.ts` and sent to `POST /api/events`): `audit_started`, `workload_added`, `intake_used` (with `fallback`, `used_mock_parser`, `line_count`), `audit_completed`, `report_viewed` (savings band and line count), `report_shared`, `lead_submitted`, `consultation_clicked`, `price_alert_requested`. Add `intake_result` with the specific failure code (`timeout`, `schema_invalid`, `budget_exhausted`, etc.) first: today a failure is only `intake_used` with `fallback: 1`, which cannot separate a parser timeout from a user giving up. Analytics events are anonymous, allowlisted and sit in the same database as audits, so each metric is a small SQL count, not a new tool.
 
 ## The number that would change direction
 
