@@ -36,3 +36,9 @@ next-env.d.ts
 
 # local adapter data (never commit)
 .data/
+
+# build artifacts
+tsconfig.tsbuildinfo
+
+# local QA screenshots (deployed screenshots go in docs/screenshots/deployed/)
+docs/screenshots/local/

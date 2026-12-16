@@ -1,7 +1,7 @@
 # Requirements: LLM Cost Optimizer (Meterline)
 
 **Defined:** 2026-12-16
-**Last updated:** 2026-12-16 — Phase 2 complete (AI intake, API routes, storage adapters, email adapter, rate limits, spend cap)
+**Last updated:** 2026-12-16 — Phase 3 UI complete (landing, audit wizard, results report, share page + OG image, example/methodology/privacy pages, E2E suite)
 **Source of truth:** `docs/source/credex-assignment.pdf` (official Credex Round 1 brief, 6 pages)
 **Core Value:** Trustworthy, defensible savings numbers computed deterministically and sourced from official pricing.
 **Deadline:** 2026-12-21 23:59 IST. Window: Dec 16-21 (6 days).
@@ -12,15 +12,15 @@ Status values: `Pending` | `In progress` | `Done` | `N/A`
 
 - [x] **IN-01**: Support >= 6 providers as of submission week: OpenAI, Anthropic, Google (Gemini), Mistral, DeepSeek, and >= 1 open-weight model on a hosted provider (e.g., Groq/Together). Phase 1-2.
 - [x] **IN-02**: Each provider has flagship, mid-tier, and smallest model in the catalog. Phase 1-2.
-- [ ] **IN-03**: A workload can have multiple lines. Phase 2.
-- [ ] **IN-04**: Per line collect: provider+model, requests/month, avg input tokens, avg output tokens, task type, quality requirement, repeated-prefix share, batchable share (<=24h). Phase 2.
-- [ ] **IN-05**: Task type enum: chat, classification/extraction, summarisation, code generation, RAG/Q&A, agentic/multi-step. Phase 2.
-- [ ] **IN-06**: Quality requirement enum: must stay frontier | good enough is fine | cheapest that works. Phase 2.
-- [ ] **IN-07**: Form state persists across page reloads. Phase 2.
+- [x] **IN-03**: A workload can have multiple lines. Phase 2.
+- [x] **IN-04**: Per line collect: provider+model, requests/month, avg input tokens, avg output tokens, task type, quality requirement, repeated-prefix share, batchable share (<=24h). Phase 2.
+- [x] **IN-05**: Task type enum: chat, classification/extraction, summarisation, code generation, RAG/Q&A, agentic/multi-step. Phase 2.
+- [x] **IN-06**: Quality requirement enum: must stay frontier | good enough is fine | cheapest that works. Phase 2.
+- [x] **IN-07**: Form state persists across page reloads. Phase 2.
 
 ## Plain-English Intake (AI) — MVP 2 (required AI feature)
 
-- [ ] **AI-01**: Free-text workload description textbox. Phase 2.
+- [x] **AI-01**: Free-text workload description textbox. Phase 2.
 - [x] **AI-02**: LLM converts description -> structured workload lines; JSON output validated against schema in code. Phase 2.
 - [x] **AI-03**: Extracted fields shown for review/edit BEFORE any cost calculation; inferred values marked. Phase 2.
 - [x] **AI-04**: LLM failure/timeout/invalid output -> fall back to manual form with clear message; tool works with AI off. Phase 2.
@@ -42,28 +42,28 @@ Status values: `Pending` | `In progress` | `Done` | `N/A`
 
 ## Results Page (RES) — MVP 4
 
-- [ ] **RES-01**: Headline: current monthly spend, optimised monthly spend, annual savings. Phase 3.
-- [ ] **RES-02**: Per-line breakdown: current model+cost -> recommended change -> savings, one-sentence reason. Phase 3.
-- [ ] **RES-03**: Top 3 model options per line comparison: price, quality tier, trade-off. Phase 3.
-- [ ] **RES-04**: Chart of each lever's contribution (downgrade, caching, batch, routing). Phase 3.
-- [ ] **RES-05**: Savings > $1,000/month: surface Meterline prominently. Phase 3.
-- [ ] **RES-06**: Savings < $50/month or already efficient: say so honestly, no invented savings, offer price-drop signup. Phase 3.
-- [ ] **RES-07**: Visual quality sufficient to be screenshotted/shared. Phase 3-4.
+- [x] **RES-01**: Headline: current monthly spend, optimised monthly spend, annual savings. Phase 3.
+- [x] **RES-02**: Per-line breakdown: current model+cost -> recommended change -> savings, one-sentence reason. Phase 3.
+- [x] **RES-03**: Top 3 model options per line comparison: price, quality tier, trade-off. Phase 3.
+- [x] **RES-04**: Chart of each lever's contribution (downgrade, caching, batch, routing). Phase 3.
+- [x] **RES-05**: Savings > $1,000/month: surface Meterline prominently. Phase 3.
+- [x] **RES-06**: Savings < $50/month or already efficient: say so honestly, no invented savings, offer price-drop signup. Phase 3.
+- [x] **RES-07**: Visual quality sufficient to be screenshotted/shared. Phase 3-4.
 
 ## Lead Capture & Abuse Protection (LEAD) — MVP 5
 
-- [ ] **LEAD-01**: Email capture with optional company name, role, monthly LLM spend band. Phase 3.
+- [x] **LEAD-01**: Email capture with optional company name, role, monthly LLM spend band. Phase 3.
 - [x] **LEAD-02**: Stored in real backend (Supabase/Neon/own Postgres/etc.). Phase 3.
-- [ ] **LEAD-03**: Transactional email (Resend/Postmark/SES) with link to report. Phase 3.
+- [ ] **LEAD-03**: Transactional email (Resend/Postmark/SES) with link to report. Phase 3. (Adapter + status handling implemented & unit-tested; live delivery pending Resend credential.)
 - [x] **LEAD-04**: Abuse protection: per-IP rate limit on lead form + LLM endpoint, max input length, hard daily LLM spend cap (<= $5/day). Phase 3.
 - [ ] **LEAD-05**: Document abuse choices + what happens when cap is hit. Phase 3.
 
 ## Shareable Result URL (SHARE) — MVP 6
 
-- [ ] **SHARE-01**: Unique public URL per report. Phase 3.
-- [ ] **SHARE-02**: Email and company name stripped from public version; models, volumes, savings shown. Phase 3.
-- [ ] **SHARE-03**: Dynamic Open Graph image showing savings figure + Twitter/X card tags. Phase 3-4.
-- [ ] **SHARE-04**: Designed as a growth loop. Phase 3.
+- [x] **SHARE-01**: Unique public URL per report. Phase 3.
+- [x] **SHARE-02**: Email and company name stripped from public version; models, volumes, savings shown. Phase 3.
+- [x] **SHARE-03**: Dynamic Open Graph image showing savings figure + Twitter/X card tags. Phase 3-4.
+- [x] **SHARE-04**: Designed as a growth loop. Phase 3.
 
 ## Constraints (CON)
 
@@ -72,7 +72,7 @@ Status values: `Pending` | `In progress` | `Done` | `N/A`
 - [x] **CON-03**: No website builders/prebuilt dashboard templates.
 - [ ] **CON-04**: Lighthouse mobile on deployed URL: Performance >= 85, Accessibility >= 90, Best Practices >= 90.
 - [x] **CON-05**: No secrets in repo or client bundle; LLM calls server-side only.
-- [ ] **CON-06**: Visitor cannot run up > $5/day on LLM key.
+- [x] **CON-06**: Visitor cannot run up > $5/day on LLM key.
 - [ ] **CON-07**: No private deps, closed-source libs, or hardcoded secrets.
 - [ ] **CON-08**: AI tools disclosed in RETRO.md; no one-shot generated codebase.
 
@@ -124,13 +124,13 @@ Status values: `Pending` | `In progress` | `Done` | `N/A`
 
 | Requirement  | Phase                                                       | Status      |
 | ------------ | ----------------------------------------------------------- | ----------- |
-| IN-01..07    | Phase 2 (catalog Phase 1)                                   | Pending     |
-| AI-01..06    | Phase 2                                                     | Pending     |
-| CE-01..10    | Phase 1 (sources/tiers finalize Phase 2, re-verify Phase 4) | Pending     |
-| RES-01..07   | Phase 3 (polish Phase 4)                                    | Pending     |
-| LEAD-01..05  | Phase 3                                                     | Pending     |
-| SHARE-01..04 | Phase 3 (OG polish Phase 4)                                 | Pending     |
-| CON-01..08   | All phases (verified Phase 4-5)                             | Pending     |
+| IN-01..07    | Phase 2 (catalog Phase 1)                                   | Done        |
+| AI-01..06    | Phase 2                                                     | Done (live-provider check pending key) |
+| CE-01..10    | Phase 1 (sources/tiers finalize Phase 2, re-verify Phase 4) | Done (re-verify Phase 4) |
+| RES-01..07   | Phase 3 (polish Phase 4)                                    | Done (visual polish Phase 4) |
+| LEAD-01..05  | Phase 3                                                     | 01/02/04 done; 03 adapter done, live send pending Resend key; 05 doc pending |
+| SHARE-01..04 | Phase 3 (OG polish Phase 4)                                 | Done (deployed OG check Phase 4) |
+| CON-01..08   | All phases (verified Phase 4-5)                             | 01/02/03/05/06 done; 04 Lighthouse + 07/08 Phase 5 |
 | FILE-01..14  | Demonstrable Phase 5; drafted incrementally                 | Pending     |
 | GIT-01..04   | Daily; verified Phase 5                                     | Pending     |
 | BON-01..05   | Post-MVP only                                               | Not started |
