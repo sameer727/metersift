@@ -1,12 +1,12 @@
 ---
-gsd_state_version: '1.0'
-status: planning
+gsd_state_version: "1.0"
+status: in_progress
 progress:
   total_phases: 6
-  completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
-  percent: 10
+  completed_phases: 2
+  total_plans: 2
+  completed_plans: 2
+  percent: 35
 ---
 
 # Project State
@@ -19,16 +19,16 @@ See: `.planning/ROADMAP.md` (updated 2026-12-16, 6 day-phases)
 See: `docs/DISCOVERY.md` (findings, conflicts, skills audit, credentials, blockers)
 
 **Core value:** Trustworthy, defensible LLM API savings numbers — sourced prices, deterministic math, no double-counting.
-**Current focus:** Phase 0 — Discovery & Foundation (Day 1, 2026-12-16)
+**Current focus:** Phase 2 — AI intake and application backend
 
 ## Current Position
 
-Phase: 0 of 5 (Discovery & Foundation)
+Phase: 2 of 5 (AI intake and application backend)
 Plan: discovery deliverable complete, awaiting user review
-Status: Awaiting user approval of approach (stack + name + LLM scope)
-Last activity: 2026-12-16 — Download and extract official PDF, skills audit, pricing source probe, requirement matrix, GSD state initialized.
+Status: In progress — Phase 1 verified (55 tests, lint, typecheck, build green)
+Last activity: 2026-12-16 — Phase 0 discovery + Phase 1 cost engine/catalog/CI complete and committed; product renamed MeterSift; name conflicts documented.
 
-Progress: [█░░░░░░░░░] 10%
+Progress: [███▌░░░░░░] 35%
 
 ## Critical Facts
 
@@ -39,24 +39,25 @@ Progress: [█░░░░░░░░░] 10%
 
 ## Blockers / User-Owned Tasks
 
-| Item | Owner | Needed by |
-|---|---|---|
-| 3 real customer conversations (10-15 min, people paying for LLM APIs) | User | Day 5 (Dec 20) for CUSTOMER_CONVERSATIONS.md |
-| Account credentials: hosting (Vercel), DB (Supabase/Neon), email (Resend), LLM API key with $5/day hard cap | User | Day 3 (Dec 18) |
-| Public GitHub repo + push | User | Day 1-2 |
-| Real hours worked per day for BUILD_LOG.md | User | Daily |
-| Demo video recording + screenshots of deployed app | User (agent can prep script) | Day 5-6 |
-| Google Form submission | User only (explicit authorization) | Dec 21 |
-| Commits on >= 5 distinct calendar days | Real calendar work Dec 16-21 (no faked timestamps) | Dec 21 |
+| Item                                                                                                        | Owner                                              | Needed by                                    |
+| ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------- | -------------------------------------------- |
+| 3 real customer conversations (10-15 min, people paying for LLM APIs)                                       | User                                               | Day 5 (Dec 20) for CUSTOMER_CONVERSATIONS.md |
+| Account credentials: hosting (Vercel), DB (Supabase/Neon), email (Resend), LLM API key with $5/day hard cap | User                                               | Day 3 (Dec 18)                               |
+| Public GitHub repo + push                                                                                   | User                                               | Day 1-2                                      |
+| Real hours worked per day for BUILD_LOG.md                                                                  | User                                               | Daily                                        |
+| Demo video recording + screenshots of deployed app                                                          | User (agent can prep script)                       | Day 5-6                                      |
+| Google Form submission                                                                                      | User only (explicit authorization)                 | Dec 21                                       |
+| Commits on >= 5 distinct calendar days                                                                      | Real calendar work Dec 16-21 (no faked timestamps) | Dec 21                                       |
 
-## Decisions Pending
+## Decisions Made
 
-1. Stack confirmation: Next.js (App Router) + TypeScript strict + Tailwind + shadcn/ui primitives + Recharts (proposed; official brief allows).
-2. Product name: shortlist in DISCOVERY.md; recommend "TokenTally" pending conflict check.
-3. LLM provider for intake: Anthropic or OpenAI (depends on user's available key).
-4. DB/host/email provider accounts available to user.
-5. Cadence: daily review checkpoints across real days (required for honest GIT-01) vs single-session build (would fail honest 5-day git criterion).
+1. Stack: Next.js 16 (App Router) + React 19 + TypeScript 5.9 strict + Tailwind 4 + Recharts; Vitest + Playwright; Vercel; GitHub Actions. Approved by user.
+2. Product name: **MeterSift** (TokenTally, TokenTrim, LLMeter, MeterLens, PromptBill all conflicted in the LLM-cost niche).
+3. LLM intake: provider-agnostic adapter (anthropic | openai | mock) via env; credentials still pending.
+4. Storage/email: local adapters now; Supabase + Resend when credentials arrive.
+5. Cadence: real-day cadence Dec 16–21 (no faked timestamps).
+6. Cost engine uses integer micro-USD BigInt math; lever order downgrade → caching → batch → routing → committed capacity; committed = flat 20% off last.
 
 ## Next Step
 
-User reviews `docs/DISCOVERY.md` and answers the cadence/credentials questions. Then Phase 0 implementation: repo scaffold + CI + test harness + design doc + pricing catalog build-out.
+Phase 2: AI plain-English intake (provider-agnostic adapter + schema validation + manual fallback), audit API with rate limiting and hard $5/day LLM cap, storage adapter, results page.

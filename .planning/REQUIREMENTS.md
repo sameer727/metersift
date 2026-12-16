@@ -1,6 +1,7 @@
 # Requirements: LLM Cost Optimizer (Meterline)
 
 **Defined:** 2026-12-16
+**Last updated:** 2026-12-16 — Phase 1 complete (engine + catalog + tests + CI scaffold)
 **Source of truth:** `docs/source/credex-assignment.pdf` (official Credex Round 1 brief, 6 pages)
 **Core Value:** Trustworthy, defensible savings numbers computed deterministically and sourced from official pricing.
 **Deadline:** 2026-12-21 23:59 IST. Window: Dec 16-21 (6 days).
@@ -9,8 +10,8 @@ Status values: `Pending` | `In progress` | `Done` | `N/A`
 
 ## Workload Input (IN) — MVP 1
 
-- [ ] **IN-01**: Support >= 6 providers as of submission week: OpenAI, Anthropic, Google (Gemini), Mistral, DeepSeek, and >= 1 open-weight model on a hosted provider (e.g., Groq/Together). Phase 1-2.
-- [ ] **IN-02**: Each provider has flagship, mid-tier, and smallest model in the catalog. Phase 1-2.
+- [x] **IN-01**: Support >= 6 providers as of submission week: OpenAI, Anthropic, Google (Gemini), Mistral, DeepSeek, and >= 1 open-weight model on a hosted provider (e.g., Groq/Together). Phase 1-2.
+- [x] **IN-02**: Each provider has flagship, mid-tier, and smallest model in the catalog. Phase 1-2.
 - [ ] **IN-03**: A workload can have multiple lines. Phase 2.
 - [ ] **IN-04**: Per line collect: provider+model, requests/month, avg input tokens, avg output tokens, task type, quality requirement, repeated-prefix share, batchable share (<=24h). Phase 2.
 - [ ] **IN-05**: Task type enum: chat, classification/extraction, summarisation, code generation, RAG/Q&A, agentic/multi-step. Phase 2.
@@ -28,16 +29,16 @@ Status values: `Pending` | `In progress` | `Done` | `N/A`
 
 ## Cost Engine (CE) — MVP 3
 
-- [ ] **CE-01**: Per line, current monthly cost from published per-token prices. Phase 1.
-- [ ] **CE-02**: Model downgrade: cheapest models whose quality tier meets the requirement for that task type. Phase 1.
-- [ ] **CE-03**: Prompt caching savings using each provider's real cache pricing (write/read). Phase 1.
-- [ ] **CE-04**: Batch pricing savings on the batchable share of requests. Phase 1.
-- [ ] **CE-05**: Routing savings: assumed share of easy requests to small model, rest on current; split stated and justified. Phase 1.
-- [ ] **CE-06**: Committed capacity: flat 20% off list price (Meterline assumption), clearly stated. Phase 1.
-- [ ] **CE-07**: Levers interact; NO double-counting; lever application order shown and justified. Phase 1.
-- [ ] **CE-08**: Quality tiers per task type in MODEL_TIERS.md, each placement backed by public benchmark/leaderboard/provider docs. Phase 1-2.
-- [ ] **CE-09**: Every price traces to an official pricing URL + checked date in PRICING_SOURCES.md. Phase 1, re-verified Phase 4.
-- [ ] **CE-10**: Recommendations defensible to an engineer who manages an LLM budget. Phase 1.
+- [x] **CE-01**: Per line, current monthly cost from published per-token prices. Phase 1.
+- [x] **CE-02**: Model downgrade: cheapest models whose quality tier meets the requirement for that task type. Phase 1.
+- [x] **CE-03**: Prompt caching savings using each provider's real cache pricing (write/read). Phase 1.
+- [x] **CE-04**: Batch pricing savings on the batchable share of requests. Phase 1.
+- [x] **CE-05**: Routing savings: assumed share of easy requests to small model, rest on current; split stated and justified. Phase 1.
+- [x] **CE-06**: Committed capacity: flat 20% off list price (Meterline assumption), clearly stated. Phase 1.
+- [x] **CE-07**: Levers interact; NO double-counting; lever application order shown and justified. Phase 1.
+- [x] **CE-08**: Quality tiers per task type in MODEL_TIERS.md, each placement backed by public benchmark/leaderboard/provider docs. Phase 1-2.
+- [x] **CE-09**: Every price traces to an official pricing URL + checked date in PRICING_SOURCES.md. Phase 1, re-verified Phase 4.
+- [x] **CE-10**: Recommendations defensible to an engineer who manages an LLM budget. Phase 1.
 
 ## Results Page (RES) — MVP 4
 
@@ -66,9 +67,9 @@ Status values: `Pending` | `In progress` | `Done` | `N/A`
 
 ## Constraints (CON)
 
-- [ ] **CON-01**: Frontend from allowed list; choice justified in ARCHITECTURE.md.
-- [ ] **CON-02**: TypeScript (strongly preferred).
-- [ ] **CON-03**: No website builders/prebuilt dashboard templates.
+- [x] **CON-01**: Frontend from allowed list; choice justified in ARCHITECTURE.md.
+- [x] **CON-02**: TypeScript (strongly preferred).
+- [x] **CON-03**: No website builders/prebuilt dashboard templates.
 - [ ] **CON-04**: Lighthouse mobile on deployed URL: Performance >= 85, Accessibility >= 90, Best Practices >= 90.
 - [ ] **CON-05**: No secrets in repo or client bundle; LLM calls server-side only.
 - [ ] **CON-06**: Visitor cannot run up > $5/day on LLM key.
@@ -87,9 +88,9 @@ Status values: `Pending` | `In progress` | `Done` | `N/A`
 - [ ] **FILE-03**: BUILD_LOG.md — one entry per day for all 6 days, exact format, honest hours.
 - [ ] **FILE-04**: RETRO.md — 5 questions, 150-400 words each.
 - [ ] **FILE-05**: TESTS.md — every test: file, covers, how to run. >= 8 tests: >= 5 cost engine (incl. no double-count proof), >= 2 LLM-output validation.
-- [ ] **FILE-06**: .github/workflows/ci.yml — lint, type-check, tests on every push to main; latest commit green.
-- [ ] **FILE-07**: PRICING_SOURCES.md — every price, official URL, date checked, required section format, incl. prompt caching prices.
-- [ ] **FILE-08**: MODEL_TIERS.md — quality tiers per task type, source per placement, judgment notes.
+- [x] **FILE-06**: .github/workflows/ci.yml — lint, type-check, tests on every push to main; latest commit green.
+- [x] **FILE-07**: PRICING_SOURCES.md — every price, official URL, date checked, required section format, incl. prompt caching prices.
+- [x] **FILE-08**: MODEL_TIERS.md — quality tiers per task type, source per placement, judgment notes. (Done for Phase 1; re-check at Day 5.)
 - [ ] **FILE-09**: PROMPTS.md — full prompts, output schema, design rationale, what didn't work.
 - [ ] **FILE-10**: GTM.md — 300-700 words, 6 required elements.
 - [ ] **FILE-11**: UNIT_ECONOMICS.md — 300-700 words, customer value, CAC per channel, required conversion rates, $1M ARR math.
@@ -121,20 +122,21 @@ Status values: `Pending` | `In progress` | `Done` | `N/A`
 
 ## Traceability
 
-| Requirement | Phase | Status |
-|---|---|---|
-| IN-01..07 | Phase 2 (catalog Phase 1) | Pending |
-| AI-01..06 | Phase 2 | Pending |
-| CE-01..10 | Phase 1 (sources/tiers finalize Phase 2, re-verify Phase 4) | Pending |
-| RES-01..07 | Phase 3 (polish Phase 4) | Pending |
-| LEAD-01..05 | Phase 3 | Pending |
-| SHARE-01..04 | Phase 3 (OG polish Phase 4) | Pending |
-| CON-01..08 | All phases (verified Phase 4-5) | Pending |
-| FILE-01..14 | Demonstrable Phase 5; drafted incrementally | Pending |
-| GIT-01..04 | Daily; verified Phase 5 | Pending |
-| BON-01..05 | Post-MVP only | Not started |
+| Requirement  | Phase                                                       | Status      |
+| ------------ | ----------------------------------------------------------- | ----------- |
+| IN-01..07    | Phase 2 (catalog Phase 1)                                   | Pending     |
+| AI-01..06    | Phase 2                                                     | Pending     |
+| CE-01..10    | Phase 1 (sources/tiers finalize Phase 2, re-verify Phase 4) | Pending     |
+| RES-01..07   | Phase 3 (polish Phase 4)                                    | Pending     |
+| LEAD-01..05  | Phase 3                                                     | Pending     |
+| SHARE-01..04 | Phase 3 (OG polish Phase 4)                                 | Pending     |
+| CON-01..08   | All phases (verified Phase 4-5)                             | Pending     |
+| FILE-01..14  | Demonstrable Phase 5; drafted incrementally                 | Pending     |
+| GIT-01..04   | Daily; verified Phase 5                                     | Pending     |
+| BON-01..05   | Post-MVP only                                               | Not started |
 
 **Coverage:** 45 in-scope requirement groups mapped to phases. 0 unmapped.
 
 ---
-*Requirements defined: 2026-12-16 from official PDF*
+
+_Requirements defined: 2026-12-16 from official PDF_

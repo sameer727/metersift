@@ -14,22 +14,23 @@ The kickoff prompt described **"SpendLens"**, a SaaS subscription/seat audit too
 
 Per the user's own rule ("The official PDF overrides every conflicting requirement in this prompt"), **we build the official brief's product**.
 
-| Kickoff prompt (SpendLens) | Official PDF (Meterline) | Resolution |
-|---|---|---|
-| SaaS seat/subscription audit (Cursor, Copilot, etc.) | LLM API token cost optimizer; 6+ model providers | **Official wins** — do not build seat audit |
-| AI generates explanation of deterministic results | AI used for plain-English workload intake (required); cost math deterministic | **Official wins** — LLM = intake parser; deterministic explanation templates |
-| Pages: `/`, `/audit`, `/results/[id]`, `/share/[id]` | Same shape useful but routes not mandated | Keep similar routes, adapt to workload intake |
-| Tables: audits, shared_reports, leads, email_deliveries, analytics_events | Real backend required (Supabase/Neon/etc.); schema not mandated | Adapt schema to workload audits |
-| Filenames: DEVLOG.md, REFLECTION.md, ECONOMICS.md, USER_INTERVIEWS.md | **BUILD_LOG.md, RETRO.md, UNIT_ECONOMICS.md, CUSTOMER_CONVERSATIONS.md**, plus **MODEL_TIERS.md, PRICING_SOURCES.md** | **Official filenames exactly** |
-| Suggested "SpendLens" name | "Naming it is part of the test" | Shortlist below; pending selection |
-| Deadline Dec 21, 2026 | release + 6 days 11:59 IST | Consistent |
-| GSD/Superpowers/Matt Pocock skills orchestration | Not mentioned in PDF | Process guidance only; does not alter deliverables |
+| Kickoff prompt (SpendLens)                                                | Official PDF (Meterline)                                                                                              | Resolution                                                                   |
+| ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| SaaS seat/subscription audit (Cursor, Copilot, etc.)                      | LLM API token cost optimizer; 6+ model providers                                                                      | **Official wins** — do not build seat audit                                  |
+| AI generates explanation of deterministic results                         | AI used for plain-English workload intake (required); cost math deterministic                                         | **Official wins** — LLM = intake parser; deterministic explanation templates |
+| Pages: `/`, `/audit`, `/results/[id]`, `/share/[id]`                      | Same shape useful but routes not mandated                                                                             | Keep similar routes, adapt to workload intake                                |
+| Tables: audits, shared_reports, leads, email_deliveries, analytics_events | Real backend required (Supabase/Neon/etc.); schema not mandated                                                       | Adapt schema to workload audits                                              |
+| Filenames: DEVLOG.md, REFLECTION.md, ECONOMICS.md, USER_INTERVIEWS.md     | **BUILD_LOG.md, RETRO.md, UNIT_ECONOMICS.md, CUSTOMER_CONVERSATIONS.md**, plus **MODEL_TIERS.md, PRICING_SOURCES.md** | **Official filenames exactly**                                               |
+| Suggested "SpendLens" name                                                | "Naming it is part of the test"                                                                                       | Shortlist below; pending selection                                           |
+| Deadline Dec 21, 2026                                                     | release + 6 days 11:59 IST                                                                                            | Consistent                                                                   |
+| GSD/Superpowers/Matt Pocock skills orchestration                          | Not mentioned in PDF                                                                                                  | Process guidance only; does not alter deliverables                           |
 
 ## 3. Official requirement extraction
 
 Full traceable matrix: `docs/REQUIREMENT_MATRIX.md` (45 requirement groups, every row cites PDF page).
 
 ### Minimum MVP (all six required)
+
 1. **Workload input**: >= 6 providers (OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek, + >= 1 open-weight hosted), each with flagship/mid/smallest; multi-line workloads; per-line requests/month, avg input/output tokens, task type (6 values), quality requirement (3 values), repeated-prefix share, batchable share; form state persists across reloads.
 2. **Plain-English intake (required AI feature)**: free-text -> LLM -> schema-validated structured lines; review/edit with inferred values marked; graceful fallback to manual; full prompts in PROMPTS.md; LLM only for intake, math deterministic.
 3. **Cost engine**: per-line current cost; model downgrade within quality tier for task type; prompt caching using real provider cache prices; batch pricing; routing with stated split; committed capacity at flat 20% off list; levers interact, no double-counting, order shown; MODEL_TIERS.md + PRICING_SOURCES.md cite public sources.
@@ -38,9 +39,11 @@ Full traceable matrix: `docs/REQUIREMENT_MATRIX.md` (45 requirement groups, ever
 6. **Shareable URL**: unique public URL; email/company stripped; dynamic OG image with savings figure + X card tags; design as growth loop.
 
 ### Bonus (only after MVP end to end)
+
 Live spot-check; usage CSV import; price-change alerts; embeddable widget; launch post.
 
 ### Technical constraints
+
 - Frontend: React, Next.js, Vue, Svelte, SolidJS, or vanilla (justify in ARCHITECTURE.md). TypeScript strongly preferred.
 - No website builders / prebuilt dashboard templates. Tailwind, shadcn/ui, MUI, Mantine, headless primitives allowed.
 - **Lighthouse mobile on deployed URL: Performance >= 85, Accessibility >= 90, Best Practices >= 90.**
@@ -50,9 +53,11 @@ Live spot-check; usage CSV import; price-change alerts; embeddable widget; launc
 - AI coding tools allowed and expected; disclose in RETRO.md; a one-shot generated codebase is a negative signal.
 
 ### Required root files (exact names, plain Markdown)
+
 `README.md`, `ARCHITECTURE.md`, `BUILD_LOG.md`, `RETRO.md`, `TESTS.md`, `.github/workflows/ci.yml`, `PRICING_SOURCES.md`, `MODEL_TIERS.md`, `PROMPTS.md`, `GTM.md` (300-700w), `UNIT_ECONOMICS.md` (300-700w), `CUSTOMER_CONVERSATIONS.md` (3 real conversations, 150-300w each), `LANDING_COPY.md`, `METRICS.md` (200-500w).
 
 ### Automatic rejection / failure conditions
+
 - Any missing deliverable item, required file, or wrong filename/format (filtered before human review).
 - Deployed URL not reachable.
 - **Invented customer conversations = instant rejection.**
@@ -62,6 +67,7 @@ Live spot-check; usage CSV import; price-change alerts; embeddable widget; launc
 - Secrets in repo/bundle; >$5/day LLM exposure.
 
 ### Rubric (100 pts)
+
 Entrepreneurial thinking 25 | Engineering skills 15 | Thinking 15 | Programming skills 15 | AI judgment 10 | Cost engine quality 10 | Discipline and effort 10.
 
 ## 4. Installed skills audit (actual state)
@@ -77,28 +83,28 @@ Entrepreneurial thinking 25 | Engineering skills 15 | Thinking 15 | Programming 
 
 Raw snapshots: `docs/source/pricing-probes-2026-12-16/`. **Model names in Dec 2026 are newer than training data; nothing below is from memory.**
 
-| Provider | Official source fetched | Sample snapshot (per 1M tokens, 2026-12-16) |
-|---|---|---|
-| Anthropic | anthropic.com/pricing | Fable 5.2 $8/$40 (cache read $0.20, write $10); Opus 5.5 $4/$20 (read $0.20, write $5); Sonnet 5.5 $2/$10 (read $0.10, write $2.50); Haiku 5.5 $0.10/$0.50 <=100K (>100K $0.50/$2.50; cache read $0.01/$0.05, write $0.125/$0.625); batch 50% off |
-| OpenAI | platform.openai.com/docs/pricing | gpt-6.3-astra $8/$40 (cached in $0.40); gpt-6.2-sol $2/$10 (cached $0.10); gpt-6.1-terra $1/$5 (cached $0.05); gpt-6-luna $0.10/$0.50 (cached $0.01); batch table present |
-| Google Gemini | cloud.google.com/vertex-ai/generative-ai/pricing (ai.google.dev/gemini-api/docs/pricing redirected to AI Studio) | Gemini 4 family referenced (gemini-4-neon, gemini-4-carbon, gemini-4-hydrogen); exact per-token prices to extract in Phase 1 |
-| Mistral | mistral.ai/pricing | Example on page: Mistral Large $0.5 in / $1.5 out per M tokens; batch discount mentioned; full table to extract in Phase 1 |
-| DeepSeek | api-docs.deepseek.com/quick_start/pricing | deepseek-flash (V4.1-Flash-1214): cache hit off-peak $0.003/peak $0.006; cache miss $0.15/$0.30; output $0.60/$1.20. deepseek-v4-pro: hit $0.022/$0.044; miss $0.66/$1.32; output $1.98/$3.96. Peak = 01:00-04:00 & 06:00-10:00 UTC Mon-Fri ex-CN holidays |
-| Groq (open-weight hosted) | console.groq.com/docs/models | openai/gpt-oss-120b $0.33/$0.71; openai/gpt-oss-20b $0.17/$0.36; qwen/qwen3.8-27b $0.80/$4.00; Llama 3.1 8B / 3.3 70B show "Contact Sales" (no published price) |
-| Together (open-weight hosted) | together.ai/pricing | Kimi K3.1 Pro $2.00/$10.00 (cached $0.20); DeepSeek V4.1 Flash 1214 $0.24/$0.96 (cached $0.0048); Qwen3.8 Flash $0.15/$0.47; MiniMax M3.1 Flash $0.15/$0.60; Llama 3.x/4.x listed (pricing layout to re-read carefully in Phase 1) |
+| Provider                      | Official source fetched                                                                                          | Sample snapshot (per 1M tokens, 2026-12-16)                                                                                                                                                                                                                |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Anthropic                     | anthropic.com/pricing                                                                                            | Fable 5.2 $8/$40 (cache read $0.20, write $10); Opus 5.5 $4/$20 (read $0.20, write $5); Sonnet 5.5 $2/$10 (read $0.10, write $2.50); Haiku 5.5 $0.10/$0.50 <=100K (>100K $0.50/$2.50; cache read $0.01/$0.05, write $0.125/$0.625); batch 50% off          |
+| OpenAI                        | platform.openai.com/docs/pricing                                                                                 | gpt-6.3-astra $8/$40 (cached in $0.40); gpt-6.2-sol $2/$10 (cached $0.10); gpt-6.1-terra $1/$5 (cached $0.05); gpt-6-luna $0.10/$0.50 (cached $0.01); batch table present                                                                                  |
+| Google Gemini                 | cloud.google.com/vertex-ai/generative-ai/pricing (ai.google.dev/gemini-api/docs/pricing redirected to AI Studio) | Gemini 4 family referenced (gemini-4-neon, gemini-4-carbon, gemini-4-hydrogen); exact per-token prices to extract in Phase 1                                                                                                                               |
+| Mistral                       | mistral.ai/pricing                                                                                               | Example on page: Mistral Large $0.5 in / $1.5 out per M tokens; batch discount mentioned; full table to extract in Phase 1                                                                                                                                 |
+| DeepSeek                      | api-docs.deepseek.com/quick_start/pricing                                                                        | deepseek-flash (V4.1-Flash-1214): cache hit off-peak $0.003/peak $0.006; cache miss $0.15/$0.30; output $0.60/$1.20. deepseek-v4-pro: hit $0.022/$0.044; miss $0.66/$1.32; output $1.98/$3.96. Peak = 01:00-04:00 & 06:00-10:00 UTC Mon-Fri ex-CN holidays |
+| Groq (open-weight hosted)     | console.groq.com/docs/models                                                                                     | openai/gpt-oss-120b $0.33/$0.71; openai/gpt-oss-20b $0.17/$0.36; qwen/qwen3.8-27b $0.80/$4.00; Llama 3.1 8B / 3.3 70B show "Contact Sales" (no published price)                                                                                            |
+| Together (open-weight hosted) | together.ai/pricing                                                                                              | Kimi K3.1 Pro $2.00/$10.00 (cached $0.20); DeepSeek V4.1 Flash 1214 $0.24/$0.96 (cached $0.0048); Qwen3.8 Flash $0.15/$0.47; MiniMax M3.1 Flash $0.15/$0.60; Llama 3.x/4.x listed (pricing layout to re-read carefully in Phase 1)                         |
 
 Phase 1 work: extract full tables into a typed pricing catalog with `sourceUrl` + `checkedAt` per price and batch/cache multipliers; re-verify everything on Day 5.
 
 ## 6. External services & credentials needed (user-owned)
 
-| Purpose | Suggested | Env vars | Needed by |
-|---|---|---|---|
-| LLM intake | Anthropic (or OpenAI) with hard $5/day spend limit | `ANTHROPIC_API_KEY` (or `OPENAI_API_KEY`) | Phase 2 (Dec 18) |
-| Database | Supabase (Postgres) or Neon | `DATABASE_URL` / `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` (server-only) | Phase 2 |
-| Transactional email | Resend (free tier) + verified sender | `RESEND_API_KEY`, `EMAIL_FROM` | Phase 2 |
-| Hosting | Vercel | `VERCEL_TOKEN` (or manual dashboard link) | Phase 3 (Dec 19) |
-| Repo | GitHub public repo | git remote/push rights | Phase 0-1 |
-| Optional | Custom domain | — | not required |
+| Purpose             | Suggested                                          | Env vars                                                                    | Needed by        |
+| ------------------- | -------------------------------------------------- | --------------------------------------------------------------------------- | ---------------- |
+| LLM intake          | Anthropic (or OpenAI) with hard $5/day spend limit | `ANTHROPIC_API_KEY` (or `OPENAI_API_KEY`)                                   | Phase 2 (Dec 18) |
+| Database            | Supabase (Postgres) or Neon                        | `DATABASE_URL` / `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` (server-only) | Phase 2          |
+| Transactional email | Resend (free tier) + verified sender               | `RESEND_API_KEY`, `EMAIL_FROM`                                              | Phase 2          |
+| Hosting             | Vercel                                             | `VERCEL_TOKEN` (or manual dashboard link)                                   | Phase 3 (Dec 19) |
+| Repo                | GitHub public repo                                 | git remote/push rights                                                      | Phase 0-1        |
+| Optional            | Custom domain                                      | —                                                                           | not required     |
 
 `.env.example` will contain placeholders only. Optional integrations must not crash the build when unset (AI -> manual fallback; email -> honest "not configured" state).
 
@@ -114,6 +120,7 @@ Phase 1 work: extract full tables into a typed pricing catalog with `sourceUrl` 
 ## 8. Product naming
 
 Naming is explicitly part of the test. Working shortlist (conflict check pending):
+
 - **TokenTally** (recommended: says what it does, memorable, brandable)
 - PromptBill (clear, slightly generic)
 - MeterLens (links to Meterline, but confuses product with parent company)
@@ -136,6 +143,7 @@ Status: working title `TokenTally`; domain/trademark check + final choice after 
 ## 10. Prioritized backlog (rubric-weighted)
 
 P0 (must ship, high rubric weight):
+
 1. Cost engine + pricing catalog + MODEL_TIERS (10 pts cost engine, 15 programming, AI judgment)
 2. AI intake with schema validation + fallback + PROMPTS.md (10 pts AI judgment)
 3. Results page (headline, per-line, top-3, lever chart, thresholds) (15 programming, design)

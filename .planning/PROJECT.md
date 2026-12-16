@@ -57,9 +57,9 @@ Engineers and founders trust the savings number. That means every price is sourc
 
 ## Key Decisions
 
-| Decision | Rationale | Status |
-|---|---|---|
-| Follow official PDF over kickoff prompt spec | User instruction + PDF is source of truth; products differ fundamentally | Accepted |
-| Next.js + TypeScript strict (proposed) | Official allows; fits server routes + SSR + Vercel; justify in ARCHITECTURE.md | Pending user confirm |
+| Decision                                                                                | Rationale                                                                                      | Status               |
+| --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | -------------------- |
+| Follow official PDF over kickoff prompt spec                                            | User instruction + PDF is source of truth; products differ fundamentally                       | Accepted             |
+| Next.js + TypeScript strict (proposed)                                                  | Official allows; fits server routes + SSR + Vercel; justify in ARCHITECTURE.md                 | Pending user confirm |
 | LLM used only for plain-English intake; deterministic templates for result explanations | Official brief: LLM "only place you must use" = intake; math deterministic; keeps cost bounded | Pending user confirm |
-| Product name open | "Naming it is part of the test"; propose TokenTally, verify conflicts before launch | Pending user confirm |
+| Product name open                                                                       | "Naming it is part of the test"; propose TokenTally, verify conflicts before launch            | Pending user confirm |
