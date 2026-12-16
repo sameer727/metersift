@@ -24,12 +24,28 @@ Why it fits: states the real trigger, describes only functionality that exists, 
 
 ## 3. Community post for HN / r/LocalLLaMA / an AI Slack (give value first, share the tool last)
 
-> **Title:** What 22 models from 7 providers cost per workload (and why we apply savings levers in a fixed order)
+> **Title:** What 23 models from 7 providers cost per workload (and why we apply savings levers in a fixed order)
 >
-> We kept seeing "switch to a cheaper model" advice that double-counted caching and batch savings. So we built a small free auditor: describe a workload (or fill the form), it prices it at official list prices checked 2026-12-16 and applies levers in one order — right-size → prompt caching → batch → routing → 20% committed-capacity assumption — reporting each step's marginal saving so the total can't be overstated.
+> We kept seeing "switch to a cheaper model" advice that double-counted caching and batch savings. So we built a small free auditor: describe a workload (or fill the form), it prices it at official list prices checked 2026-12-16 (catalog `2026.12.16.2`) and applies levers in one order — right-size → prompt caching → batch → routing → 20% committed-capacity assumption — reporting each step's marginal saving so the total can't be overstated.
 >
 > Things we learned pricing December 2026 rates: Gemini 4 Argon changed to $4/$20 on Dec 1; DeepSeek's cache-hit price ($0.044 for v4-pro) is tiny next to a cache miss ($1.32); several vendors publish no cache or batch price at all, and we show $0 rather than guess. Costs are computed in integer micro-USD; prices, conditions and quality tiers are in the repo ([repo URL]).
 >
 > The tool is free and needs no login: [deployed URL]. If you have a real LLM API workload, tell me where the result disagrees with your invoice — I'm collecting three 15-minute conversations to improve it.
 
 Why it fits: shares a concrete finding before the link, discloses the flat 20% assumption and that unverified prices mean no claim, and asks for correction rather than applause. Post from a personal account, follow each community's self-promotion rules, and answer every critical comment.
+
+## 4. Silent-tester follow-up (send 24 h after someone tries the tool)
+
+> Hi [First name] — you tried MeterSift yesterday, thanks. One question: what was the one number
+> you didn't believe? A one-line reply is enough; it goes straight into a fix or a documented
+> assumption. If it's easier, the 8-question version takes 3 minutes: [feedback form link].
+
+Why it fits: asks for a correction, not praise; the fastest path to a real bug report.
+
+## 5. Referral ask (after a good conversation)
+
+> Glad this was useful. Two people who'd get value from it: [name] who runs [team], and [name] at
+> [company]. Happy to intro you first so it doesn't feel cold.
+
+Why it fits: warm intros convert better than any cold message; only name people the participant
+actually offered to connect.
