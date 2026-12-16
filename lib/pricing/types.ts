@@ -75,6 +75,16 @@ export const REQUIRED_QUALITY_RANK: Record<QualityRequirement, number> = {
 export type ProviderModelTier = "flagship" | "mid" | "small";
 
 /**
+ * Lifecycle status of models included in the catalog.
+ * - public: generally available at list price.
+ * - preview: publicly listed but the vendor marks it preview and may change or withdraw it.
+ * Deprecated, enterprise-only (no public price) and unverified models are excluded from
+ * the catalog entirely and listed in PRICING_SOURCES.md.
+ */
+export const MODEL_AVAILABILITIES = ["public", "preview"] as const;
+export type ModelAvailability = (typeof MODEL_AVAILABILITIES)[number];
+
+/**
  * A token price in integer micro-USD per 1,000,000 tokens.
  * Example: $0.0048 per 1M tokens = 4,800 micro-USD per 1M tokens.
  * Integer micro-USD keeps sub-cent prices exact and avoids floating point drift.
@@ -101,6 +111,8 @@ export interface ModelPricing {
   provider: ProviderId;
   /** Vendor catalog position: flagship, mid-tier or smallest. */
   providerTier: ProviderModelTier;
+  /** Availability status (public or preview). */
+  availability: ModelAvailability;
   openWeight: boolean;
   /** Input context window in tokens, or `null` when not verified from the vendor source. */
   contextWindowTokens: number | null;

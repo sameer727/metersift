@@ -1,8 +1,17 @@
 # Pricing Sources
 
 Every price in the engine lives in `lib/pricing/catalog.ts` and traces to an official vendor pricing page below.
-All prices were checked on **2026-12-16** (UTC). All amounts are USD per 1,000,000 tokens, list price, excluding taxes.
-Prices are stored in the catalog as integer micro-USD per 1M tokens so sub-cent rates (for example $0.0048) stay exact.
+Catalog version: **2026.12.16.1** · Prices checked on **2026-12-16** (UTC). All amounts are USD per 1,000,000 tokens, list price, excluding taxes.
+The catalog is machine-validated with `npm run validate:pricing` (`lib/pricing/validate-catalog.ts`): duplicates, unit-wrong or non-integer micro-USD prices, cache-read prices not cheaper than input, batch discounts that are missing, wrong or claimed for providers that do not publish one, missing or off-host sources, invalid tiers/quality levels, undocumented preview models, and drift against this file and `MODEL_TIERS.md` all fail the check.
+
+**Availability classes used in this file and the catalog:**
+
+- **public** — generally available at the listed price (21 of 22 catalog models).
+- **preview** — publicly listed but vendor-marked preview, may change or be withdrawn: `groq-qwen3.8-27b` only; flagged in catalog `availability`, conditions, `MODEL_TIERS.md` and the UI.
+- **enterprise / contact sales** (excluded, no public price): Groq Llama 3.1 8B and Llama 3.3 70B.
+- **deprecated / superseded** (excluded to keep the option set current): older Anthropic models listed on the pricing page (Fable 5.1, Fable 5, Haiku 4.5, Sonnet 5/4.6/4.5, Opus 5/4.8/4.7/4.6/4.5) and older Gemini 3.x Flash models.
+- **unverified** (excluded unless a vendor page confirms them): all third-party aggregator prices; see verification note 3.
+  Prices are stored in the catalog as integer micro-USD per 1M tokens so sub-cent rates (for example $0.0048) stay exact.
 
 > Verification notes: text extracts of the fetched official pages are committed in `docs/source/pricing-probes-2026-12-16/` (raw HTML snapshots are kept locally and gitignored because of size and third-party embedded tokens). A page fetch alone does not prove the numbers; each value below was read from the fetched page's pricing table or model page. Where a source was ambiguous or self-contradictory, that is recorded in "Verification notes" at the bottom.
 
@@ -121,6 +130,22 @@ Conditions modelled: Together's batch docs say only "selected serverless models 
 3. **Third-party aggregators rejected.** A third-party price page listed Gemini 4 Hydrogen at $0.50/$3.00 while the official Vertex page lists $1.50/$7.50. Official vendor pages are the only source of truth in the catalog.
 4. **Unavailable vs zero vs unsupported.** A `null` cached price means the provider publishes no cache price for that model (caching savings are $0 and the UI says so). A `null` batch price means no verified batch price applies. Neither is treated as a free feature.
 5. **What is not modelled.** Fast/Priority tiers, non-global Google regions, Anthropic >100K-prompt Haiku rates, OpenAI Long-context rates, and DeepSeek off-peak discounts are excluded. Each is a place where the real bill could be higher (we model conservatively) or lower (off-peak DeepSeek) than the estimate.
+
+## Independent re-verification (2026-12-16, review pass)
+
+Every value below was re-read from the committed page extracts in `docs/source/pricing-probes-2026-12-16/` and matched the catalog:
+
+| Provider  | Extract used                                                                                                                                                    | Values confirmed                                                                                                                                                                                            |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| OpenAI    | `txt_alt_platform.openai.com.txt`                                                                                                                               | Standard table: astra $8/$40, cached $0.40, write $10, batch $4/$20; sol $2/$10/$0.10/$2.50, batch $1/$5; terra $1/$5/$0.05/$1.25, batch $0.50/$2.50; luna $0.10/$0.50/$0.01/$0.125, batch $0.05/$0.25.     |
+| Anthropic | `txt_www.anthropic.com.txt`                                                                                                                                     | Fable 5.2 $8/$40, read $0.20, write $10; Opus 5.5 $4/$20, read $0.20, write $5; Sonnet 5.5 $2/$10, read $0.10, write $2.50; Haiku 5.5 $0.10/$0.50, read $0.01, write $0.125 (≤100K prompts); batch 50%.     |
+| Google    | `txt_alt_cloud.google.com.txt`                                                                                                                                  | Gemini 4 Argon $4/$20 from 2026-12-01 (was $2/$10), Neon $3/$15, Hydrogen $1.50/$7.50; cache read $0.20/$0.15/$0.075; batch 50% of standard; Argon has no published cache-write price.                      |
+| DeepSeek  | `txt_api-docs.deepseek.com.txt`                                                                                                                                 | Peak: v4-pro cache hit $0.044 / miss $1.32 / output $3.96; flash cache hit $0.006 / miss $0.30 / output $1.20; off-peak is half; no batch price.                                                            |
+| Mistral   | `zt_mistral-large-4-0-26-10.txt` (fetched 2026-12-16 during this review), `zt_mistral-small-4-0-26-03.txt`, `zt_ministral-3-3b-25-12.txt`, `txt_mistral.ai.txt` | Large 4 (v26.10): $0.70 input, $0.07 cached, $2.10 output, 1M context, open weights; Small 4: $0.15/$0.60, 256K; Ministral 3 3B: $0.10/$0.10, 256K; FAQ confirms batch reduces price by 50%.                |
+| Groq      | `txt_alt_console.groq.com.txt`                                                                                                                                  | gpt-oss-120b $0.33/$0.71, gpt-oss-20b $0.17/$0.36, qwen3.8-27b $0.80/$4.00 (preview); 131,072 context; no cache or batch price published.                                                                   |
+| Together  | `txt_www.together.ai.txt`                                                                                                                                       | Kimi K3.1 Pro $2.00 / cached $0.20 / $10.00; GLM-5.3 $1.26 / cached $0.234 / $3.96; MiniMax M3.1 Flash $0.15 / cached $0.015 / $0.60; batch list contains no chat models, so no batch discount is modelled. |
+
+One gap was closed during this pass: the Mistral Large 4 model page was not preserved in the original extract set, so it was re-fetched and saved as `zt_mistral-large-4-0-26-10.txt` and the values matched. The Qwen3.8 27B model is the only **preview** entry (`availability: "preview"`); all other 21 models are public list prices. Enterprise-only (Groq Llama 3.1 8B / 3.3 70B), superseded models and third-party aggregator prices are excluded as listed above.
 
 ## Re-check procedure
 

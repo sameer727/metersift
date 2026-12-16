@@ -4,8 +4,10 @@ import {
   PROVIDER_NAMES,
   QUALITY_REQUIREMENTS,
   QUALITY_REQUIREMENT_LABELS,
+  MODEL_AVAILABILITIES,
   TASK_TYPES,
   TASK_TYPE_LABELS,
+  type ModelAvailability,
   type ProviderId,
   type QualityLevel,
   type QualityRequirement,
@@ -18,6 +20,7 @@ export interface PublicCatalogModel {
   provider: ProviderId;
   providerName: string;
   providerTier: "flagship" | "mid" | "small";
+  availability: ModelAvailability;
   openWeight: boolean;
   contextWindowTokens: number | null;
   pricingPer1M: {
@@ -39,6 +42,7 @@ export interface PublicCatalog {
   pricingVersion: string;
   pricingCheckedAt: string;
   currency: "USD";
+  availabilityValues: readonly ModelAvailability[];
   providers: Array<{ id: ProviderId; name: string }>;
   taskTypes: Array<{ id: TaskType; label: string }>;
   qualityRequirements: Array<{ id: QualityRequirement; label: string }>;
@@ -55,6 +59,7 @@ export function getPublicCatalog(): PublicCatalog {
     pricingVersion: PRICING_CATALOG_VERSION,
     pricingCheckedAt: PRICING_CHECKED_AT,
     currency: "USD",
+    availabilityValues: MODEL_AVAILABILITIES,
     providers: PROVIDER_IDS.map((id) => ({ id, name: PROVIDER_NAMES[id] })),
     taskTypes: TASK_TYPES.map((id) => ({ id, label: TASK_TYPE_LABELS[id] })),
     qualityRequirements: QUALITY_REQUIREMENTS.map((id) => ({
@@ -67,6 +72,7 @@ export function getPublicCatalog(): PublicCatalog {
       provider: m.provider,
       providerName: PROVIDER_NAMES[m.provider],
       providerTier: m.providerTier,
+      availability: m.availability,
       openWeight: m.openWeight,
       contextWindowTokens: m.contextWindowTokens,
       pricingPer1M: {
