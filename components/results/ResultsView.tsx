@@ -7,11 +7,17 @@ import { AlertTriangle, ArrowUpRight, ExternalLink, Info } from "lucide-react";
 import { LeadForm } from "@/components/results/LeadForm";
 import { LeverContributionChart, SpendComparisonChart } from "@/components/results/charts";
 import { SharePanel } from "@/components/results/SharePanel";
+import { Simulator } from "@/components/results/Simulator";
 import { Badge } from "@/components/ui/field";
 import { buttonClass } from "@/components/ui/button";
 import { trackEvent } from "@/lib/analytics/client";
 import { formatUsdFromMicroUsd } from "@/lib/audit-engine/money";
-import type { AuditResult, LeverKey } from "@/lib/audit-engine/types";
+import type {
+  AssumptionOverrides,
+  AuditResult,
+  LeverKey,
+  WorkloadInput,
+} from "@/lib/audit-engine/types";
 import { TASK_TYPE_LABELS } from "@/lib/pricing/types";
 
 const LEVER_LABELS: Record<LeverKey, string> = {
@@ -27,9 +33,18 @@ interface ResultsViewProps {
   createdAt: string;
   result: AuditResult;
   consultationUrl: string | null;
+  workloads: WorkloadInput[];
+  assumptions?: AssumptionOverrides;
 }
 
-export function ResultsView({ auditId, createdAt, result, consultationUrl }: ResultsViewProps) {
+export function ResultsView({
+  auditId,
+  createdAt,
+  result,
+  consultationUrl,
+  workloads,
+  assumptions,
+}: ResultsViewProps) {
   useEffect(() => {
     trackEvent("report_viewed", {
       savings_band: result.savingsBand,
@@ -156,6 +171,19 @@ export function ResultsView({ auditId, createdAt, result, consultationUrl }: Res
             />
           </div>
         </section>
+      ) : null}
+
+      {/* Interactive simulator */}
+      {workloads.length > 0 ? (
+        <Simulator
+          workloads={workloads}
+          assumptions={assumptions}
+          baseline={{
+            currentMicroUsd: result.totalCurrentMonthlyMicroUsd,
+            optimizedMicroUsd: result.totalOptimizedMonthlyMicroUsd,
+            savingsMicroUsd: result.totalMonthlySavingsMicroUsd,
+          }}
+        />
       ) : null}
 
       {/* Per-line breakdown */}
@@ -321,6 +349,15 @@ export function ResultsView({ auditId, createdAt, result, consultationUrl }: Res
                     {usd(line.currentMonthlyMicroUsd)}/month at list price.
                     {line.assumptions[0] ? ` ${line.assumptions[0]}` : ""}
                   </p>
+                  <p className="mt-1 text-[11px] leading-relaxed text-[var(--color-ink-muted)]">
+                    Quality levels are documented placements per task type, not benchmark or latency
+                    claims. A cheaper model can be slower or answer differently — validate on your
+                    own test set before switching. See the{" "}
+                    <Link href="/methodology" className="underline underline-offset-2">
+                      methodology
+                    </Link>
+                    .
+                  </p>
                 </div>
               </div>
             </article>
@@ -427,7 +464,7 @@ export function ResultsView({ auditId, createdAt, result, consultationUrl }: Res
                   href={url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-[var(--color-accent)] underline-offset-2 hover:underline"
+                  className="inline-flex min-h-6 items-center gap-1 py-1 text-[var(--color-accent)] underline-offset-2 hover:underline"
                 >
                   {url.replace(/^https?:\/\//, "")}
                   <ExternalLink aria-hidden className="h-3 w-3" />

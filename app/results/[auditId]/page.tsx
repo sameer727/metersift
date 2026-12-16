@@ -37,6 +37,8 @@ export default async function ResultsPage({ params }: { params: Promise<{ auditI
           createdAt={audit.createdAt}
           result={audit.resultSnapshot}
           consultationUrl={services.getConsultationUrl()}
+          workloads={audit.inputSnapshot.workloads}
+          assumptions={audit.inputSnapshot.assumptions}
         />
       </main>
       <SiteFooter />

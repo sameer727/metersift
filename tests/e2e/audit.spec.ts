@@ -45,6 +45,16 @@ test.describe("MeterSift end-to-end journeys", () => {
     await expect(page.getByText("Top 3 options that meet your quality bar").first()).toBeVisible();
     await expect(page.getByText("Assumptions, limitations and sources")).toBeVisible();
 
+    // Interactive simulator: same engine, re-runs in the browser and changes savings.
+    const simulator = page.getByRole("region", { name: "What if? Test your own assumptions" });
+    await expect(simulator).toBeVisible();
+    const simSavings = simulator.locator("dl dd").nth(2);
+    const savingsWithCommitted = await simSavings.innerText();
+    await simulator.getByRole("checkbox").uncheck();
+    await expect(simSavings).not.toHaveText(savingsWithCommitted);
+    await simulator.getByRole("checkbox").check();
+    await expect(simSavings).toHaveText(savingsWithCommitted);
+
     const leadForm = page.getByRole("heading", { name: "Email me this report" });
     const headline = page.getByText("Current monthly spend", { exact: true });
     const headlineBox = await headline.boundingBox();
@@ -202,5 +212,17 @@ test.describe("MeterSift end-to-end journeys", () => {
     await expect(
       page.getByRole("heading", { name: "What a finished report looks like" }),
     ).toBeVisible();
+  });
+
+  test("methodology page shows the per-model price table with sources and preview flags", async ({
+    page,
+  }) => {
+    await page.goto("/methodology");
+    const table = page.getByRole("table", { name: /Per-model list prices/i });
+    await expect(table).toBeVisible();
+    await expect(table.getByRole("row")).toHaveCount(23); // header + 22 models
+    await expect(table.getByText("groq-qwen3.8-27b")).toBeVisible();
+    await expect(table.getByText("Preview", { exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: /platform\.openai\.com/ }).first()).toBeVisible();
   });
 });

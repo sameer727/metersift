@@ -26,11 +26,13 @@ function formatUsd(value: number | null): string {
 function priceSummary(model: PublicCatalogModel): string {
   const p = model.pricingPer1M;
   const parts = [
+    model.availability === "preview" ? "Preview model" : null,
     `Input ${formatUsd(p.inputUsd)} / output ${formatUsd(p.outputUsd)} per 1M tokens`,
     p.cachedInputUsd !== null ? `cache read ${formatUsd(p.cachedInputUsd)}` : "no cache pricing",
+    p.cacheWriteUsd !== null ? `cache write ${formatUsd(p.cacheWriteUsd)}` : null,
     p.batchInputUsd !== null ? "batch pricing published" : "no batch pricing",
   ];
-  return parts.join(" · ");
+  return parts.filter(Boolean).join(" · ");
 }
 
 export function LineEditor({
