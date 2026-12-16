@@ -1,0 +1,85 @@
+/**
+ * In-memory sliding-window rate limiter.
+ *
+ * Works per server instance. On a multi-instance deployment the persistent
+ * rate-limit table (supabase/migrations/0001_init.sql) is the shared source of
+ * truth; this remains the fast local guard. Documented in ARCHITECTURE.md.
+ */
+export interface RateLimitDecision {
+  allowed: boolean;
+  limit: number;
+  remaining: number;
+  /** Unix epoch milliseconds when the oldest hit in the window expires. */
+  resetAtMs: number;
+}
+
+export class RateLimiter {
+  private readonly hits = new Map<string, number[]>();
+
+  constructor(private readonly now: () => number = () => Date.now()) {}
+
+  check(key: string, limit: number, windowMs: number): RateLimitDecision {
+    const current = this.now();
+    const windowStart = current - windowMs;
+    const existing = this.hits.get(key) ?? [];
+    const recent = existing.filter((timestamp) => timestamp > windowStart);
+
+    if (recent.length >= limit) {
+      const oldest = recent[0] ?? current;
+      this.hits.set(key, recent);
+      return {
+        allowed: false,
+        limit,
+        remaining: 0,
+        resetAtMs: oldest + windowMs,
+      };
+    }
+
+    recent.push(current);
+    this.hits.set(key, recent);
+    return {
+      allowed: true,
+      limit,
+      remaining: Math.max(0, limit - recent.length),
+      resetAtMs: (recent[0] ?? current) + windowMs,
+    };
+  }
+
+  reset(): void {
+    this.hits.clear();
+  }
+}
+
+export const RATE_LIMITS = {
+  intake: { limit: 10, windowMs: 10 * 60 * 1000 },
+  audits: { limit: 30, windowMs: 60 * 1000 },
+  leads: { limit: 5, windowMs: 10 * 60 * 1000 },
+  events: { limit: 60, windowMs: 60 * 1000 },
+  share: { limit: 30, windowMs: 60 * 1000 },
+  reads: { limit: 120, windowMs: 60 * 1000 },
+} as const;
+
+export type RateLimitBucket = keyof typeof RATE_LIMITS;
+
+/** Shared limiter for this server instance (tests can construct their own). */
+export const defaultRateLimiter = new RateLimiter();
+
+export function getClientIp(request: Request): string {
+  const forwarded = request.headers.get("x-forwarded-for");
+  if (forwarded) {
+    const first = forwarded.split(",")[0]?.trim();
+    if (first) return first;
+  }
+  const realIp = request.headers.get("x-real-ip")?.trim();
+  if (realIp) return realIp;
+  return "unknown";
+}
+
+export function checkRateLimit(
+  request: Request,
+  bucket: RateLimitBucket,
+  limiter: RateLimiter = defaultRateLimiter,
+): RateLimitDecision {
+  const config = RATE_LIMITS[bucket];
+  return limiter.check(`${bucket}:${getClientIp(request)}`, config.limit, config.windowMs);
+}

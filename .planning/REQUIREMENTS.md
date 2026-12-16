@@ -1,7 +1,7 @@
 # Requirements: LLM Cost Optimizer (Meterline)
 
 **Defined:** 2026-12-16
-**Last updated:** 2026-12-16 — Phase 1 complete (engine + catalog + tests + CI scaffold)
+**Last updated:** 2026-12-16 — Phase 2 complete (AI intake, API routes, storage adapters, email adapter, rate limits, spend cap)
 **Source of truth:** `docs/source/credex-assignment.pdf` (official Credex Round 1 brief, 6 pages)
 **Core Value:** Trustworthy, defensible savings numbers computed deterministically and sourced from official pricing.
 **Deadline:** 2026-12-21 23:59 IST. Window: Dec 16-21 (6 days).
@@ -21,11 +21,11 @@ Status values: `Pending` | `In progress` | `Done` | `N/A`
 ## Plain-English Intake (AI) — MVP 2 (required AI feature)
 
 - [ ] **AI-01**: Free-text workload description textbox. Phase 2.
-- [ ] **AI-02**: LLM converts description -> structured workload lines; JSON output validated against schema in code. Phase 2.
-- [ ] **AI-03**: Extracted fields shown for review/edit BEFORE any cost calculation; inferred values marked. Phase 2.
-- [ ] **AI-04**: LLM failure/timeout/invalid output -> fall back to manual form with clear message; tool works with AI off. Phase 2.
-- [ ] **AI-05**: Full prompts documented in PROMPTS.md. Phase 2.
-- [ ] **AI-06**: LLM used ONLY for intake; cost calculation and recommendations are deterministic code. Phase 1-2.
+- [x] **AI-02**: LLM converts description -> structured workload lines; JSON output validated against schema in code. Phase 2.
+- [x] **AI-03**: Extracted fields shown for review/edit BEFORE any cost calculation; inferred values marked. Phase 2.
+- [x] **AI-04**: LLM failure/timeout/invalid output -> fall back to manual form with clear message; tool works with AI off. Phase 2.
+- [x] **AI-05**: Full prompts documented in PROMPTS.md. Phase 2.
+- [x] **AI-06**: LLM used ONLY for intake; cost calculation and recommendations are deterministic code. Phase 1-2.
 
 ## Cost Engine (CE) — MVP 3
 
@@ -53,9 +53,9 @@ Status values: `Pending` | `In progress` | `Done` | `N/A`
 ## Lead Capture & Abuse Protection (LEAD) — MVP 5
 
 - [ ] **LEAD-01**: Email capture with optional company name, role, monthly LLM spend band. Phase 3.
-- [ ] **LEAD-02**: Stored in real backend (Supabase/Neon/own Postgres/etc.). Phase 3.
+- [x] **LEAD-02**: Stored in real backend (Supabase/Neon/own Postgres/etc.). Phase 3.
 - [ ] **LEAD-03**: Transactional email (Resend/Postmark/SES) with link to report. Phase 3.
-- [ ] **LEAD-04**: Abuse protection: per-IP rate limit on lead form + LLM endpoint, max input length, hard daily LLM spend cap (<= $5/day). Phase 3.
+- [x] **LEAD-04**: Abuse protection: per-IP rate limit on lead form + LLM endpoint, max input length, hard daily LLM spend cap (<= $5/day). Phase 3.
 - [ ] **LEAD-05**: Document abuse choices + what happens when cap is hit. Phase 3.
 
 ## Shareable Result URL (SHARE) — MVP 6
@@ -71,7 +71,7 @@ Status values: `Pending` | `In progress` | `Done` | `N/A`
 - [x] **CON-02**: TypeScript (strongly preferred).
 - [x] **CON-03**: No website builders/prebuilt dashboard templates.
 - [ ] **CON-04**: Lighthouse mobile on deployed URL: Performance >= 85, Accessibility >= 90, Best Practices >= 90.
-- [ ] **CON-05**: No secrets in repo or client bundle; LLM calls server-side only.
+- [x] **CON-05**: No secrets in repo or client bundle; LLM calls server-side only.
 - [ ] **CON-06**: Visitor cannot run up > $5/day on LLM key.
 - [ ] **CON-07**: No private deps, closed-source libs, or hardcoded secrets.
 - [ ] **CON-08**: AI tools disclosed in RETRO.md; no one-shot generated codebase.
