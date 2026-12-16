@@ -6,7 +6,7 @@ progress:
   completed_phases: 3
   total_plans: 2
   completed_plans: 2
-  percent: 70
+  percent: 80
 ---
 
 # Project State
@@ -23,12 +23,12 @@ See: `docs/DISCOVERY.md` (findings, conflicts, skills audit, credentials, blocke
 
 ## Current Position
 
-Phase: 3 of 5 (Premium frontend and report) — implementation complete, awaiting review
+Phase: 4 of 5 (quality gates) — audit fixes and content docs complete; deployment blocked on credentials
 Plan: discovery deliverable complete, awaiting user review
-Status: Phase 3 UI verified — 97 unit/integration tests + 10 E2E runs (desktop + Pixel 7) green, DOM layout audit clean (no overflow, no console/page errors, no failed requests)
-Last activity: 2026-12-16 — Phase 3 UI complete: landing page, 3-step audit wizard (AI intake + editable lines + draft persistence), results report (headline, charts, per-line breakdown, top-3 table, threshold CTAs, lead form, share panel), public share page + dynamic OG/Twitter image, example/methodology/privacy pages. Automation could not be validated visually (look_at_image unavailable: account age requirement).
+Status: 99 unit/integration tests + 10 E2E runs green; Lighthouse local (mobile) 95-100 across pages; security audit fixed 5 must-fix + 5 should-fix; docs written. Blocked on deployment credentials, real conversations, real hours, calendar days.
+Last activity: 2026-12-16 — Phase 4 quality gates: security/ponytail audit (expired-audit share/lead, Supabase dedupe recursion, share race, rate-limit pruning, IP header, dead table), a11y fix on definition lists, Recharts replaced by native bars (results Lighthouse 84-85 to 95-96), favicon added, CodeRabbit CLI attempted (WebSocket dropped twice; recorded incomplete), README/ARCHITECTURE/TESTS/GTM/UNIT_ECONOMICS/METRICS/LANDING_COPY written, submission checklist added. Visual inspection unavailable (look_at_image).
 
-Progress: [███████░░░] 70%
+Progress: [████████░░] 80%
 
 ## Critical Facts
 
@@ -62,4 +62,4 @@ Progress: [███████░░░] 70%
 
 ## Next Step
 
-Phase 4: Lighthouse audit on local build, accessibility/responsive polish, security review, CodeRabbit/Ponytail review, then deploy + live credentials. User actions still needed: credentials, 3 real conversations, real hours for BUILD_LOG.
+Day 2 (Dec 17): deploy to Vercel once credentials exist, apply Supabase migration, live smoke + Lighthouse, live LLM prompt experiments, verify email. Then real conversations, demo video, RETRO, BUILD_LOG days 2-6, Google Form (user). See .planning/SUBMISSION_CHECKLIST.md.

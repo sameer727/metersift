@@ -1,7 +1,7 @@
 # Requirements: LLM Cost Optimizer (Meterline)
 
 **Defined:** 2026-12-16
-**Last updated:** 2026-12-16 — Phase 3 UI complete (landing, audit wizard, results report, share page + OG image, example/methodology/privacy pages, E2E suite)
+**Last updated:** 2026-12-16 — Phase 4 quality gates complete: security audit fixes, Lighthouse local scores, docs (ARCHITECTURE, TESTS, GTM, UNIT_ECONOMICS, METRICS, LANDING_COPY, README draft)
 **Source of truth:** `docs/source/credex-assignment.pdf` (official Credex Round 1 brief, 6 pages)
 **Core Value:** Trustworthy, defensible savings numbers computed deterministically and sourced from official pricing.
 **Deadline:** 2026-12-21 23:59 IST. Window: Dec 16-21 (6 days).
@@ -83,20 +83,20 @@ Status values: `Pending` | `In progress` | `Done` | `N/A`
 - [ ] **DEL-03**: Live reachable deployed URL (Vercel/Netlify/Cloudflare Pages/Render/Fly.io).
 - [ ] **DEL-04**: All required files at repo root, exact names, plain Markdown.
 - [ ] **DEL-05**: Ambiguities resolved by reasonable assumptions recorded in BUILD_LOG.md.
-- [ ] **FILE-01**: README.md — 2-3 sentences what/who; 3+ screenshots + demo video link; quick start (install/run/deploy/env vars); "Decisions" with 5 trade-offs; deployed URL.
-- [ ] **FILE-02**: ARCHITECTURE.md — Mermaid/ASCII diagram; data flow plain-English -> report; stack why; how LLM cost+latency bounded; what changes for 10,000 reports/day.
+- [ ] **FILE-01**: (draft complete; deployed URL, demo video link and deployed screenshots pending) README.md — 2-3 sentences what/who; 3+ screenshots + demo video link; quick start (install/run/deploy/env vars); "Decisions" with 5 trade-offs; deployed URL.
+- [x] **FILE-02**: ARCHITECTURE.md — Mermaid/ASCII diagram; data flow plain-English -> report; stack why; how LLM cost+latency bounded; what changes for 10,000 reports/day.
 - [ ] **FILE-03**: BUILD_LOG.md — one entry per day for all 6 days, exact format, honest hours.
-- [ ] **FILE-04**: RETRO.md — 5 questions, 150-400 words each.
-- [ ] **FILE-05**: TESTS.md — every test: file, covers, how to run. >= 8 tests: >= 5 cost engine (incl. no double-count proof), >= 2 LLM-output validation.
+- [ ] **FILE-04**: (drafted only after Day 6; real reflections required) RETRO.md — 5 questions, 150-400 words each.
+- [x] **FILE-05**: TESTS.md — every test: file, covers, how to run. >= 8 tests: >= 5 cost engine (incl. no double-count proof), >= 2 LLM-output validation.
 - [x] **FILE-06**: .github/workflows/ci.yml — lint, type-check, tests on every push to main; latest commit green.
 - [x] **FILE-07**: PRICING_SOURCES.md — every price, official URL, date checked, required section format, incl. prompt caching prices.
 - [x] **FILE-08**: MODEL_TIERS.md — quality tiers per task type, source per placement, judgment notes. (Done for Phase 1; re-check at Day 5.)
 - [ ] **FILE-09**: PROMPTS.md — full prompts, output schema, design rationale, what didn't work.
-- [ ] **FILE-10**: GTM.md — 300-700 words, 6 required elements.
-- [ ] **FILE-11**: UNIT_ECONOMICS.md — 300-700 words, customer value, CAC per channel, required conversion rates, $1M ARR math.
+- [x] **FILE-10**: GTM.md — 300-700 words, 6 required elements.
+- [x] **FILE-11**: UNIT_ECONOMICS.md — 300-700 words, customer value, CAC per channel, required conversion rates, $1M ARR math.
 - [ ] **FILE-12**: CUSTOMER_CONVERSATIONS.md — 3 REAL conversations, 150-300 words each, required fields. USER-SUPPLIED ONLY.
-- [ ] **FILE-13**: LANDING_COPY.md — headline <= 10 words, subheadline <= 25 words, CTA, mocked-labeled social proof, 5 FAQs incl. "Is my data stored?" and "How accurate is this?".
-- [ ] **FILE-14**: METRICS.md — 200-500 words: North Star + why, 3 input metrics, instrument first, change-direction number.
+- [x] **FILE-13**: LANDING_COPY.md — headline <= 10 words, subheadline <= 25 words, CTA, mocked-labeled social proof, 5 FAQs incl. "Is my data stored?" and "How accurate is this?".
+- [x] **FILE-14**: METRICS.md — 200-500 words: North Star + why, 3 input metrics, instrument first, change-direction number.
 
 ## Git & CI (GIT)
 
@@ -122,18 +122,18 @@ Status values: `Pending` | `In progress` | `Done` | `N/A`
 
 ## Traceability
 
-| Requirement  | Phase                                                       | Status      |
-| ------------ | ----------------------------------------------------------- | ----------- |
-| IN-01..07    | Phase 2 (catalog Phase 1)                                   | Done        |
-| AI-01..06    | Phase 2                                                     | Done (live-provider check pending key) |
-| CE-01..10    | Phase 1 (sources/tiers finalize Phase 2, re-verify Phase 4) | Done (re-verify Phase 4) |
-| RES-01..07   | Phase 3 (polish Phase 4)                                    | Done (visual polish Phase 4) |
+| Requirement  | Phase                                                       | Status                                                                       |
+| ------------ | ----------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| IN-01..07    | Phase 2 (catalog Phase 1)                                   | Done                                                                         |
+| AI-01..06    | Phase 2                                                     | Done (live-provider check pending key)                                       |
+| CE-01..10    | Phase 1 (sources/tiers finalize Phase 2, re-verify Phase 4) | Done (re-verify Phase 4)                                                     |
+| RES-01..07   | Phase 3 (polish Phase 4)                                    | Done (visual polish Phase 4)                                                 |
 | LEAD-01..05  | Phase 3                                                     | 01/02/04 done; 03 adapter done, live send pending Resend key; 05 doc pending |
-| SHARE-01..04 | Phase 3 (OG polish Phase 4)                                 | Done (deployed OG check Phase 4) |
-| CON-01..08   | All phases (verified Phase 4-5)                             | 01/02/03/05/06 done; 04 Lighthouse + 07/08 Phase 5 |
-| FILE-01..14  | Demonstrable Phase 5; drafted incrementally                 | Pending     |
-| GIT-01..04   | Daily; verified Phase 5                                     | Pending     |
-| BON-01..05   | Post-MVP only                                               | Not started |
+| SHARE-01..04 | Phase 3 (OG polish Phase 4)                                 | Done (deployed OG check Phase 4)                                             |
+| CON-01..08   | All phases (verified Phase 4-5)                             | 01/02/03/05/06 done; 04 Lighthouse + 07/08 Phase 5                           |
+| FILE-01..14  | Demonstrable Phase 5; drafted incrementally                 | Pending                                                                      |
+| GIT-01..04   | Daily; verified Phase 5                                     | Pending                                                                      |
+| BON-01..05   | Post-MVP only                                               | Not started                                                                  |
 
 **Coverage:** 45 in-scope requirement groups mapped to phases. 0 unmapped.
 
