@@ -89,6 +89,24 @@ describe("cost engine — downgrade lever", () => {
     expect(line.recommendedModelId).toBe("deepseek-flash");
   });
 
+  it("counts expected output tokens against the context window", () => {
+    const fits = runAudit({
+      currency: "USD",
+      workloads: [workload({ id: "edge-fits", avgInputTokens: 240_000, avgOutputTokens: 0 })],
+      assumptions: NO_EXTRA_LEVERS,
+    });
+    const spills = runAudit({
+      currency: "USD",
+      workloads: [
+        workload({ id: "edge-spills", avgInputTokens: 240_000, avgOutputTokens: 30_000 }),
+      ],
+      assumptions: NO_EXTRA_LEVERS,
+    });
+    // 240K input fits Mistral Small 4's 256K window; 240K + 30K output does not.
+    expect(fits.lines[0]?.recommendedModelId).toBe("mistral-small-4");
+    expect(spills.lines[0]?.recommendedModelId).not.toBe("mistral-small-4");
+  });
+
   it("lists top alternatives with price, quality level and a trade-off", () => {
     const result = runAudit({
       currency: "USD",

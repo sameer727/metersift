@@ -10,7 +10,7 @@ MeterSift is a free web app that tells engineering teams what their LLM API work
 - **CI:** [![CI](https://github.com/sameer727/metersift/actions/workflows/ci.yml/badge.svg)](https://github.com/sameer727/metersift/actions/workflows/ci.yml) — lint, format check, type check, 192 unit/integration tests, pricing validation, production build on every push.
 - **Live app:** <https://metersift.vercel.app> — production deploy verified 2026-12-16: `/api/health` reports `aiLive: true`, `databaseLive: true`, `emailLive: true`.
 - **Production verification:** `docs/PRODUCTION_VERIFICATION_2026-12-16.md` (live Gemini 5/5, Supabase 29/29, Resend delivered/opened, production E2E 12/12, Lighthouse reports, security checks, remaining blockers).
-- **Demo video:** `docs/demo/metersift-demo.webm` (screen recording of the live production flow, no audio) with narration script `docs/DEMO_SCRIPT.md`.
+- **Demo video:** `docs/demo/metersift-demo-narrated.mp4` (1 min 52 s, 1280×720, H.264+AAC) — screen recording of the live production flow with burned-in captions and **AI-generated narration** (Windows SAPI "Microsoft David Desktop" system voice, synthesized locally; disclosed here and in the video captions section of `docs/DEMO_SCRIPT.md`; it is not a human voice recording).
 
 ## Screenshots
 
@@ -98,7 +98,7 @@ All variables are optional for local runs and validated in `lib/config/env.ts`. 
 - `docs/PRODUCTION_VERIFICATION_2026-12-16.md` — live Gemini, Supabase, Resend and Vercel results, security checks, Lighthouse, and remaining blockers
 - `docs/evidence/` — raw production smoke, E2E, Supabase, Resend and local live outputs
 - `docs/lighthouse/` — deployed mobile Lighthouse JSON reports and summary
-- `docs/DEMO_SCRIPT.md` — demo narration script; `docs/demo/metersift-demo.webm` — live screen recording
+- `docs/DEMO_SCRIPT.md` — demo narration script; `docs/demo/metersift-demo-narrated.mp4` — narrated live screen recording
 - `docs/source/provider-research-2026-12-16.md` — official Gemini and Freepi documentation notes, model choice, pricing/thinking/privacy/consent limitations
 - `LANDING_COPY.md`, `GTM.md`, `UNIT_ECONOMICS.md`, `METRICS.md`, `CUSTOMER_CONVERSATIONS.md` (real conversations, user-supplied), `RETRO.md`, `BUILD_LOG.md`
 - `docs/` — discovery report, requirement matrix, assignment compliance audit, audit report, production setup, production verification report, entrepreneurial audit, outreach messages, release readiness report, screenshot index, deployed/local screenshots, pricing source extracts, interview kit

@@ -24,7 +24,14 @@ describe("cost engine — edge cases and provenance", () => {
   it("flags stale pricing and lowers confidence when prices are older than the freshness window", () => {
     const fresh = runAudit({
       currency: "USD",
-      workloads: [workload({ id: "fresh", qualityRequirement: "good_enough" })],
+      workloads: [
+        workload({
+          id: "fresh",
+          provider: "mistral",
+          modelId: "mistral-large-4",
+          qualityRequirement: "must_stay_frontier",
+        }),
+      ],
       assumptions: { ...NO_EXTRA_LEVERS, pricingAsOf: "2026-12-16" },
     });
     const stale = runAudit({
@@ -36,6 +43,35 @@ describe("cost engine — edge cases and provenance", () => {
     expect(stale.issues.some((i) => i.code === "stale_pricing")).toBe(true);
     expect(fresh.lines[0]?.confidence).toBe("high");
     expect(stale.lines[0]?.confidence).toBe("low");
+  });
+
+  it("lowers confidence when the recommendation switches provider, an operational change", () => {
+    const result = runAudit({
+      currency: "USD",
+      workloads: [workload({ id: "switch", qualityRequirement: "good_enough" })],
+      assumptions: NO_EXTRA_LEVERS,
+    });
+    expect(result.lines[0]?.recommendedModelId).toBe("mistral-small-4");
+    expect(result.lines[0]?.currentModel.provider).toBe("openai");
+    expect(result.lines[0]?.recommendedModel?.provider).toBe("mistral");
+    expect(result.lines[0]?.confidence).toBe("medium");
+  });
+
+  it("keeps high confidence when the current model is already the cheapest qualifying choice", () => {
+    const result = runAudit({
+      currency: "USD",
+      workloads: [
+        workload({
+          id: "stay",
+          provider: "mistral",
+          modelId: "mistral-large-4",
+          qualityRequirement: "must_stay_frontier",
+        }),
+      ],
+      assumptions: NO_EXTRA_LEVERS,
+    });
+    expect(result.lines[0]?.recommendedModelId).toBe("mistral-large-4");
+    expect(result.lines[0]?.confidence).toBe("high");
   });
 
   it("handles invalid numeric input defensively without producing NaN", () => {

@@ -74,13 +74,13 @@ export function PublicReportView({
             <dd className="tabular-nums mt-1.5 text-2xl font-semibold text-[var(--color-accent)]">
               {usd(report.totals.monthlySavingsUsd)}
               <span className="mt-0.5 block text-xs font-medium text-[var(--color-accent)]">
-                {report.totals.savingsPercent}% lower
+                Up to {report.totals.savingsPercent}% lower (estimate)
               </span>
             </dd>
           </div>
           <div className="rounded-lg border border-[var(--color-line)] bg-white p-5">
             <dt className="text-xs font-medium uppercase tracking-wide text-[var(--color-ink-muted)]">
-              Annual savings
+              Annual savings (estimate)
             </dt>
             <dd className="tabular-nums mt-1.5 text-2xl font-semibold">
               {usd(report.totals.annualSavingsUsd)}
