@@ -13,13 +13,37 @@ export interface RateLimitDecision {
   resetAtMs: number;
 }
 
+const MAX_TRACKED_KEYS = 2048;
+const SWEEP_WINDOW_MS = 10 * 60 * 1000;
+
 export class RateLimiter {
   private readonly hits = new Map<string, number[]>();
 
   constructor(private readonly now: () => number = () => Date.now()) {}
 
+  /** Number of keys currently held in memory (for tests and diagnostics). */
+  get trackedKeys(): number {
+    return this.hits.size;
+  }
+
+  /** Drops idle keys, then evicts the oldest entries if a burst of unique IPs still exceeds the cap. */
+  private prune(current: number): void {
+    if (this.hits.size < MAX_TRACKED_KEYS) return;
+    const cutoff = current - SWEEP_WINDOW_MS;
+    for (const [key, timestamps] of this.hits) {
+      const newest = timestamps[timestamps.length - 1] ?? 0;
+      if (newest <= cutoff) this.hits.delete(key);
+    }
+    while (this.hits.size >= MAX_TRACKED_KEYS) {
+      const oldest = this.hits.keys().next().value;
+      if (oldest === undefined) break;
+      this.hits.delete(oldest);
+    }
+  }
+
   check(key: string, limit: number, windowMs: number): RateLimitDecision {
     const current = this.now();
+    this.prune(current);
     const windowStart = current - windowMs;
     const existing = this.hits.get(key) ?? [];
     const recent = existing.filter((timestamp) => timestamp > windowStart);
@@ -65,13 +89,15 @@ export type RateLimitBucket = keyof typeof RATE_LIMITS;
 export const defaultRateLimiter = new RateLimiter();
 
 export function getClientIp(request: Request): string {
+  // Prefer the single-value header set by the hosting proxy (Vercel sets
+  // x-real-ip) before the client-appendable x-forwarded-for list.
+  const realIp = request.headers.get("x-real-ip")?.trim();
+  if (realIp) return realIp;
   const forwarded = request.headers.get("x-forwarded-for");
   if (forwarded) {
     const first = forwarded.split(",")[0]?.trim();
     if (first) return first;
   }
-  const realIp = request.headers.get("x-real-ip")?.trim();
-  if (realIp) return realIp;
   return "unknown";
 }
 

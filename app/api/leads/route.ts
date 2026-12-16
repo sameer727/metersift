@@ -48,7 +48,7 @@ export async function POST(request: Request) {
 
   const store = services.getStore();
   const audit = await store.getAuditByAccessIdHash(services.hashAccessId(input.auditId));
-  if (!audit) {
+  if (!audit || Date.parse(audit.expiresAt) < Date.now()) {
     return jsonError(
       404,
       "audit_not_found",

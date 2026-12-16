@@ -2,14 +2,10 @@ import { extractIntake } from "@/lib/ai/intake";
 import { INTAKE_MAX_INPUT_CHARS } from "@/lib/ai/prompts";
 import { jsonError, rateLimitedResponse, rateLimitHeaders, readJsonBody } from "@/lib/api/http";
 import { checkRateLimit } from "@/lib/security/rate-limit";
-import getServerServices from "@/lib/server/services";
+import services from "@/lib/server/services";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-function getServices() {
-  return getServerServices;
-}
 
 /** Rate-limited, spend-capped, schema-validated plain-English workload extraction. */
 export async function POST(request: Request) {
@@ -36,7 +32,6 @@ export async function POST(request: Request) {
     );
   }
 
-  const services = getServices();
   const { provider } = services.getLlmProvider();
   const budget = services.getBudgetConfig();
   const outcome = await extractIntake(text, {

@@ -35,6 +35,11 @@ create table if not exists public.shared_reports (
 );
 
 create index if not exists shared_reports_audit_idx on public.shared_reports (audit_id);
+-- At most one active (non-revoked) public link per audit; a concurrent share
+-- request hits this constraint and re-reads the winning row.
+create unique index if not exists shared_reports_one_active_per_audit
+  on public.shared_reports (audit_id)
+  where revoked_at is null;
 
 create table if not exists public.leads (
   id uuid primary key,
@@ -121,14 +126,6 @@ $$;
 
 revoke all on function public.reserve_llm_budget(date, bigint, bigint) from public;
 
--- Shared rate-limit counters for multi-instance deployments.
-create table if not exists public.rate_limits (
-  bucket_key text not null,
-  window_start timestamptz not null,
-  hits integer not null default 0,
-  primary key (bucket_key, window_start)
-);
-
 -- Lock everything down: RLS on, no policies for anon/authenticated.
 alter table public.audits enable row level security;
 alter table public.shared_reports enable row level security;
@@ -136,7 +133,6 @@ alter table public.leads enable row level security;
 alter table public.email_deliveries enable row level security;
 alter table public.analytics_events enable row level security;
 alter table public.llm_spend enable row level security;
-alter table public.rate_limits enable row level security;
 
 revoke all on table public.audits from anon, authenticated;
 revoke all on table public.shared_reports from anon, authenticated;
@@ -144,7 +140,6 @@ revoke all on table public.leads from anon, authenticated;
 revoke all on table public.email_deliveries from anon, authenticated;
 revoke all on table public.analytics_events from anon, authenticated;
 revoke all on table public.llm_spend from anon, authenticated;
-revoke all on table public.rate_limits from anon, authenticated;
 
 -- Retention helper (run from a scheduled job or manually):
 -- delete from public.audits where expires_at < now();

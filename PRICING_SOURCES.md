@@ -4,7 +4,7 @@ Every price in the engine lives in `lib/pricing/catalog.ts` and traces to an off
 All prices were checked on **2026-12-16** (UTC). All amounts are USD per 1,000,000 tokens, list price, excluding taxes.
 Prices are stored in the catalog as integer micro-USD per 1M tokens so sub-cent rates (for example $0.0048) stay exact.
 
-> Verification notes: raw page snapshots are stored in `docs/source/pricing-probes-2026-12-16/`. A page fetch alone does not prove the numbers; each value below was read from the fetched page's pricing table or model page. Where a source was ambiguous or self-contradictory, that is recorded in "Verification notes" at the bottom.
+> Verification notes: text extracts of the fetched official pages are committed in `docs/source/pricing-probes-2026-12-16/` (raw HTML snapshots are kept locally and gitignored because of size and third-party embedded tokens). A page fetch alone does not prove the numbers; each value below was read from the fetched page's pricing table or model page. Where a source was ambiguous or self-contradictory, that is recorded in "Verification notes" at the bottom.
 
 ## OpenAI
 

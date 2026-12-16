@@ -42,3 +42,6 @@ tsconfig.tsbuildinfo
 
 # local QA screenshots (deployed screenshots go in docs/screenshots/deployed/)
 docs/screenshots/local/
+
+# raw third-party HTML snapshots (large, kept locally; text extracts committed)
+docs/source/pricing-probes-2026-12-16/*.html

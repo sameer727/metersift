@@ -117,7 +117,9 @@ export class LocalStore implements AuditStore {
       const existingByAuditEmail =
         lead.auditInternalId !== null
           ? data.leads.find(
-              (l) => l.auditInternalId === lead.auditInternalId && l.email === lead.email,
+              (l) =>
+                l.auditInternalId === lead.auditInternalId &&
+                l.email.toLowerCase() === lead.email.toLowerCase(),
             )
           : undefined;
       const existing = existingByKey ?? existingByAuditEmail;
