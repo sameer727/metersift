@@ -119,6 +119,23 @@ describe("Google Gemini provider request and response mapping", () => {
     expect(result.thoughtTokens).toBe(30);
   });
 
+  it("uses minimal thinking for Gemini 3.1 Flash-Lite", async () => {
+    const fetchMock = vi.fn(async () => jsonResponse(interactionBody("{}")));
+    vi.stubGlobal("fetch", fetchMock);
+    const provider = createGoogleProvider("test-google-key", "gemini-3.1-flash-lite");
+    await provider.complete({
+      systemPrompt: "s",
+      userPrompt: "u",
+      maxOutputTokens: 1024,
+      timeoutMs: 500,
+    });
+    const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    const body = JSON.parse(String(init.body)) as {
+      generation_config: { max_output_tokens: number; thinking_level: string };
+    };
+    expect(body.generation_config.thinking_level).toBe("minimal");
+  });
+
   it("normalizes missing usage metadata to zeros", async () => {
     vi.stubGlobal(
       "fetch",

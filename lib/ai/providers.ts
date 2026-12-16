@@ -265,6 +265,9 @@ export function createGoogleProvider(apiKey: string, model: string): LlmProvider
         mime_type: "application/json",
       };
       if (options.responseSchema) responseFormat.schema = options.responseSchema;
+      // Gemini 4 supports low/medium/high; Gemini 3.1 Flash-Lite supports minimal,
+      // which skips most thinking for faster, cheaper extraction.
+      const thinkingLevel = model.startsWith("gemini-4") ? "low" : "minimal";
 
       const response = await fetchWithTimeout(
         GOOGLE_INTERACTIONS_URL,
@@ -282,7 +285,7 @@ export function createGoogleProvider(apiKey: string, model: string): LlmProvider
             store: false,
             generation_config: {
               max_output_tokens: options.maxOutputTokens,
-              thinking_level: "low",
+              thinking_level: thinkingLevel,
             },
             response_format: responseFormat,
           }),
