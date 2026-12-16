@@ -100,6 +100,7 @@ test.describe("MeterSift end-to-end journeys", () => {
     // while production may have Resend configured and refuse an arbitrary domain.
     await expect(page.getByRole("status")).toContainText(
       /not configured|Lead saved|Report link sent/,
+      { timeout: 15_000 },
     );
   });
 
