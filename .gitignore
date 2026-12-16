@@ -33,3 +33,6 @@ next-env.d.ts
 # editor
 .vscode/
 .idea/
+
+# local adapter data (never commit)
+.data/
