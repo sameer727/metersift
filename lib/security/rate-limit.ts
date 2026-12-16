@@ -1,9 +1,12 @@
 /**
  * In-memory sliding-window rate limiter.
  *
- * Works per server instance. On a multi-instance deployment the persistent
- * rate-limit table (supabase/migrations/0001_init.sql) is the shared source of
- * truth; this remains the fast local guard. Documented in ARCHITECTURE.md.
+ * Works per server instance only (a deliberate simplicity trade-off; there is
+ * no shared rate-limit table). On a multi-instance serverless deployment each
+ * instance keeps its own counters, so limits are approximate. The LLM spend cap
+ * does NOT rely on this limiter: it uses the shared database ledger in
+ * supabase/migrations/0001_init.sql and fails closed without it. Documented in
+ * docs/AUDIT_REPORT.md and ARCHITECTURE.md.
  */
 export interface RateLimitDecision {
   allowed: boolean;
