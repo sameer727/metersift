@@ -107,6 +107,27 @@ describe("cost engine — downgrade lever", () => {
     expect(spills.lines[0]?.recommendedModelId).not.toBe("mistral-small-4");
   });
 
+  it("never recommends a deprecated model and flags current-model deprecation", () => {
+    const result = runAudit({
+      currency: "USD",
+      workloads: [
+        workload({
+          id: "argon-user",
+          provider: "google",
+          modelId: "gemini-4-argon",
+          qualityRequirement: "must_stay_frontier",
+        }),
+      ],
+      assumptions: NO_EXTRA_LEVERS,
+    });
+    const line = result.lines[0]!;
+    // The vendor deprecated this model, so it is only priced, never recommended.
+    expect(result.issues.some((i) => i.code === "deprecated_model")).toBe(true);
+    expect(line.topAlternatives.some((a) => a.modelId === "gemini-4-argon")).toBe(false);
+    // The frontier tier still holds, so the recommendation is a current frontier model.
+    expect(line.recommendedModelId).not.toBe("gemini-4-argon");
+  });
+
   it("lists top alternatives with price, quality level and a trade-off", () => {
     const result = runAudit({
       currency: "USD",

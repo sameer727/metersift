@@ -47,7 +47,7 @@ There is no single public benchmark covering every Dec 2026 model on all six tas
 | claude-opus-5-5             | Anthropic | flagship      | frontier | frontier      | frontier | frontier | frontier | frontier |
 | claude-sonnet-5-5           | Anthropic | mid           | strong   | strong        | strong   | strong   | strong   | strong   |
 | claude-haiku-5-5            | Anthropic | small         | capable  | strong        | strong   | capable  | capable  | light    |
-| gemini-4-argon              | Google    | flagship      | frontier | frontier      | frontier | frontier | frontier | frontier |
+| gemini-4-argon              | Google    | flagship      | frontier | frontier      | frontier | frontier | frontier | frontier | (deprecated by Google 2026-12-15; never recommended) |
 | gemini-4-neon               | Google    | mid           | strong   | strong        | strong   | strong   | strong   | strong   |
 | gemini-4-hydrogen           | Google    | small         | capable  | strong        | strong   | capable  | capable  | light    |
 | gemini-3.1-flash-lite       | Google    | small         | capable  | strong        | strong   | capable  | capable  | light    |

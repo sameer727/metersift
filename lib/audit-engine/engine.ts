@@ -339,8 +339,20 @@ export function runAudit(input: AuditInput): AuditResult {
     const lineIssues: AuditIssue[] = [];
     const currentCost = standardCostFor(currentModel, workload);
 
+    if (currentModel.availability === "deprecated") {
+      lineIssues.push({
+        code: "deprecated_model",
+        severity: "warning",
+        message: `${currentModel.displayName} has been deprecated by ${currentModel.provider}; migrate to a current model — the estimate below uses its last listed prices.`,
+        workloadId: workload.id,
+      });
+    }
+
     // ---- Step 1: right-size the model (cheapest model meeting quality + context) ----
-    const eligible = MODEL_CATALOG.filter((m) => meetsRequirement(m, workload)).sort((a, b) => {
+    // Deprecated models are never candidates: the vendor no longer sells them to new users.
+    const eligible = MODEL_CATALOG.filter(
+      (m) => m.availability !== "deprecated" && meetsRequirement(m, workload),
+    ).sort((a, b) => {
       const costDiff = standardCostFor(a, workload) - standardCostFor(b, workload);
       if (costDiff !== 0) return costDiff;
       if (a.modelId === workload.modelId) return -1;

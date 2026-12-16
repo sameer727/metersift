@@ -179,8 +179,9 @@ export default function MethodologyPage() {
             . The per-model list prices are below; cache conditions, batch terms and exclusions live
             in the repository&apos;s <span className="font-mono">PRICING_SOURCES.md</span>.
             &ldquo;Preview&rdquo; models are vendor-marked previews that may change or be withdrawn;
-            &ldquo;n/a&rdquo; means the vendor publishes no price for that lever, so no saving is
-            claimed.
+            &ldquo;Deprecated&rdquo; models have been withdrawn by the vendor and are shown only to
+            price existing usage — MeterSift never recommends them; &ldquo;n/a&rdquo; means the
+            vendor publishes no price for that lever, so no saving is claimed.
           </p>
           <div className="overflow-x-auto rounded-md border border-[var(--color-line)] bg-white">
             <table className="w-full min-w-[720px] text-left text-xs">
@@ -228,6 +229,10 @@ export default function MethodologyPage() {
                       {model.availability === "preview" ? (
                         <span className="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-[var(--color-warn)]">
                           Preview
+                        </span>
+                      ) : model.availability === "deprecated" ? (
+                        <span className="rounded-full bg-red-100 px-2 py-0.5 font-semibold text-[var(--color-danger)]">
+                          Deprecated
                         </span>
                       ) : (
                         <span className="text-[var(--color-ink-muted)]">Public</span>

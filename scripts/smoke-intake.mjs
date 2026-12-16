@@ -66,7 +66,9 @@ for (const testCase of cases) {
       ok,
       provider: json?.provider ?? null,
       usedMockParser: json?.usedMockParser ?? null,
-      code: json && json.ok === false ? (json.code ?? null) : null,
+      // Guard errors (rate limit, CSRF, media type) use the nested {error:{code,message}}
+      // shape; intake parser failures return code/message at the top level.
+      code: json && json.ok === false ? (json.code ?? json.error?.code ?? null) : null,
       lineCount: Array.isArray(json?.data?.workloads) ? json.data.workloads.length : 0,
       inferredCount: Array.isArray(json?.data?.workloads)
         ? json.data.workloads.reduce(
@@ -77,7 +79,7 @@ for (const testCase of cases) {
         : 0,
       usage: json?.usage ?? null,
       latencyMs,
-      message: json && json.ok === false ? (json.message ?? null) : null,
+      message: json && json.ok === false ? (json.message ?? json.error?.message ?? null) : null,
     };
     results.push(result);
     console.log(JSON.stringify(result));
