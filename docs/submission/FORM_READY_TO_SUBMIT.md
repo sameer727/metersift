@@ -18,22 +18,22 @@ answer so the link and this sheet cannot drift apart.
 
 ## Still to paste (owner facts — deliberately left blank in the link)
 
-| # | Question | Value |
-| - | -------- | ----- |
-| 1 | Full Name | _owner_ |
-| 2 | Phone (with country code) | _owner_ |
-| 3 | Where are you based right now? City, Country | _owner_ |
-| 4 | Current Status | _owner: College student / Recent graduate / Working full-time / freelance / Between things_ |
-| 5 | Institution and graduation year | _owner_ |
-| 6 | LinkedIn URL (optional) | _owner, or blank_ |
-| 7 | Personal website / portfolio (optional) | _owner, or blank_ |
-| 12 | Have your three user interviews actually happened? | **"I didn't get to it"** unless real conversations exist — the form says it can tell |
-| 13 | Hours spent | _owner: Under 15 / 15–25 / 25–40 / 40–60 / Over 60_ |
-| 14 | If "Other", specify which AI tool(s) | `Claude Code (FreePi CLI) with Gemini 3.1 Flash-Lite as the app's live intake provider` |
-| 15 | When can you start an internship? | _owner_ |
-| 16 | Internship duration available | _owner_ |
-| 17 | Anything else (optional) | blank, or one line of genuine context. The form says most strong applicants leave it blank |
-| 18 | How did you hear about this role? | _owner_ |
+| #   | Question                                           | Value                                                                                       |
+| --- | -------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| 1   | Full Name                                          | _owner_                                                                                     |
+| 2   | Phone (with country code)                          | _owner_                                                                                     |
+| 3   | Where are you based right now? City, Country       | _owner_                                                                                     |
+| 4   | Current Status                                     | _owner: College student / Recent graduate / Working full-time / freelance / Between things_ |
+| 5   | Institution and graduation year                    | _owner_                                                                                     |
+| 6   | LinkedIn URL (optional)                            | _owner, or blank_                                                                           |
+| 7   | Personal website / portfolio (optional)            | _owner, or blank_                                                                           |
+| 12  | Have your three user interviews actually happened? | **"I didn't get to it"** unless real conversations exist — the form says it can tell        |
+| 13  | Hours spent                                        | _owner: Under 15 / 15–25 / 25–40 / 40–60 / Over 60_                                         |
+| 14  | If "Other", specify which AI tool(s)               | `Claude Code (FreePi CLI) with Gemini 3.1 Flash-Lite as the app's live intake provider`     |
+| 15  | When can you start an internship?                  | _owner_                                                                                     |
+| 16  | Internship duration available                      | _owner_                                                                                     |
+| 17  | Anything else (optional)                           | blank, or one line of genuine context. The form says most strong applicants leave it blank  |
+| 18  | How did you hear about this role?                  | _owner_                                                                                     |
 
 ## Answers already in the link
 

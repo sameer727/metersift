@@ -30,16 +30,16 @@ Both use the dedicated Chrome profile at `spendlens/.data/agent-profile`. Only t
 yours; Google and LinkedIn both block scripted sign-in, and bypassing that is not attempted.
 
 a. **Google sign-in — the only hard prerequisite for the form.** The form is fully mapped and a
-   verified prefill link is ready at `.data/qa-day3/prefill-url.txt` (16 of 23 answers carried in
-   the URL: repo, deploy, file checklist, CI, days, the three written answers, AI-tools checkbox).
-   After you sign in, the remaining answers are copied from
-   `docs/submission/FORM_READY_TO_SUBMIT.md` and the Submit button is yours to press. The
-   confirmation email (within 1 hour) is the receipt — save it.
+verified prefill link is ready at `.data/qa-day3/prefill-url.txt` (16 of 23 answers carried in
+the URL: repo, deploy, file checklist, CI, days, the three written answers, AI-tools checkbox).
+After you sign in, the remaining answers are copied from
+`docs/submission/FORM_READY_TO_SUBMIT.md` and the Submit button is yours to press. The
+confirmation email (within 1 hour) is the receipt — save it.
 
 b. **LinkedIn sign-in** (optional but high-value) — unlocks the GenerativeAI Community's
-   agent-application path at genaicommunity.ai. Approval brings the WhatsApp invitation to the
-   Bangalore community where LLM compute costs are discussed — the most direct route to the three
-   conversations.
+agent-application path at genaicommunity.ai. Approval brings the WhatsApp invitation to the
+Bangalore community where LLM compute costs are discussed — the most direct route to the three
+conversations.
 
 ## 5. Outreach while sign-ins are pending
 
