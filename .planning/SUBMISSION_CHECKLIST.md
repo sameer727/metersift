@@ -20,6 +20,12 @@ State after **production deployment and live verification, 2026-12-16 evening**.
 - [x] Root docs updated with real evidence: README, ARCHITECTURE, TESTS, PROMPTS, PRICING_SOURCES, MODEL_TIERS, docs/PRODUCTION_VERIFICATION_2026-12-16.md, docs/RELEASE_READINESS_REPORT.md, docs/ASSIGNMENT_COMPLIANCE_AUDIT.md, docs/AUDIT_REPORT.md, docs/PRODUCTION_SETUP.md, docs/SKILL_LOG.md, docs/evidence/, docs/lighthouse/
 - [x] `npm test` **19 files / 192 tests**; `npm run verify` exit 0; local E2E 12/12; local layout audit 22/22 (earlier)
 
+## Freeze state — end of December 17 (approved)
+
+- HEAD `ee837b9`, CI success, production healthy (all integrations live), working tree clean.
+- Baseline: 204 tests · 14/14 local E2E (isolated test store — production DB no longer touched by tests) · 12/12 production E2E (Dec 16) · 24/24 layout states · Lighthouse 96–100/100/100 · pricing revalidated across all 7 providers · retention scheduled (pg_cron, nightly, dry-run-capable, PUBLIC grant revoked) · feedback page live at /feedback (RLS-verified, rate-limited, honeypotted).
+- December 17 development is **closed**. Dec 18–20 sessions: only release verification, genuine feedback fixes, pricing corrections, reproducible bug fixes, visual quality, documentation.
+
 ## Remaining — human-owned / calendar (do not fake)
 
 - [ ] **3 real customer conversations** → `CUSTOMER_CONVERSATIONS.md` (150–300 words each, 3+ verbatim quotes, consent, what changed; template is not submittable)

@@ -41,6 +41,10 @@ Final polish pass deployed: tap-target fixes (WCAG 2.5.8), engine context/confid
 - **Security:** 415 text/plain, 403 cross-origin, random audit/share 404, CSP/COOP/HSTS/nosniff/DENY present, no `X-Powered-By`; 5 pages + 11 client JS bundles scanned for real secrets → 0 leaks; production rate-limit 429 observed.
 - **Screenshots/demo:** `docs/screenshots/deployed/` (desktop + mobile) and `docs/demo/metersift-demo.webm` with `docs/DEMO_SCRIPT.md`. Vision review unavailable (`look_at_image`), video not watched back.
 
+## Freeze state (end of 2026-12-17, owner-approved)
+
+Development for Dec 17 is closed at `ee837b9` (CI success, tree clean, production healthy). Key gains over the Day-2 baseline: customer feedback channel live at `/feedback` (migration 0004, RLS-verified, operator-controlled retention), automated tests fully isolated from the production database (isolation defect found and fixed), pricing revalidated for all 7 providers with zero price changes (one deprecation handled), retention scheduled with a hardened revoke, 204 tests / 14 E2E / 24 layout states. Remaining work is owner-owned (conversations, hours, RETRO, visual review, form submission) plus genuine-only sessions Dec 18–20.
+
 ## Verification snapshot (2026-12-16)
 
 - `npm test`: **19 files, 195 tests passed** (3 engine tests added in the final polish pass: context window counts output tokens; vendor-switch confidence is medium).
