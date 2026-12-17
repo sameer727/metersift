@@ -1,11 +1,11 @@
 # MeterSift demo recording
 
-- **Recording:** `docs/demo/metersift-demo-narrated.mp4` (1 min 52 s, 1280×720, H.264 + AAC, burned-in captions; 2026-12-16, recorded against <https://metersift.vercel.app>)
+- **Recording:** `docs/demo/metersift-demo-narrated.mp4` (1 min 52 s, 1280×830, H.264 + AAC, burned-in captions in a band below the page; re-rendered 2026-12-17 against <https://metersift.vercel.app>)
 - **Narration disclosure:** the voiceover is **AI-generated** — synthesized locally with the Windows SAPI system voice "Microsoft David Desktop" from this script. It is not a human recording and does not imitate any person. Segments were aligned to recorded interaction milestones (`.data/demo-milestones.json`); captions are burned into the video.
-- **Audio:** none in the file — record the voiceover below separately in your own voice, or present the recording live.
+- **Audio:** the mp4 includes the synthesized narration track. Record your own voice (or present live) if you prefer a human voice.
 - **Data shown:** a fictional sample workload, not a real customer. No credentials, API keys, email addresses or real customer data appear.
 - **What the recording actually shows:** landing page → live plain-English extraction by Google Gemini (`gemini-3.1-flash-lite`) → editable review step → generated report with the deterministic savings breakdown → interactive simulator → email-capture form (not submitted) → public share link and sanitized public report.
-- **Known tooling limitation:** the recording was made with Playwright; the agent could not watch the video back because `look_at_image`/vision review is unavailable on this account. Watch it once before sending it to anyone.
+- **Verification:** the captions were reviewed frame-by-frame after the 2026-12-17 re-render (no overlap, no mojibake) and caption starts were measured within 0.143 s of each spoken onset; see `docs/VISUAL_QA_REPORT.md`.
 
 ## Narration script (about 2 minutes)
 
