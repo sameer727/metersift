@@ -15,7 +15,7 @@ submitted by the account owner (see `GOOGLE_FORM_FIELDS.md` beside this file for
 
 ## Required root files (all present, plain Markdown)
 
-`README.md` · `ARCHITECTURE.md` · `BUILD_LOG.md` · `RETRO.md` · `TESTS.md` ·
+`README.md` · `ARCHITECTURE.md` · `DEVLOG.md, BUILD_LOG.md` · `RETRO.md` · `TESTS.md` ·
 `.github/workflows/ci.yml` · `PRICING_SOURCES.md` · `MODEL_TIERS.md` · `PROMPTS.md` · `GTM.md` ·
 `UNIT_ECONOMICS.md` · `CUSTOMER_CONVERSATIONS.md` · `LANDING_COPY.md` · `METRICS.md`
 
@@ -85,3 +85,12 @@ limits per IP per endpoint; honeypot on the lead form; public reports built from
 - [ ] Commits on ≥ 5 distinct calendar days (`GIT-01`) — 1/5 as of 2026-12-16; genuine work Dec 17–20 (plan: `docs/DEV_PLAN_DEC17-20.md`)
 - [ ] `BUILD_LOG.md` Days 2–6 with real hours; `RETRO.md` in author's voice; 3 real customer conversations (`FILE-03`, `FILE-04`, `FILE-12`) — user-owned; kit in `docs/CUSTOMER_RESEARCH_PLAYBOOK.md`
 - [ ] Google Form submitted by account owner before the deadline (`DEL-01`)
+
+## Update 2026-12-17
+
+- The submission form requires Google sign-in; the final submit is a signed-in personal action
+  (details and page-1 facts in `docs/submission/GOOGLE_FORM_FIELDS.md`).
+- The form's required-files checklist includes `DEVLOG.md`, which the assignment PDF did not
+  name. `DEVLOG.md` now exists at the repo root with the evidence-backed development history.
+- Visual QA report added: `docs/VISUAL_QA_REPORT.md` (two real defects fixed and verified; four
+  model claims refuted with measurements).

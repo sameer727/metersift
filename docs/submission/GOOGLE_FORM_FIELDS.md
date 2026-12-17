@@ -23,3 +23,18 @@ add attestations the form does not ask for. Submit before **2026-12-21, 11:59 PM
 - [ ] `RETRO.md` is in your own voice with your self-ratings.
 - [ ] Latest commit on `main` shows green CI checks.
 - [ ] You have personally looked at the live app, the screenshots and the demo video.
+
+## Form facts discovered on 2026-12-17 (read-only recon)
+
+- Title: "Credex Web Dev Intern Assignment - Round 1 Submission". 5 pages. First question: Email
+  (required; "Record my email address with my response").
+- The form requires **Google sign-in** ("To fill out this form, you must be signed in."), so the
+  final submission must be made from the owner's signed-in browser. Automated submission is not
+  possible and was not attempted.
+- The required-files checklist on page 1 includes **`DEVLOG.md`** in addition to the fourteen
+  files named in the assignment PDF. `DEVLOG.md` is now present at the repo root (created
+  2026-12-17, see this repo).
+- The form states: "Submissions close within 6 Days once you receive the form. Late submissions
+  are not reviewed." Consistent with the 2026-12-21 11:59 PM IST deadline.
+- An automatic confirmation email arrives within 1 hour of submission; check spam and save it as
+  the submission confirmation.
