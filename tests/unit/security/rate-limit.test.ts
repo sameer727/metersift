@@ -7,6 +7,8 @@ import {
 } from "@/lib/security/budget";
 import { describe, expect, it } from "vitest";
 
+import { RATE_LIMITS } from "@/lib/security/rate-limit";
+
 describe("rate limiter", () => {
   it("allows requests up to the limit and blocks the next one", () => {
     const now = 1_000_000;
@@ -106,5 +108,13 @@ describe("hard daily LLM spend cap", () => {
     expect(todayUtc(new Date("2026-12-16T23:59:59-05:00"))).toBe("2026-12-17");
     expect(capUsdToMicroUsd(-1)).toBe(5_000_000);
     expect(capUsdToMicroUsd(500)).toBe(100_000_000); // clamped to the 100 USD ceiling
+  });
+});
+
+describe("endpoint buckets", () => {
+  it("configures the feedback bucket at the same abuse level as leads", () => {
+    expect(RATE_LIMITS.feedback).toEqual({ limit: 5, windowMs: 10 * 60 * 1000 });
+    expect(RATE_LIMITS.leads).toEqual({ limit: 5, windowMs: 10 * 60 * 1000 });
+    expect(RATE_LIMITS.intake.limit).toBeLessThanOrEqual(10);
   });
 });
