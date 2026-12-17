@@ -120,8 +120,9 @@ export default function PrivacyPage() {
             <li>Audits and their private report links: 180 days by default.</li>
             <li>Analytics events: 90 days by default. LLM spend counters: 60 days by default.</li>
             <li>
-              Leads and email delivery records are kept until deleted on request or when the
-              operator runs the retention cleanup.
+              Expired audits, analytics events and spend counters are removed nightly by a scheduled
+              database job. Leads and email delivery records are kept until deleted on request or by
+              explicit operator action.
             </li>
             <li>
               To request deletion of a report or any lead record, contact the operator of this

@@ -1,6 +1,6 @@
 # Pricing Sources
 
-Revalidated 2026-12-17 against the live official pages for OpenAI, Anthropic and Google: no price changed. One availability change — Google deprecated Gemini 4 Argon effective 2026-12-15 (evidence: `docs/evidence/pricing-revalidation-2026-12-17.json`).
+Revalidated 2026-12-17 against the live official pages for **all seven providers** (OpenAI, Anthropic, Google on 2026-12-16/17; DeepSeek, Mistral, Groq, Together on 2026-12-17): no price changed; context windows re-confirmed. One availability change — Google deprecated Gemini 4 Argon effective 2026-12-15 (evidence: `docs/evidence/pricing-revalidation-2026-12-17.json` and `docs/evidence/pricing-revalidation-2026-12-17-remaining.json`).
 
 Every price in the engine lives in `lib/pricing/catalog.ts` and traces to an official vendor pricing page below.
 Catalog version: **2026.12.16.2** · Prices checked on **2026-12-16** (UTC). All amounts are USD per 1,000,000 tokens, list price, excluding taxes.

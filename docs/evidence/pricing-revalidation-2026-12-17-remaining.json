@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-17",
+  "scope": "Remaining providers after the Day-2 OpenAI/Anthropic/Google revalidation",
+  "deepseek": {
+    "source": "https://api-docs.deepseek.com/quick_start/pricing",
+    "deepseek-flash": {
+      "input_peak": 0.3,
+      "output_peak": 1.2,
+      "cache_hit_peak": 0.006,
+      "context": "1M — matches catalog (1,000,000); served by DeepSeek-V4.1-Flash-1214",
+      "status": "match"
+    },
+    "deepseek-v4-pro": {
+      "input_peak": 1.32,
+      "output_peak": 3.96,
+      "cache_hit_peak": 0.044,
+      "status": "match"
+    },
+    "note": "Off-peak is half of peak; catalog models at peak rates as documented."
+  },
+  "mistral": {
+    "sources": [
+      "https://docs.mistral.ai/models/mistral-large-4-0",
+      "https://docs.mistral.ai/models/mistral-small-4-0-26-03",
+      "https://docs.mistral.ai/models/ministral-3-3b-25-12"
+    ],
+    "mistral-large-4": { "input": 0.7, "output": 2.1, "status": "match" },
+    "mistral-small-4": { "input": 0.15, "output": 0.6, "status": "match" },
+    "ministral-3-3b": { "input": 0.1, "output": 0.1, "status": "match" }
+  },
+  "groq": {
+    "source": "https://console.groq.com/docs/models",
+    "gpt-oss-120b": { "input": 0.33, "output": 0.71, "context": 131072, "status": "match" },
+    "gpt-oss-20b": { "input": 0.17, "output": 0.36, "context": 131072, "status": "match" },
+    "qwen3.8-27b": {
+      "input": 0.8,
+      "output": 4.0,
+      "context": 131072,
+      "status": "match (still listed, not deprecated)"
+    }
+  },
+  "together": {
+    "source": "https://www.together.ai/pricing",
+    "kimi-k3.1-pro": { "input": 2.0, "output": 10.0, "status": "match" },
+    "glm-5.3": { "input": 1.26, "output": 3.96, "status": "match" },
+    "minimax-m3.1-flash": { "input": 0.15, "output": 0.6, "status": "match" },
+    "note": "Together also resells DeepSeek V4.1 Flash 1214 at $0.24/$0.96 — a hosted price not in the catalog (catalog prices DeepSeek direct)."
+  },
+  "conclusion": "22 of 23 catalog models re-confirmed at identical prices; the 23rd (gemini-4-argon) was handled as a vendor deprecation on the same date. Zero catalog price changes required. Raw page snapshots in .data/ (gitignored)."
+}
