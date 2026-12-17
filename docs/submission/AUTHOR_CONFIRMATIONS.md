@@ -24,14 +24,31 @@ All five RETRO answers are full drafts in plain first-person language. Read them
 sentence does not sound like you, change it. No rewrite is required for the content to be
 accurate — it is all drawn from the repo's actual history.
 
-## 4. Final Google Form submission (signed in)
+## 4. Two one-step sign-ins (everything else is automated after them)
 
-The form requires Google sign-in and cannot be filled anonymously. The dedicated Chrome profile
-(`spendlens/.data/agent-profile`) was created for this: sign in once in the window that was
-opened for you (or run the relaunch command in `docs/submission/GOOGLE_FORM_FIELDS.md`), after
-which the fields are populated from the prepared values and the submission waits at the review
-screen for your final confirmation click. The confirmation email (within 1 hour) is the receipt —
-save it.
+Both use the dedicated Chrome profile at `spendlens/.data/agent-profile` (a normal Chrome window;
+automation resumes on the authenticated session afterwards — sign-in itself is never automated,
+because Google and LinkedIn block that and it is not bypassed).
+
+a. **Google sign-in** — unlocks the form fill and Gmail outreach. The window opened for you shows
+the submission form; sign in, then say "done" (or just leave the window open). The form is then
+populated from the prepared values and waits at the review screen for your final click. The
+confirmation email (within 1 hour) is the receipt — save it.
+
+b. **LinkedIn sign-in** (optional but high-value) — unlocks the GenerativeAI Community's official
+agent-application path: genaicommunity.ai explicitly supports agents applying with a consent
+token ("Sign in with LinkedIn, then open API management to save consent and generate your
+token"). With that token the membership application is submitted through their API; approval
+brings the WhatsApp invitation that leads to the Bangalore community where LLM compute costs
+are discussed — the most direct route to the three required conversations.
+
+## 5. Outreach while sign-ins are pending
+
+`docs/OUTREACH_MESSAGES.md` (23 message models + follow-up and referral templates) and
+`docs/CUSTOMER_RESEARCH_PLAYBOOK.md` (profiles, channels, questionnaire, interview template,
+participant test path) contain everything needed to send outreach manually in under five
+minutes: copy one message, paste a recipient, send. The channels and their rules are in
+`docs/CUSTOMER_RESEARCH_SHORTLIST.md`.
 
 ---
 
