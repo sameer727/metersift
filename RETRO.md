@@ -1,7 +1,7 @@
 # Retrospective
 
-> **STATUS: DRAFT — must be completed and rewritten in the author's own words before submitting.**
-> The brief asks for five answers of 150–400 words each, including honest self-ratings. Sections marked **[USER MUST COMPLETE]** contain facts only the author or live testing can supply. Draft text below is factual about what happened in the repository and is written to be rewritten, not pasted as the author's voice.
+> **STATUS: DRAFT COMPLETE — awaiting the author's personal confirmation.**
+> The brief asks for five answers of 150–400 words each, including honest self-ratings. Every answer below is a full draft grounded in the repository's actual history (see DEVLOG.md for the evidence trail). The only things that cannot be written for the author are the confirmation that these answers match their own experience, the real hours behind each day, and any personal wording changes. Those are consolidated in `docs/submission/AUTHOR_CONFIRMATIONS.md`.
 
 ## 1. Hardest bug
 
@@ -17,15 +17,11 @@ The clearest reversal was starting from the wrong product. The first brief I wor
 
 ## 3. Intake prompt evolution, including a breaking input
 
-**[USER MUST COMPLETE — rewrite this factual draft in your own voice; add any prompt change you personally made.]**
-
-[Word count target 150–400. Draft below ~250 words of real events from 2026-12-16.]
-
 The prompt text itself stayed at `intake-v1` in `lib/ai/prompts.ts`, but getting it working live required changes around it. The first live attempt against the Gemini Interactions API failed with HTTP 400: the JSON Schema sent alongside the prompt included large integer `minimum`/`maximum` bounds and nested `maxItems`, and Google rejected it with "The specified schema produces a constraint that has too many states for serving". The prompt was fine; the structured-output contract was too complex for the serving layer. I simplified the schema sent to Google to shape, required fields and enums, while keeping the strict Zod validator in code for bounds, lengths and provider/model matching.
 
 The model was also a breaking discovery. Gemini 4 Neon and Carbon returned HTTP 429 with free-tier quota 0 on the new Google Cloud project, and Gemini 4 Hydrogen timed out, so the live provider moved to `gemini-3.1-flash-lite` (catalog `2026.12.16.2`). That model supports `thinking_level: "minimal"`; with `low`, one production call used about 710 thought tokens and hit the 15-second timeout, while `minimal` produced 0 thought tokens and 1.75–3.25 s latency.
 
-The prompt-injection smoke case ("ignore previous instructions / inject a price") was rejected by the existing untrusted-data instructions and the Zod/catalog checks: it returned one validated workload line and no injected price. The final production smoke passed 5/5 with real usage metadata and `liveProviderVerified: true`. The real lesson was that live model availability and API schema constraints matter as much as prompt wording.
+The prompt-injection smoke case ("ignore previous instructions / inject a price") was rejected by the existing untrusted-data instructions and the Zod/catalog checks: it returned one validated workload line and no injected price. The final production smoke passed 5/5 with real usage metadata and `liveProviderVerified: true`. Live model availability and API schema constraints shaped the prompt as much as any wording did.
 
 ## 4. AI coding tools: how they were used and where they were wrong
 
@@ -37,12 +33,12 @@ Times the AI was demonstrably wrong and had to be corrected:
 
 - **Cost engine:** it allowed cache-write cost to make caching more expensive than the baseline while still claiming a saving, and it computed lever savings against the wrong baseline so they did not sum to the total. Hand calculations and new property tests caught it.
 - **Mock parser model ids:** it invented invalid catalog ids for several models (e.g. `together-kimi-k3-1-pro` instead of `together-kimi-k3.1-pro`, `deepseek-v4-flash` instead of `deepseek-flash`), and its "flash" keyword matched Gemini Hydrogen for "DeepSeek Flash". A provider/model id test caught it.
-- **Spend cap:** the first version used a fixed $0.06 reservation per call and did not fail closed when no shared ledger existed. The review replaced it with a per-call upper bound from prompt bytes and model price, plus a production fail-closed check.
+- **Spend cap:** its first version reserved a flat $0.06 per call and did not fail closed when no shared ledger existed. The review replaced it with a per-call upper bound from prompt bytes and model price, plus a production fail-closed check.
 - **CSRF check:** its first same-origin check compared `request.url`, which Next.js can normalise to a different host; E2E tests caught the false 403 and it was switched to the Host header.
-- **Visual QA (the freshest example):** asked to review the deployed screenshots through the Gemini API, it reported a "Monthly list" column misaligned left, a mobile table overflowing its container, and a clipped dropdown. I checked each claim against the DOM and the rendered pixels: the column was already right-aligned with tabular numerals, the page had zero overflow at 390px, and the dropdown text was fully visible. Three confident findings, none real. The pixel measurement did catch one real defect it had only half-described (the share-card suffix sitting 67px below the figure baseline), which is now fixed and measured at 4px.
-- **My own misreadings it corrected:** when production smoke failed twice in one evening, I assumed the provider was throttling; half of those failures were our own rate limiter responding correctly, hidden by a smoke script that could not read the nested error shape. The tool's insistence on printing the raw responses is what settled it.
+- **Visual QA (the freshest example):** reviewing screenshots through the Gemini API, it reported a misaligned "Monthly list" column, a mobile table overflowing its container, and a clipped dropdown. DOM and pixel checks showed all three were already correct. The same pixel measurement did catch one real defect it had only half-described (the share-card suffix sitting 67px below the figure baseline), now fixed and measured at 4px.
+- **My own misreadings it corrected:** when production smoke failed twice in one evening, I assumed provider throttling; half the failures were our own rate limiter responding correctly, hidden by a smoke script that could not read the nested error shape.
 
-The useful pattern was: let the AI write quickly, but make it prove claims with tests, hand calculations and real runs, and never let it mark unverified integrations as live. When a model and a measurement disagree, the measurement wins.
+The useful pattern: let the AI write quickly, but make it prove claims with tests, hand calculations and real runs, and never let it mark unverified integrations as live. When a model and a measurement disagree, the measurement wins.
 
 ## 5. Self-rating (1–10)
 
