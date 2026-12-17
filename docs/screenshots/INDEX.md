@@ -77,3 +77,5 @@ Deployed Lighthouse was measured on <https://metersift.vercel.app> on 2026-12-16
 | `13-share-mobile.png`        | `/share/<public-id>`                 | 390 × 844 (DPR 2) | Share mobile                         |
 
 Demo recording: `docs/demo/metersift-demo-narrated.mp4` (1280 × 720, H.264 + AAC, burned-in captions, AI-generated SAPI narration per `docs/DEMO_SCRIPT.md`). **Not watched back or visually reviewed by the agent** (verified programmatically: codec, duration, and narration audio levels at expected offsets).
+| `08-feedback-desktop.png` | /feedback form, desktop 1366px, production | 2026-12-17 |
+| `08-feedback-mobile.png` | /feedback form, mobile 390px, production | 2026-12-17 |
