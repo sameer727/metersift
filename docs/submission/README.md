@@ -64,7 +64,7 @@ limits per IP per endpoint; honeypot on the lead form; public reports built from
    unavailable on this account); they were verified programmatically (DOM layout audit 22/22,
    codec/duration/audio-level checks) and require human eyes before submission.
 4. **Rate limiting is per-instance** (in-memory), not global; the financial cap is global (DB).
-5. **Retention** (180-day expiry) is documented in SQL comments but no scheduler is configured.
+5. **Retention** is now **scheduled** (pg_cron job nightly, `0002_retention.sql`, dry-run-capable, live-verified 2026-12-17; leads remain operator-controlled).
 6. **Tier placements are judgment calls** with cited sources, not benchmark scores.
 7. **Free-tier Gemini quotas apply**: after several audits in a short window the provider can
    return HTTP 429; the UI then shows the honest timeout/rate-limit message and the manual form

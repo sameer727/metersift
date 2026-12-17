@@ -95,6 +95,8 @@ flowchart LR
 
 ## What changes to handle 10,000 reports/day
 
+Retention is enforced by a scheduled idempotent SQL job (`0002_retention.sql`): audits past their 180-day expiry (with public-report cascade) nightly at 03:17 UTC, analytics after 90 days, spend counters after 60 days; leads are deleted only on request or by explicit operator action. Dry-run mode reports what would be deleted without deleting.
+
 Roughly 20× the current design ceiling and ~100× a realistic launch day. The first bottlenecks would be database writes, the OG image render, and per-instance rate limiting.
 
 1. **Writes:** keep the single Postgres, add a connection pooler (Supabase pgbouncer) and index maintenance; batch analytics events (the current code inserts one row per event) through a tiny queue or 1-second buffer. Audits stay single-row inserts; at 10k/day (~7 writes/min average) Postgres is comfortable if events are batched.
