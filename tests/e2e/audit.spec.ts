@@ -234,4 +234,24 @@ test.describe("MeterSift end-to-end journeys", () => {
     await expect(table.getByText("Preview", { exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: /platform\.openai\.com/ }).first()).toBeVisible();
   });
+
+  test("feedback page accepts a completed questionnaire and confirms receipt", async ({ page }) => {
+    await page.goto("/feedback");
+    await page.locator("#fb-role").selectOption("saas_developer");
+    await page.locator("#fb-payer").selectOption("company_pays");
+    await page.getByLabel("OpenAI", { exact: true }).check();
+    await page.locator("#fb-spend").selectOption("100_500");
+    await page.locator("#fb-challenge").fill("Estimating feature cost before launch.");
+    await page
+      .locator("#fb-trust")
+      .fill("Caching math looked right; the routing split felt optimistic for our traffic.");
+    await page.locator("#fb-score").selectOption("4");
+    await page.locator("#fb-reuse").selectOption("yes");
+    await page.getByRole("button", { name: "Send feedback" }).click();
+    await expect(page.getByRole("heading", { name: "Thank you — feedback received." })).toBeVisible(
+      {
+        timeout: 15_000,
+      },
+    );
+  });
 });

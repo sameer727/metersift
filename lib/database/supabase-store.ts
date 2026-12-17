@@ -5,6 +5,7 @@ import type {
   StoredAnalyticsEvent,
   StoredAudit,
   StoredEmailDelivery,
+  StoredFeedback,
   StoredLead,
   StoredShare,
 } from "./types";
@@ -238,6 +239,26 @@ export class SupabaseStore implements AuditStore {
       created_at: event.createdAt,
     });
     if (error) throw new Error(`recordEvent failed: ${error.message}`);
+  }
+
+  async createFeedback(response: StoredFeedback): Promise<void> {
+    const { error } = await this.client.from("feedback_responses").insert({
+      id: response.id,
+      role: response.role,
+      payer_status: response.payerStatus,
+      providers: response.providers,
+      spend_band: response.spendBand,
+      challenge: response.challenge,
+      techniques: response.techniques,
+      trust_feedback: response.trustFeedback,
+      usefulness_score: response.usefulnessScore,
+      missing: response.missing,
+      reuse_intent: response.reuseIntent,
+      quote_consent: response.quoteConsent,
+      email: response.email,
+      created_at: response.createdAt,
+    });
+    if (error) throw new Error(`createFeedback failed: ${error.message}`);
   }
 
   async ping(): Promise<boolean> {

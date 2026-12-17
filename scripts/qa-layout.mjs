@@ -32,6 +32,7 @@ const STATE_NAMES = [
   "share",
   "example",
   "methodology",
+  "feedback",
   "privacy",
   "not-found",
   "audit-fallback",
@@ -332,6 +333,12 @@ try {
 
     await runState("methodology", async (label) => {
       await gotoOk(page, `${base}/methodology`);
+      await audit(page, label);
+    });
+
+    await runState("feedback", async (label) => {
+      await gotoOk(page, `${base}/feedback`);
+      await page.getByRole("heading", { name: "Tell us what the numbers got wrong" }).waitFor();
       await audit(page, label);
     });
 

@@ -99,6 +99,23 @@ export interface StoredEmailDelivery {
   updatedAt: string;
 }
 
+export interface StoredFeedback {
+  id: string;
+  role: string;
+  payerStatus: "pays_self" | "company_pays" | "no";
+  providers: string[];
+  spendBand: SpendBand;
+  challenge: string;
+  techniques: string[];
+  trustFeedback: string;
+  usefulnessScore: number;
+  missing: string | null;
+  reuseIntent: "yes" | "maybe" | "no";
+  quoteConsent: boolean;
+  email: string | null;
+  createdAt: string;
+}
+
 export interface StoredAnalyticsEvent {
   id?: number;
   anonymousSessionId: string;
@@ -126,5 +143,6 @@ export interface AuditStore extends BudgetStore {
     >,
   ): Promise<void>;
   recordEvent(event: StoredAnalyticsEvent): Promise<void>;
+  createFeedback(response: StoredFeedback): Promise<void>;
   ping(): Promise<boolean>;
 }
