@@ -102,3 +102,17 @@ Development for Dec 17 is closed at `ee837b9` (CI success, tree clean, productio
   evidence (author confirmation still required).
 - Commits: 4a66520 (OG + captions), 8f1942c (DEVLOG + form facts). CI green on both. Still 2/5
   commit days; next genuine day: 2026-12-18.
+
+## Security incident note — 2026-12-17 13:1x IST (resolved)
+
+- A Chrome argument-path mangling bug created literal directories
+  `UsersLenovospendlens.dataagent-profile` and `UsersLenovospendlens.datachrome-copy` inside the
+  repo, and commit cdbcba0 pushed them (573 files incl. cookie databases and Local State) to the
+  public GitHub repo. Detected within ~15 minutes.
+- Response: history rewritten with git filter-branch (all 43 commits), force-pushed (main is now
+  27e5914), backup ref dropped, reflog expired, local mangled dirs and .data/chrome-copy deleted,
+  .gitignore extended. Local `git log --all` scans show zero cookie/login-data paths.
+- Residual risk: the old objects remain fetchable by SHA on GitHub until GitHub's GC runs; the
+  cookie blobs are DPAPI/app-bound encrypted (unusable off this machine/user) but the owner may
+  request a support GC and, as a precaution, treat those Chrome sessions as shared (sign out /
+  rotate) if they prefer. CI green on 27e5914.
