@@ -31,6 +31,11 @@ export default defineConfig({
           LOCAL_STORE_PATH: ".data/e2e-store.json",
           NEXT_PUBLIC_SITE_URL: baseURL,
           LLM_DAILY_SPEND_CAP_USD: "5",
+          // Isolation: blank these so the server never picks up the live Supabase
+          // credentials from .env.local — automated tests must never write to the
+          // production database. blankToUndefined turns "" into unset.
+          SUPABASE_URL: "",
+          SUPABASE_SERVICE_ROLE_KEY: "",
         },
       },
 });
