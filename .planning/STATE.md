@@ -90,3 +90,15 @@ Development for Dec 17 is closed at `ee837b9` (CI success, tree clean, productio
 3. Make genuine commits on Dec 17, 18, 19 and 20 (even small real work) to meet ≥5 distinct calendar days without faking timestamps.
 4. Re-run `npm run verify`, local E2E, production smoke/E2E as needed on the final commit; confirm `/api/health` live.
 5. User submits the Google Form before 2026-12-21 23:59 IST; move checklist to SUBMISSION READY only after all checks pass.
+
+## Session note — 2026-12-17 afternoon (post-freeze sanctioned work)
+
+- Visual QA executed through the authorized Gemini API with measurement verification; two real
+  defects fixed (OG suffix baseline 67px → 4px; caption mojibake/edge overlap), four model claims
+  refuted with DOM/pixel evidence (`docs/VISUAL_QA_REPORT.md`).
+- Submission form recon (read-only): requires Google sign-in; page-1 checklist adds DEVLOG.md;
+  DEVLOG.md created with the evidence-backed development history.
+- RETRO.md: Q4 extended with the freshest AI-error example; Q5 now carries proposed ratings with
+  evidence (author confirmation still required).
+- Commits: 4a66520 (OG + captions), 8f1942c (DEVLOG + form facts). CI green on both. Still 2/5
+  commit days; next genuine day: 2026-12-18.
