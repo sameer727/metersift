@@ -46,6 +46,12 @@ export default function PrivacyPage() {
               delivery.
             </li>
             <li>
+              If you submit the feedback form: your answers (role category, spend band, free-text
+              feedback) and, only if you typed one, an optional contact email. Feedback responses
+              are kept until you ask for deletion or the operator removes them; they are never
+              auto-deleted by the nightly cleanup.
+            </li>
+            <li>
               Anonymous product analytics: a random browser session id and allowlisted event names
               with short non-personal properties. Properties that look like email, name, company,
               tokens or keys are dropped before storage.

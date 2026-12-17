@@ -66,3 +66,26 @@ Answers may be quoted anonymously (role only) unless you tell us not to.
 No sensitive data is collected: no name, company, keys, or usage exports. Response data goes into
 `CUSTOMER_CONVERSATIONS.md` only as genuine, consented notes (3+ direct quotes, role, stage,
 spend band — per the assignment format).
+
+## Working feedback channel (live 2026-12-17)
+
+**https://metersift.vercel.app/feedback** — the 12-question questionnaire runs inside the app
+(`app/feedback/page.tsx` → `POST /api/feedback` → `feedback_responses` table, RLS-protected,
+rate-limited 5/10 min per IP, honeypotted, minimal PII, consent flag per response). Submission
+handling verified end-to-end on production (synthetic row stored and deleted). Responses are
+operator-controlled records — never auto-deleted; deletion on request via the contact email.
+
+## Do questionnaire responses count as the 3 required conversations?
+
+**Partially, at best — do not substitute without disclosure.** The official PDF asks for "notes
+from three real conversations, 10–15 minutes each" with 3+ direct quotes, the most surprising
+thing said, and what it changed in the product. A filled questionnaire provides role, spend band
+and written feedback, but not a 10–15 minute dialogue. Honest treatment:
+
+- A thorough questionnaire response **can support** a conversation entry when it is followed by a
+  real two-way exchange (reply → answer → follow-up questions), logged with dates and method.
+- A standalone form submission with no dialogue does **not** meet the brief's format on its own;
+  record it as feedback evidence, not as one of the three conversations.
+- In `CUSTOMER_CONVERSATIONS.md`, mark the interaction format per entry ("15-minute call",
+  "email exchange over 2 days", "questionnaire + follow-up") so reviewers see exactly what
+  happened. Never present async answers as a conversation.
