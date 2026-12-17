@@ -81,6 +81,7 @@ export const RATE_LIMITS = {
   intake: { limit: 10, windowMs: 10 * 60 * 1000 },
   audits: { limit: 30, windowMs: 60 * 1000 },
   leads: { limit: 5, windowMs: 10 * 60 * 1000 },
+  feedback: { limit: 5, windowMs: 10 * 60 * 1000 },
   events: { limit: 60, windowMs: 60 * 1000 },
   share: { limit: 30, windowMs: 60 * 1000 },
   reads: { limit: 120, windowMs: 60 * 1000 },

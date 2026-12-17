@@ -6,6 +6,7 @@ import type {
   StoredAnalyticsEvent,
   StoredAudit,
   StoredEmailDelivery,
+  StoredFeedback,
   StoredLead,
   StoredShare,
 } from "./types";
@@ -16,6 +17,7 @@ interface LocalData {
   leads: StoredLead[];
   deliveries: StoredEmailDelivery[];
   events: StoredAnalyticsEvent[];
+  feedback: StoredFeedback[];
   spend: Record<string, number>;
 }
 
@@ -25,6 +27,7 @@ const EMPTY_DATA: LocalData = {
   leads: [],
   deliveries: [],
   events: [],
+  feedback: [],
   spend: {},
 };
 
@@ -49,6 +52,7 @@ export class LocalStore implements AuditStore {
         leads: parsed.leads ?? [],
         deliveries: parsed.deliveries ?? [],
         events: parsed.events ?? [],
+        feedback: parsed.feedback ?? [],
         spend: parsed.spend ?? {},
       };
     } catch {
@@ -150,6 +154,12 @@ export class LocalStore implements AuditStore {
     await this.mutate((data) => {
       data.events.push({ ...event, id: data.events.length + 1 });
       if (data.events.length > 5_000) data.events.splice(0, data.events.length - 5_000);
+    });
+  }
+
+  async createFeedback(response: StoredFeedback): Promise<void> {
+    await this.mutate((data) => {
+      data.feedback.push(response);
     });
   }
 
