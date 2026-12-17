@@ -67,12 +67,25 @@ export default async function Image({ params }: { params: Promise<{ publicId: st
         <div style={{ display: "flex", fontSize: 28, color: "rgba(255,255,255,0.7)" }}>
           Potential savings
         </div>
-        <div style={{ display: "flex", alignItems: "baseline", gap: 14, lineHeight: 1.0 }}>
+        <div
+          style={{
+            display: "flex",
+            position: "relative",
+            lineHeight: 1.0,
+            // satori misplaces baseline alignment for mixed-size text, so the suffix
+            // is positioned absolutely and the offset was tuned by pixel measurement
+            // against the rendered PNG (docs/VISUAL_QA_REPORT.md).
+            minHeight: 132,
+          }}
+        >
           <div style={{ display: "flex", fontSize: 132, fontWeight: 800, color: "#7ee2c3" }}>
             {usd(report.totals.monthlySavingsUsd)}
           </div>
           <div
             style={{
+              position: "absolute",
+              left: 432,
+              bottom: 5,
               display: "flex",
               fontSize: 44,
               fontWeight: 600,
