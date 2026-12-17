@@ -52,3 +52,8 @@ docs/source/pricing-probes-2026-12-16/*.html
 supabase/.temp/
 .vercel
 .env*
+
+# browser profiles (never commit; contains session material)
+UsersLenovospendlens*
+.data/agent-profile/
+.data/chrome-copy/
