@@ -91,3 +91,18 @@ that the report stays on screen, instead of promising a mail that cannot reach a
   2026-12-16: `sent` + `opened`). Only the third-party negative path was re-tested.
 - **Lighthouse** was run on two representative pages, not all six; `/` and the public share page
   bound the range and both match or beat the 2026-12-16 baseline.
+
+## 2026-12-18 late — savings percentage
+
+The public report showed "$85 optimised" and "Up to 100% lower" in the same card. $17,915 of
+$18,000 is 99.53%, and `Math.round` turned it into 100.
+
+| Check                                     | Before                                                  | After                              |
+| ----------------------------------------- | ------------------------------------------------------- | ---------------------------------- |
+| Savings line on `/share/oDLcztLq1D1zybFL` | "Up to 100% lower (estimate)"                           | "Up to **99.5%** lower (estimate)" |
+| Headline figures unchanged                | $18,000 / $85 / $17,915 / $214,980                      | same                               |
+| Private results page                      | `(savingsBp/100).toFixed(1)` on the basis-point integer | formatter on the money values      |
+| OG image                                  | no percentage shown (verified)                          | unchanged                          |
+
+The percentage is now derived from the record's dollar values rather than a stored rounded number,
+so reports created before the fix display correctly too. Verified with `curl` against production.
