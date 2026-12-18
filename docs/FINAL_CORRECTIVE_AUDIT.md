@@ -7,6 +7,11 @@ production before it was touched, and re-checked against production after the fi
 Starting point: branch `main` at `b7981ec`, clean except for **five modified files that had never
 been committed** — the direct cause of the first two defects.
 
+Ending state: `main` at `47bec55`, working tree clean, CI green
+(<https://github.com/sameer727/metersift/actions/runs/50320056833>), and the production
+deployment re-verified after the push: layout gate 24/24 with zero violations, breakpoint sweep
+63/63, demo share 200 with the narrated figures, OG image 200.
+
 ---
 
 ## Defect 1 — duplicate `<h1>` on `/example` (reported fixed; still live)
