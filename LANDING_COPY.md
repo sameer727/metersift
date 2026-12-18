@@ -14,19 +14,21 @@ This file mirrors the copy actually live on `/` (source: `app/page.tsx`) and lis
 
 22 words.
 
+Quality note: model fit is based on published tiers and stated quality requirements. It is not a guarantee that a cheaper model will match current output quality on a customer's own evals. The hero wording above is the live copy; the softer alternative, “Cut your LLM bill, keep quality visible”, is not live yet.
+
 ## Primary CTA
 
 > **Audit my LLM spend**
 
 Secondary button: **See an example report**
 
-Microcopy under the buttons: “No email needed to see your results. 23 models · 7 providers · prices checked 2026-12-16.”
+Microcopy under the buttons (live, rendered from the catalog): “No email needed to see your results. 23 models · 7 providers · prices checked 2026-12-16.” Clarification: the catalog holds 23 models, of which 22 are recommendable. One deprecated model is shown for context, to price existing usage, and is never recommended. Prices were rechecked on 2026-12-17.
 
 Eyebrow pill: “Free · No login · Deterministic pricing math”
 
-## Social proof block — MOCKED EXAMPLE, NOT PUBLISHED
+## Social proof block - MOCKED EXAMPLE, NOT PUBLISHED
 
-> **Example of the format only — these are illustrative, not real customers.** “The report found $2,140/month we could recover with caching and a smaller model for ticket tagging. The order of levers is what convinced our CTO — nothing was double-counted.” — _Illustrative Head of Engineering, B2B SaaS (not a real person)_.
+> **Example of the format only - these are illustrative, not real customers.** “The report found $2,140/month we could recover with caching and a smaller model for ticket tagging. The order of levers is what convinced our CTO - nothing was double-counted.” - _Illustrative Head of Engineering, B2B SaaS (not a real person)_.
 
 When real quotes exist, each one should carry the speaker’s permission, role and company (or “a Series A fintech”) and the audit’s public share link. Until then the site shows a computed sample report marked “Illustrative data” instead of testimonials.
 
@@ -46,6 +48,16 @@ No. There is no account. Each report has a private link that only someone holdin
 
 **5. Is this really free?**
 Yes. The audit is free. Meterline sells committed-use LLM capacity, so if your workload shows large savings we may offer a consultation about capturing more of them. If your setup is already lean, we say so instead of inventing savings.
+
+## Corrected FAQ copy, prepared 2026-12-18, not yet live
+
+The live FAQ above is verbatim from the page. The two answers below correct omissions in the live text and should replace FAQ 1 and 2 on the page in the next copy pass. Until then, do not claim they are live.
+
+1. Is my data stored?
+   Your workload inputs and calculated report are stored so your private report link keeps working, for 180 days by default. If you give an email, company, role or spend band, those lead details are stored to send the report and follow up, and are deleted on request or by operator action rather than by the report expiry job. The public share link is a separate sanitised snapshot that never includes your email, company name or workload labels.
+
+2. How accurate is this?
+   Every cost is computed deterministically from official vendor list prices, using a fixed order of levers so savings are not double-counted. It is an estimate, not an invoice. Taxes, negotiated discounts and pricing tiers not modelled can move the real bill. Routing assumes 40 percent of eligible requests can move to a smaller model, and committed capacity assumes a flat 20 percent discount. Neither is a quote. Quality fit is based on model tiers and your stated quality bar, so test a cheaper model on your own evals before switching production traffic.
 
 ## Section headlines (live)
 
