@@ -66,6 +66,25 @@ function emitAndExit(status, extra = {}) {
     }));
   const horizontalOverflow = results.reduce((sum, r) => sum + r.overflowCount, 0);
   const smallTargets = results.reduce((sum, r) => sum + r.smallTargetCount, 0);
+
+  // Enforced requirements (a recording without enforcement is not a check):
+  //  - exactly one <h1> per page (SC 1.3.1 / 2.4.1 landmark structure)
+  //  - no skipped heading levels
+  //  - every pointer target >= 24x24 px effective area (SC 2.5.8), measured as
+  //    the union of the control and its associated label
+  const h1Violations = results
+    .filter((r) => r.h1Count !== 1)
+    .map((r) => ({ state: r.label, h1Count: r.h1Count, h1Texts: r.h1Texts }));
+  const headingSkips = results.flatMap((r) =>
+    r.headingSkips.map((skip) => ({ state: r.label, ...skip })),
+  );
+  const targetViolations = results.flatMap((r) =>
+    r.smallTargets.map((t) => ({ state: r.label, ...t })),
+  );
+  const exemptTargets = results.flatMap((r) =>
+    r.exemptTargets.map((t) => ({ state: r.label, ...t })),
+  );
+
   const ok =
     status === "pass" &&
     expectedStates > 0 &&
@@ -74,6 +93,9 @@ function emitAndExit(status, extra = {}) {
     failedNavigations.length === 0 &&
     failedStates.length === 0 &&
     horizontalOverflow === 0 &&
+    h1Violations.length === 0 &&
+    headingSkips.length === 0 &&
+    targetViolations.length === 0 &&
     consoleErrors.length === 0 &&
     browserErrors.length === 0 &&
     unexpectedNetworkFailures.length === 0;
@@ -95,6 +117,10 @@ function emitAndExit(status, extra = {}) {
     browserErrors,
     unexpectedNetworkFailures,
     smallTargets,
+    h1Violations,
+    headingSkips,
+    targetViolations,
+    exemptTargets,
     ...extra,
   };
 
@@ -103,7 +129,9 @@ function emitAndExit(status, extra = {}) {
     `[qa-layout] ${summary.status.toUpperCase()}: ${inspectedStates}/${expectedStates} states inspected, ` +
       `overflow=${horizontalOverflow}, consoleErrors=${consoleErrors.length}, ` +
       `browserErrors=${browserErrors.length}, failedNavigations=${failedNavigations.length}, ` +
-      `failedStates=${failedStates.length}, networkFailures=${unexpectedNetworkFailures.length}`,
+      `failedStates=${failedStates.length}, networkFailures=${unexpectedNetworkFailures.length}, ` +
+      `h1Violations=${h1Violations.length}, headingSkips=${headingSkips.length}, ` +
+      `targetViolations=${targetViolations.length}, exemptTargets=${exemptTargets.length}`,
   );
   process.exitCode = ok ? 0 : 1;
 }
@@ -173,24 +201,109 @@ async function audit(page, label) {
         });
       }
     }
+    // Effective target measurement (WCAG 2.2 SC 2.5.8). The target of a
+    // checkbox/radio is not the 20px box: the associated <label> is clickable
+    // too, so the union of control + label is what a pointer can actually hit.
+    // Generous rects are used on purpose so a 0.5px rounding never hides a
+    // real violation.
+    const MIN_TARGET_PX = 24;
     const smallTargets = [];
-    for (const el of Array.from(document.querySelectorAll("a, button, input, select, textarea"))) {
-      const r = el.getBoundingClientRect();
+    const exemptTargets = [];
+    const describe = (el) => ({
+      tag: el.tagName.toLowerCase(),
+      type: el.getAttribute("type") ?? "",
+      cls: (typeof el.className === "string" ? el.className : "").slice(0, 60),
+      text: (el.textContent ?? el.getAttribute("aria-label") ?? "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 48),
+    });
+    for (const el of Array.from(
+      document.querySelectorAll("a, button, input, select, textarea, summary, [role='button']"),
+    )) {
       const style = getComputedStyle(el);
-      if (style.display === "none" || style.visibility === "hidden" || r.width === 0) continue;
-      if (r.height < 24 || r.width < 24) {
-        smallTargets.push({
-          tag: el.tagName.toLowerCase(),
-          text: (el.textContent ?? el.getAttribute("aria-label") ?? "").trim().slice(0, 40),
-          w: Math.round(r.width),
-          h: Math.round(r.height),
-        });
+      const own = el.getBoundingClientRect();
+      if (style.display === "none" || style.visibility === "hidden" || own.width === 0) continue;
+      if (el.closest("[inert], [hidden], [aria-hidden='true']")) continue;
+
+      // The effective target is the control UNION whatever also activates it:
+      // a wrapping <label> (checkbox/radio) or a `for=`-linked label. Using the
+      // union rather than the label alone keeps a full-width text input's own
+      // 40px box from being mistaken for its small caption.
+      const own2 = el.getBoundingClientRect();
+      let left = own2.left;
+      let top = own2.top;
+      let right = own2.right;
+      let bottom = own2.bottom;
+      const wrapping = el.closest("label");
+      const forLabel =
+        !wrapping && el.id ? document.querySelector(`label[for="${CSS.escape(el.id)}"]`) : null;
+      const label = wrapping ?? forLabel;
+      for (const rect of [label ? label.getBoundingClientRect() : null]) {
+        if (!rect || rect.width === 0) continue;
+        left = Math.min(left, rect.left);
+        top = Math.min(top, rect.top);
+        right = Math.max(right, rect.right);
+        bottom = Math.max(bottom, rect.bottom);
       }
+      const target = { width: right - left, height: bottom - top };
+
+      // A visually-hidden "skip to content" link is 1x1 at rest by design. It is
+      // exempt only if it really does expand to a usable size when focused, so
+      // measure it focused rather than trusting the class name.
+      if ((el.className || "").includes("sr-only") && el.tagName.toLowerCase() === "a") {
+        el.focus();
+        const focused = el.getBoundingClientRect();
+        const grows = focused.height + 0.5 >= MIN_TARGET_PX && focused.width + 0.5 >= MIN_TARGET_PX;
+        el.blur();
+        if (grows) {
+          exemptTargets.push({
+            ...describe(el),
+            reason: "visually-hidden-until-focused",
+            h: Math.round(focused.height),
+            w: Math.round(focused.width),
+          });
+          continue;
+        }
+      }
+
+      if (target.height + 0.5 >= MIN_TARGET_PX && target.width + 0.5 >= MIN_TARGET_PX) continue;
+
+      // SC 2.5.8 exceptions that actually apply here:
+      //  * inline: a link inside a sentence/block of text (its size is the text)
+      //  * user-agent default: a control the browser renders itself
+      if (el.tagName.toLowerCase() === "a" && style.display.startsWith("inline")) {
+        if (el.closest("p, li, figcaption, td")) {
+          exemptTargets.push({
+            ...describe(el),
+            reason: "inline-link-in-text",
+            h: Math.round(target.height),
+            w: Math.round(target.width),
+          });
+          continue;
+        }
+      }
+      smallTargets.push({
+        ...describe(el),
+        w: Math.round(target.width * 10) / 10,
+        h: Math.round(target.height * 10) / 10,
+        measured: label ? "label+control" : "control",
+      });
     }
-    const headings = Array.from(document.querySelectorAll("h1,h2,h3")).map((h) => ({
+    const headings = Array.from(document.querySelectorAll("h1,h2,h3,h4,h5,h6")).map((h) => ({
       level: h.tagName,
-      text: (h.textContent ?? "").trim().slice(0, 60),
+      text: (h.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 60),
     }));
+    const h1s = headings.filter((h) => h.level === "H1");
+    // Heading levels must not skip when descending (h1 -> h3 with no h2).
+    const skipped = [];
+    let prev = 0;
+    for (const h of headings) {
+      const level = Number(h.level.slice(1));
+      if (prev > 0 && level > prev + 1)
+        skipped.push({ after: `h${prev}`, to: h.level, text: h.text });
+      prev = level;
+    }
     return {
       viewport: vw,
       docScrollWidth: document.documentElement.scrollWidth,
@@ -199,7 +312,10 @@ async function audit(page, label) {
       overflowCount: overflow.length,
       smallTargets: smallTargets.slice(0, 10),
       smallTargetCount: smallTargets.length,
-      h1Count: headings.filter((h) => h.level === "H1").length,
+      exemptTargets,
+      h1Count: h1s.length,
+      h1Texts: h1s.map((h) => h.text),
+      headingSkips: skipped,
       headings: headings.slice(0, 14),
       svgCount: document.querySelectorAll("svg").length,
       rechartsBars: document.querySelectorAll(".recharts-rectangle, .recharts-bar-rectangle path")

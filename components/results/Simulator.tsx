@@ -117,12 +117,12 @@ export function Simulator({ workloads, assumptions, baseline }: SimulatorProps) 
             </p>
           </div>
 
-          <label className="flex items-start gap-2 text-sm">
+          <label className="flex min-h-9 items-start gap-2.5 py-1.5 text-sm">
             <input
               type="checkbox"
               checked={committedEnabled}
               onChange={(event) => setCommittedEnabled(event.target.checked)}
-              className="mt-0.5 h-4 w-4 accent-[var(--color-accent)]"
+              className="h-6 w-6 shrink-0 accent-[var(--color-accent)]"
             />
             <span>
               Include Meterline committed capacity (flat{" "}

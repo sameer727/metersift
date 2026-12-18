@@ -75,6 +75,7 @@ export default function ExamplePage() {
           </p>
         </div>
         <PublicReportView
+          headingLevel="h2"
           report={report}
           demoBanner="Demonstration data: this report was computed from sample workload inputs to show the layout. It is not a real customer audit."
         />
