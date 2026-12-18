@@ -1,7 +1,7 @@
 # Retrospective
 
 > **STATUS: Ratings confirmed by the author on 2026-12-18; personal hours still to fill.**
-> The brief asks for five answers of 150 to 400 words each, including honest self-ratings. Every answer below is grounded in the repository's actual history (see DEVLOG.md for the evidence trail). The self-ratings in answer 5, 8, 8, 7, 8, 7, were confirmed by the author on 2026-12-18. The real hours behind each day remain blank in BUILD_LOG.md until the author supplies them. Remaining author items are consolidated in `docs/submission/AUTHOR_CONFIRMATIONS.md`.
+> The brief asks for five answers of 150 to 400 words each, including honest self-ratings. Every answer below is grounded in the repository's actual history (see DEVLOG.md for the evidence trail). The self-ratings in answer 5, 8, 8, 7, 8, 7, were confirmed by the author on 2026-12-18. The real hours behind each day remain blank in BUILD_LOG.md until the author supplies them. Remaining author items, such as the real hours, are tracked privately by the author.
 
 ## 1. Hardest bug
 
