@@ -63,3 +63,16 @@ UsersLenovospendlens*
 
 # scratch frames from QA passes
 tmpframes/
+
+# personal submission and outreach notes (kept local, not part of the public repo)
+docs/submission/
+docs/OUTREACH_CANDIDATES_2026-12-18.md
+docs/OUTREACH_MESSAGES.md
+docs/SUBMISSION_READINESS.md
+.planning/
+
+
+
+
+
+
