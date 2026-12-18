@@ -5,6 +5,18 @@ production <https://metersift.vercel.app>). Facts are verifiable in the repo; wh
 depends on live services it cites the evidence file. Personal learning experiences are for the
 author to fill in — this document records only the system.
 
+## 0. Thirty-second introduction
+
+> "I'm Sameer, final-year CS at SRM AP. I built MeterSift: you describe your LLM workloads in plain
+> English, it turns that into structured lines you can edit, and then a deterministic engine shows
+> what you're paying now versus what you could pay, using published per-token prices. The AI only
+> parses the description — it never does the maths. It's live and free — about 11,000 lines of app code and
+> 5,000 of tests, 218 of them, all green in CI."
+
+If they want the commercial angle in one more sentence: "The point is trust: a cost tool that
+invents a saving is worse than no tool, so every number traces to a vendor price and every lever is
+shown separately."
+
 ## 1. Two-minute explanation
 
 > MeterSift is a free web tool that tells an AI team what their LLM API usage costs today and
@@ -18,7 +30,7 @@ author to fill in — this document records only the system.
 > a confidence level. Reports are shareable at a sanitized public URL, and the only personal data
 > collected — an email, asked after results — is stored in Postgres with row-level security. Cost
 > safety is enforced by a per-call upper-bound reservation against a $5/day ledger that fails
-> closed. The whole thing is Next.js 16 on Vercel with 210 tests and CI on every push.
+> closed. The whole thing is Next.js 16 on Vercel with 218 tests and CI on every push.
 
 ## 2. Architecture walkthrough
 
@@ -76,7 +88,7 @@ free tier; Vercel deploys from Git with preview isolation. All justified in `ARC
 | `lib/database/supabase-store.ts`, `local-store.ts`                                    | Storage adapters behind one interface                                                            |
 | `app/api/*`                                                                           | Thin routes: content-type + Origin CSRF checks, 415/403/429 mapping                              |
 | `components/results/*`                                                                | Results view, simulator, charts (hand-built, no chart lib)                                       |
-| `tests/`                                                                              | 19 files / 210 tests: unit, integration, independent (fast-check, hand-calculated), adversarial  |
+| `tests/`                                                                              | 22 files / 218 tests: unit, integration, independent (fast-check, hand-calculated), adversarial  |
 | `.github/workflows/ci.yml`                                                            | lint + format + typecheck + tests + pricing validation + build on every push                     |
 
 ## 4. Financial calculation examples (real, reproducible)
@@ -219,7 +231,7 @@ reserve = ceil((prompt_utf8_bytes + schema_bytes)/4 + 64) tokens × paid INPUT p
 
 ## 11. Deployment architecture
 
-- GitHub `main` → GitHub Actions (lint, format, typecheck, 210 tests, pricing validation, build)
+- GitHub `main` → GitHub Actions (lint, format, typecheck, 218 tests, pricing validation, build)
   → Vercel production deploy via the Git integration (deploys from push, ready in ~40 s).
 - Ten production env vars on Vercel (secrets marked sensitive); `.vercelignore` keeps `.env*`,
   `.data/`, planning files and build output out of uploads.
@@ -340,7 +352,7 @@ reserve = ceil((prompt_utf8_bytes + schema_bytes)/4 + 64) tokens × paid INPUT p
 21. **How do you keep secrets out of the client bundle?** Only server routes import secret envs;
     Vercel vars are sensitive; we scanned 5 pages + 11 client bundles for the real secret values —
     zero matches.
-22. **Why 210 tests — what do the property tests check?** fast-check invariants: savings never
+22. **Why 218 tests — what do the property tests check?** fast-check invariants: savings never
     negative, lever sums reconcile, cost monotonicity in tokens/requests, engine never throws on
     adversarial inputs.
 23. **How does the fallback work if the LLM is down?** Clear unavailable message + manual form; the
@@ -363,6 +375,64 @@ reserve = ceil((prompt_utf8_bytes + schema_bytes)/4 + 64) tokens × paid INPUT p
 30. **What would you cut if you had half the time?** The simulator and analytics events — the
     core loop (intake -> engine -> report -> share -> lead) is the brief's MVP; everything else is
     polish chosen to raise quality.
+
+31. **Why does the savings percentage say 99.5% and not 100%?** Because the optimised cost is $85,
+    not zero. 17,915 / 18,000 is 99.53%, and `Math.round` turned that into 100 until I fixed it.
+    A percentage is a claim, so it now truncates to one decimal and can only say 100% when the
+    optimised figure is genuinely $0.00.
+32. **Why does that matter so much for a tool like this?** The product's only asset is that people
+    believe the numbers. A flattering 100% next to a non-zero cost is exactly the kind of detail
+    that makes someone distrust every other figure on the page.
+33. **What was your worst bug as a process, not as code?** Reporting a fix that was never
+    committed. I edited two files, saw them correct on disk, reported them shipped, and the deploy
+    kept serving the old markup — a reviewer found two `h1`s and 16px checkboxes I'd called fixed.
+    The lesson: the deployed URL is the only source of truth, and a check that doesn't fail the
+    build isn't a check.
+34. **How do you test a claim you can't unit-test, like "the demo is accurate"?** You pin the
+    arithmetic. The demo's workload is a test that asserts $18,000 → $85 → $17,915 → $214,980, so
+    the video can't drift from the engine silently. The video-to-URL pairing I verify by procedure
+    (replay the workload, fetch the on-screen URL, compare figures), not by automation.
+35. **Your routing lever assumes 40%. Isn't that made up?** It is an assumption, and it's labelled
+    as one. The brief fixes the lever, so I made the default explicit and adjustable in the
+    simulator, and I say in the report that 40% of a support queue is defensible while 40% of an
+    agentic pipeline is not. The honest fix is per-workload classification, which I list as the
+    first thing I'd change.
+36. **What happens if a user shares an audit and then deletes their email lead?** Nothing links
+    them: the public report is built from an allowlist and never contains email, company, role or
+    workload labels. The lead row and the share row are separate, and the share payload is
+    regenerated server-side, so there is no field to leak.
+37. **How long is data kept?** Audits expire after 180 days, analytics after 90, spend rows after
+    60; leads stay under operator control. `retention_cleanup()` runs nightly at 03:17 UTC via
+    pg_cron, is idempotent, and had EXECUTE revoked from PUBLIC after I found Supabase's default
+    grants allowed it.
+38. **How is a "distinct commit day" counted?** `git log --date=short --pretty=%ad | sort -u` in the
+    author's timezone (IST). I don't backdate or add empty commits; the count is what the history
+    shows, and I'd rather submit three real days than five fabricated ones.
+39. **What would you change to handle 10,000 reports a day?** Move rate limiting from per-instance
+    memory to a shared store (Redis/Postgres), make share creation idempotent under retries, put
+    the engine behind a queue for batch workloads, and cache the catalog in the edge layer. The
+    engine itself is pure and stateless, so it scales horizontally without change.
+40. **If the interviewer says "this is a thin product", what do you say?** That's fair — the engine
+    is the product and everything else is packaging. The defensible part isn't the UI; it's that
+    the numbers are reproducible from public prices, refuse to claim savings they can't show, and
+    are pinned by tests. The thin part is validation: I have zero real customer conversations, and
+    I say so rather than inventing them.
+
+## 17a. Navigate the repository in 60 seconds
+
+| If asked about…                      | Open this                                                   | Look at                                          |
+| ------------------------------------ | ----------------------------------------------------------- | ------------------------------------------------ |
+| Prices and where they came from      | `lib/pricing/catalog.ts`                                    | each entry's `conditions` + `sourceUrl`          |
+| The maths                            | `lib/audit-engine/cost.ts`, `engine.ts`                     | `calculateLineCost`, then `runAudit`             |
+| Exact money handling                 | `lib/audit-engine/money.ts`                                 | BigInt micro-USD, half-up rounding               |
+| Percentage display                   | `lib/format/percent.ts`                                     | truncation + the "never 100% unless $0" rule     |
+| What the public can see              | `lib/security/sanitize.ts`                                  | allowlist construction                           |
+| The intake step                      | `lib/ai/prompts.ts`, `app/api/intake/route.ts`              | untrusted-data wrapper, Zod validation           |
+| The daily spend cap                  | `lib/server/budget.ts`, `supabase/migrations/0001_init.sql` | `reserve_llm_budget`                             |
+| Database shape                       | `supabase/migrations/`                                      | 4 migrations: init, retention, revoke, feedback  |
+| Tests                                | `tests/independent/`                                        | hand-computed references + fast-check properties |
+| The gate that catches UI regressions | `scripts/qa-layout.mjs`                                     | the `h1Count`/24px enforcement                   |
+| Demo accuracy                        | `tests/independent/demo-workload.test.ts`                   | the pinned $18,000 → $85 figures                 |
 
 ## 17. What the author personally did (to be filled by the author)
 

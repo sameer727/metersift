@@ -20,7 +20,7 @@ This file mirrors the copy actually live on `/` (source: `app/page.tsx`) and lis
 
 Secondary button: **See an example report**
 
-Microcopy under the buttons: “No email needed to see your results. 22 models · 7 providers · prices checked 2026-12-16.”
+Microcopy under the buttons: “No email needed to see your results. 23 models · 7 providers · prices checked 2026-12-16.”
 
 Eyebrow pill: “Free · No login · Deterministic pricing math”
 

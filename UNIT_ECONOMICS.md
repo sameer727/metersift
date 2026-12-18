@@ -18,7 +18,10 @@ Gross profit per customer ≈ $96,000 × 10% × 2 years = **$19,200 lifetime val
 - **Customer conversations and warm intros**: $0 cash, roughly 0.75 hours per booked call. At 5 calls and 1 customer that is under 4 hours of time, the cheapest path to the first reference customer.
 - **Meterline sales channel**: an account executive doing 5 calls to close 1 customer at a loaded cost of about $200 a call is **CAC ≈ $1,000**, and it is paid out of Meterline’s gross margin on the contract, not out of Marketing’s budget.
 
-All three are far inside the $19,200 lifetime value (under 25% of it).
+All three sit at or below a quarter of the $19,200 lifetime value: the content channel is exactly
+25% ($4,800), the conversation channel is a few hours of time (under 5%), and the Meterline channel
+is 5% ($1,000) and comes out of Meterline's own gross margin. None of them needs a paid acquisition
+budget to break even on a single $8,000/month contract.
 
 ## Conversion rates that must hold
 

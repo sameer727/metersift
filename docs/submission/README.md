@@ -9,7 +9,7 @@ submitted by the account owner (see `GOOGLE_FORM_FIELDS.md` beside this file for
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | Live application  | <https://metersift.vercel.app>                                                                                                        |
 | Public repository | <https://github.com/sameer727/metersift>                                                                                              |
-| CI status         | GitHub Actions on `main` — green on the latest commit (workflow: lint, format, typecheck, 210 tests, pricing validation, build)       |
+| CI status         | GitHub Actions on `main` — green on the latest commit (workflow: lint, format, typecheck, 218 tests, pricing validation, build)       |
 | Demo video        | `docs/demo/metersift-demo-narrated.mp4` (1 min 52 s, 1280×720, H.264+AAC, burned-in captions; AI-generated SAPI narration, disclosed) |
 | Health check      | <https://metersift.vercel.app/api/health> — `aiProvider: google`, `aiLive/databaseLive/emailLive: true`, pricing `2026.12.16.2`       |
 
@@ -79,7 +79,7 @@ limits per IP per endpoint; honeypot on the lead form; public reports built from
 - [x] Lighthouse thresholds exceeded (`CON-04`)
 - [x] No secrets in repo/client bundle (`CON-05`, `CON-07`)
 - [x] $5/day cap impossible to exceed (`CON-06`)
-- [x] ≥ 8 tests incl. 5+ engine and 2+ LLM-output validation (`FILE-05`) — 210 tests
+- [x] ≥ 8 tests incl. 5+ engine and 2+ LLM-output validation (`FILE-05`) — 218 tests
 - [x] CI green on latest commit (`FILE-06`, `GIT-04`)
 - [x] AI use disclosed (`CON-08`)
 - [ ] Commits on ≥ 5 distinct calendar days (`GIT-01`) — 1/5 as of 2026-12-16; genuine work Dec 17–20 (plan: `docs/DEV_PLAN_DEC17-20.md`)
