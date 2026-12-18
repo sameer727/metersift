@@ -3,6 +3,24 @@
 Format required by the official brief: one entry per day for all 6 days.
 Hours must be real hours supplied by the author. Do not pad.
 
+## Reconstructed timeline (evidence, not recollection)
+
+Generated from `git log --date=iso-local` on 2026-12-18. These are **agent execution windows**,
+derived from commit timestamps. They are not the author's working hours, which remain blank above
+until supplied by the author.
+
+| Calendar day       | Commits | First → last commit (IST) | What the window contains                                                                            |
+| ------------------ | ------- | ------------------------- | --------------------------------------------------------------------------------------------------- |
+| 2026-12-16 (Day 1) | 32      | 12:09 → 23:02             | brief, scaffold, catalog, engine, API hardening, first deploy, first demo                           |
+| 2026-12-17 (Day 2) | 16      | 00:22 → 20:08             | Argon deprecation, retention, feedback channel, test isolation, visual QA, profile-incident cleanup |
+| 2026-12-18 (Day 3) | 5       | 19:10 → 21:46             | heading/target-size fix, demo repair, secret scanner, savings-percentage fix                        |
+
+Supporting timestamps outside git: `.data/` evidence files for each day (build logs, Lighthouse
+JSON, smoke output, screenshots) run from 12:13 on the 16th through 21:46 on the 18th, and the
+Vercel deployment for each push followed within one to three minutes.
+
+Distinct commit days: **3 of 5** as of 2026-12-18.
+
 ## Day 3 -- 2026-12-18
 
 **Hours worked:** Agent execution time verifiable from records: continuous work from 18:14 IST (first file activity this session) through the commit at 19:10 IST and the verification runs after it, roughly 2 hours of measured agent work at the time of writing. Human participation: one corrective directive setting the session's scope and priorities. Unverified personal working hours: TBD (author to fill).

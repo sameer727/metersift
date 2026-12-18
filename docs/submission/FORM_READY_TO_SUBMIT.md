@@ -17,24 +17,24 @@ sections, **no file uploads**, Google sign-in required before any question is sh
 Generated from the parsed entry IDs; regenerate after editing any answer so the link and this
 sheet cannot drift apart. Full per-question matrix: `docs/submission/FORM_MATRIX.md`.
 
-## Still to paste (owner facts — deliberately left blank in the link)
+## Still to paste (never sent to the prefill link)
 
-| #   | Question                                           | Value                                                                                       |
-| --- | -------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| 1   | Full Name                                          | _owner_                                                                                     |
-| 2   | Phone (with country code)                          | _owner_                                                                                     |
-| 3   | Where are you based right now? City, Country       | _owner_                                                                                     |
-| 4   | Current Status                                     | _owner: College student / Recent graduate / Working full-time / freelance / Between things_ |
-| 5   | Institution and graduation year                    | _owner_                                                                                     |
-| 6   | LinkedIn URL (optional)                            | _owner, or blank_                                                                           |
-| 7   | Personal website / portfolio (optional)            | _owner, or blank_                                                                           |
-| 12  | Have your three user interviews actually happened? | **"I didn't get to it"** unless real conversations exist — the form says it can tell        |
-| 13  | Hours spent                                        | _owner: Under 15 / 15–25 / 25–40 / 40–60 / Over 60_                                         |
-| 14  | If "Other", specify which AI tool(s)               | `Claude Code (FreePi CLI) with Gemini 3.1 Flash-Lite as the app's live intake provider`     |
-| 15  | When can you start an internship?                  | _owner_                                                                                     |
-| 16  | Internship duration available                      | _owner_                                                                                     |
-| 17  | Anything else (optional)                           | blank, or one line of genuine context. The form says most strong applicants leave it blank  |
-| 18  | How did you hear about this role?                  | _owner_                                                                                     |
+| #   | Question                                                       | Value                                                                                                     |
+| --- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| 1   | Full Name As you'd like to appear in our records.              | _owner_                                                                                                   |
+| 2   | Phone Number(with country code) We only call shortlisted candi | _owner_                                                                                                   |
+| 3   | Where are you based right now? City, Country. We're location - | _owner_                                                                                                   |
+| 4   | Current Status                                                 | _owner_: College student / Recent graduate / Working full-time / Working freelance / Between things       |
+| 5   | Institution and graduation year If working full-time, write yo | _owner_                                                                                                   |
+| 6   | LinkedIn URL Optional.                                         | _owner, or leave blank_                                                                                   |
+| 7   | Personal website / portfolio URL Optional. Skip if you don't h | _owner, or leave blank_                                                                                   |
+| 16  | Have your three user interviews actually happened? Honest "no" | I didn't get to it                                                                                        |
+| 17  | Roughly how many hours did you spend on this?                  | _owner_: Under 15 / 15–25 / 25–40 / 40–60 / Over 60                                                       |
+| 19  | If “Other,” specify which AI tool(s) Only fill if you ticked " | Claude Code (FreePi CLI) as the coding harness, with Gemini 3.1 Flash-Lite as the app's live intake model |
+| 20  | When can you start an internship?                              | _owner_                                                                                                   |
+| 21  | Internship duration you’re available for                       | _owner_                                                                                                   |
+| 22  | Anything else Optional. Use this if there's context that genui | _leave blank_                                                                                             |
+| 23  | How did you hear about this role? Helps us figure out which ch | _owner_                                                                                                   |
 
 ## Answers already in the link
 

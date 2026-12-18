@@ -26,15 +26,22 @@ accurate — it is all drawn from the repo's actual history.
 
 ## 4. The two sign-ins (everything else is automated after them)
 
-Both use the dedicated Chrome profile at `spendlens/.data/agent-profile`. Only the button press is
-yours; Google and LinkedIn both block scripted sign-in, and bypassing that is not attempted.
+Both use a dedicated Chrome profile that is kept **outside** the repository at
+`%LOCALAPPDATA%/metersift-automation/profiles/agent` (a browser profile holds cookie and login
+databases, so it must never sit inside a repo or be copied between machines). Only the button press
+is yours; Google and LinkedIn both block scripted sign-in, and bypassing that is not attempted.
+
+> Status 2026-12-18: that profile currently holds **no** Google session — opening Gmail in it lands
+> on the Google Workspace marketing page. The account used for the separate ChatGPT-browser draft is
+> not reachable from this profile, so any draft created there has not been verified or sent.
 
 a. **Google sign-in — the only hard prerequisite for the form.** The form is fully mapped and a
-verified prefill link is ready at `.data/qa-day3/prefill-url.txt` (16 of 23 answers carried in
-the URL: repo, deploy, file checklist, CI, days, the three written answers, AI-tools checkbox).
-After you sign in, the remaining answers are copied from
-`docs/submission/FORM_READY_TO_SUBMIT.md` and the Submit button is yours to press. The
-confirmation email (within 1 hour) is the receipt — save it.
+verified prefill link is ready at `.data/submission/prefill-url.txt` (**9** of 23 answers carried in
+the URL: repo, deploy, file checklist, CI status, distinct days, the three written answers and the
+AI-tools choice; an earlier note in this file said 16, which was a miscount — see
+`docs/submission/FORM_MATRIX.md`). After you sign in, the remaining 14 personal fields are copied
+from `docs/submission/FORM_MATRIX.md` and the Submit button is yours to press. The confirmation
+email (within 1 hour) is the receipt — save it.
 
 b. **LinkedIn sign-in** (optional but high-value) — unlocks the GenerativeAI Community's
 agent-application path at genaicommunity.ai. Approval brings the WhatsApp invitation to the
