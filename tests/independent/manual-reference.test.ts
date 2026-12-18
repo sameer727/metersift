@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { runAudit } from "@/lib/audit-engine";
 import { calculateLineCost } from "@/lib/audit-engine/cost";
-import { getModelPricing } from "@/lib/pricing/catalog";
+import { MODEL_CATALOG, getModelPricing } from "@/lib/pricing/catalog";
 import type { WorkloadInput } from "@/lib/audit-engine/types";
 
 /**
@@ -387,5 +387,83 @@ describe("independent references — no double counting and cache-write realism"
     const line = result.lines[0]!;
     expect(line.monthlySavingsMicroUsd).toBeGreaterThanOrEqual(0);
     expect(line.monthlySavingsMicroUsd).toBeLessThanOrEqual(line.currentMonthlyMicroUsd);
+  });
+
+  /**
+   * Whole-catalog recomputation (added 2026-12-18). The arithmetic below is
+   * written from scratch — BigInt tokens, one explicit half-up rounding — and
+   * uses nothing from the engine except its reported total. A mismatch means
+   * either the engine or the catalog drifted.
+   */
+  describe("whole-catalog recomputation", () => {
+    const ONE_MILLION = BigInt(1000000);
+    const halfUp = (num: bigint, den: bigint): bigint => {
+      const q = num / den;
+      const r = num % den;
+      return r * BigInt(2) >= den ? q + BigInt(1) : q;
+    };
+    const costOf = (tokens: bigint, perMillion: bigint): bigint =>
+      halfUp(tokens * perMillion, ONE_MILLION);
+    const shapes = [
+      { name: "zero requests", requests: 0, inTok: 1000, outTok: 200 },
+      { name: "one request", requests: 1, inTok: 1000, outTok: 200 },
+      { name: "input-heavy", requests: 20000, inTok: 40000, outTok: 100 },
+      { name: "output-heavy", requests: 20000, inTok: 50, outTok: 8000 },
+      { name: "enterprise", requests: 2000000, inTok: 2000, outTok: 500 },
+      { name: "at the line limit", requests: 1000000000, inTok: 400, outTok: 60 },
+    ];
+
+    it("matches hand arithmetic for every non-deprecated catalog model and shape", () => {
+      const mismatches: string[] = [];
+      for (const model of MODEL_CATALOG) {
+        if (model.availability === "deprecated") continue;
+        for (const shape of shapes) {
+          if (shape.requests * (shape.inTok + shape.outTok) > 500000000000) continue;
+          const r = BigInt(shape.requests);
+          const want =
+            costOf(r * BigInt(shape.inTok), BigInt(model.standard.inputMicroUsdPer1M)) +
+            costOf(r * BigInt(shape.outTok), BigInt(model.standard.outputMicroUsdPer1M));
+          const got = runAudit({
+            currency: "USD",
+            workloads: [
+              wl({
+                provider: model.provider,
+                modelId: model.modelId,
+                requestsPerMonth: shape.requests,
+                avgInputTokens: shape.inTok,
+                avgOutputTokens: shape.outTok,
+              }),
+            ],
+            assumptions: NO_LEVERS,
+          }).lines[0]?.currentMonthlyMicroUsd;
+          if (got !== Number(want)) {
+            mismatches.push(`${model.modelId}/${shape.name}: want ${want} got ${got}`);
+          }
+        }
+      }
+      expect(mismatches).toEqual([]);
+    });
+
+    it("recomputes the demo workload's batch and committed chain by hand", () => {
+      // ministral-3-3b list $0.10/$0.10, batch $0.05/$0.05, no cache price.
+      const requests = 500000;
+      const afterDowngrade =
+        costOf(BigInt(requests) * BigInt(2000), BigInt(100000)) +
+        costOf(BigInt(requests) * BigInt(500), BigInt(100000));
+      expect(afterDowngrade).toBe(BigInt(125000000)); // $125.00
+
+      const batchable = (requests * 3000) / 10000; // 30% of 500k = 150k
+      const std = requests - batchable;
+      const afterBatch =
+        costOf(BigInt(std) * BigInt(2000), BigInt(100000)) +
+        costOf(BigInt(std) * BigInt(500), BigInt(100000)) +
+        costOf(BigInt(batchable) * BigInt(2000), BigInt(50000)) +
+        costOf(BigInt(batchable) * BigInt(500), BigInt(50000));
+      expect(afterBatch).toBe(BigInt(106250000)); // $106.25
+
+      const committed = halfUp(afterBatch * BigInt(2000), BigInt(10000));
+      expect(committed).toBe(BigInt(21250000)); // $21.25
+      expect(afterBatch - committed).toBe(BigInt(85000000)); // $85.00
+    });
   });
 });

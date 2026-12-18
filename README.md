@@ -7,10 +7,10 @@ MeterSift is a free web app that tells engineering teams what their LLM API work
 ## Links
 
 - **GitHub repository:** <https://github.com/sameer727/metersift> (public, `main`).
-- **CI:** [![CI](https://github.com/sameer727/metersift/actions/workflows/ci.yml/badge.svg)](https://github.com/sameer727/metersift/actions/workflows/ci.yml) — lint, format check, type check, 204 unit/integration tests, pricing validation, production build on every push.
+- **CI:** [![CI](https://github.com/sameer727/metersift/actions/workflows/ci.yml/badge.svg)](https://github.com/sameer727/metersift/actions/workflows/ci.yml) — lint, format check, type check, 210 unit/integration tests, pricing validation, production build on every push.
 - **Live app:** <https://metersift.vercel.app> — production deploy verified 2026-12-16: `/api/health` reports `aiLive: true`, `databaseLive: true`, `emailLive: true`.
 - **Production verification:** `docs/PRODUCTION_VERIFICATION_2026-12-16.md` (live Gemini 5/5, Supabase 29/29, Resend delivered/opened, production E2E 12/12, Lighthouse reports, security checks, remaining blockers).
-- **Demo video:** `docs/demo/metersift-demo-narrated.mp4` (1 min 52 s, 1280×830, H.264+AAC) — screen recording of the live production flow with burned-in captions in a dedicated band below the page and **AI-generated narration** (Windows SAPI "Microsoft David Desktop" system voice, synthesized locally; disclosed here and in the video captions section of `docs/DEMO_SCRIPT.md`; it is not a human voice recording).
+- **Demo video:** [docs/demo/metersift-demo-narrated.mp4](docs/demo/metersift-demo-narrated.mp4) (1 min 52 s, 1280×830, H.264+AAC) — screen recording of the live production flow with burned-in captions in a dedicated band below the page and **AI-generated narration** (Windows SAPI "Microsoft David Desktop" system voice, synthesized locally; disclosed here and in the video captions section of `docs/DEMO_SCRIPT.md`; it is not a human voice recording).
 
 ## Screenshots
 
@@ -41,7 +41,7 @@ npm run dev                  # http://localhost:3000
 Without any keys the app uses the local JSON store, writes no email, and labels the plain-English parser as a deterministic local demo parser (not an LLM). The manual form and all cost math are identical either way.
 
 ```bash
-npm test                 # 204 unit + integration + independent tests
+npm test                 # 210 unit + integration + independent tests
 npm run test:e2e         # 12 Playwright runs (6 journeys x desktop + Pixel 7); run npm run build first
 npm run validate:pricing # machine-check prices, sources, tiers and docs sync
 npm run smoke:supabase   # read-only Supabase schema/RLS smoke test (needs credentials)
@@ -94,7 +94,7 @@ All variables are optional for local runs and validated in `lib/config/env.ts`. 
 - `PRICING_SOURCES.md` — every price with official URL, checked date and conditions
 - `MODEL_TIERS.md` — quality tier per model per task type, with rationale
 - `PROMPTS.md` — intake prompt versions, schema, rationale, experiments
-- `TESTS.md` — every test mapped to brief minimums and observed results (20 files / 204 tests; 14 local + 12 production E2E runs)
+- `TESTS.md` — every test mapped to brief minimums and observed results (21 files / 210 tests; 18 local E2E runs across desktop and mobile)
 - `docs/PRODUCTION_VERIFICATION_2026-12-16.md` — live Gemini, Supabase, Resend and Vercel results, security checks, Lighthouse, and remaining blockers
 - `docs/evidence/` — raw production smoke, E2E, Supabase, Resend and local live outputs
 - `docs/lighthouse/` — deployed mobile Lighthouse JSON reports and summary

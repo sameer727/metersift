@@ -144,7 +144,7 @@ export function LeadForm({ auditId, band }: LeadFormProps) {
           <p className="mt-1 text-sm leading-relaxed text-[var(--color-ink-muted)]">
             {priceAlertMode
               ? "Your workload is already close to optimal. Leave an email and we will only reach out when a provider changes a price that affects your stack."
-              : "We will send a one-time link to this report. You never need an account to open it."}
+              : "We will send a one-time link to this report, and you never need an account to open it. The sending domain is still in provider test mode, so delivery is best-effort: if it does not arrive, the report stays available at the URL on this page."}
           </p>
         </div>
       </div>

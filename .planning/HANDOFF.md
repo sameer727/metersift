@@ -1,3 +1,31 @@
+# Handoff — 2026-12-18 (corrective session)
+
+## Where things stand
+
+- Production is live at https://metersift.vercel.app and currently serves commit `1b2be35`.
+- The two defects an independent inspection found (duplicate `h1` on `/example`, 16–20 px
+  checkboxes on `/feedback`) are fixed, deployed and verified. Their root cause was uncommitted
+  work, so the first lesson of this session is: check the deployed URL, not the working tree.
+- The demo video has been re-recorded against this build; the share URL on screen
+  (`/share/oDLcztLq1D1zybFL`) serves the same workload the narration describes.
+- `scripts/qa-layout.mjs` and `scripts/qa-breakpoints.mjs` are enforced gates now. Run them
+  against production after every deploy.
+
+## What is left (all owner-gated)
+
+1. Google Form: sign in, open `.data/submission/prefill-url.txt`, fill 14 personal fields
+   (`docs/submission/FORM_MATRIX.md`), submit. Nothing technical remains.
+2. Three real 10–15 minute customer conversations. Channels tested and blocked from this
+   environment (gmail.send refused at token time; Resend cannot reach non-owners).
+3. Real hours for `BUILD_LOG.md` and confirmation of the RETRO ratings
+   (`docs/submission/AUTHOR_CONFIRMATIONS.md`).
+
+## Do not
+
+- Re-point a `public_id` to make a link work.
+- Claim a check passed without running it against the deployed URL.
+- Add tests to raise a count. Add them when a defect needs pinning.
+
 # Handoff — MeterSift (Meterline LLM Cost Optimizer)
 
 Written: **2026-12-17 late evening IST** — December 17 development closed at `ee837b9` (owner-approved freeze). Check `git status --short`, `git log --oneline -10`, and `docs/PRODUCTION_VERIFICATION_2026-12-16.md` plus `.planning/SUBMISSION_CHECKLIST.md` for the current source of truth.

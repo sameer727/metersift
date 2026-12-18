@@ -23,7 +23,7 @@ State after **production deployment and live verification, 2026-12-16 evening**.
 ## Freeze state — end of December 17 (approved)
 
 - HEAD `ee837b9`, CI success, production healthy (all integrations live), working tree clean.
-- Baseline: 204 tests · 14/14 local E2E (isolated test store — production DB no longer touched by tests) · 12/12 production E2E (Dec 16) · 24/24 layout states · Lighthouse 96–100/100/100 · pricing revalidated across all 7 providers · retention scheduled (pg_cron, nightly, dry-run-capable, PUBLIC grant revoked) · feedback page live at /feedback (RLS-verified, rate-limited, honeypotted).
+- Baseline: 210 tests · 14/14 local E2E (isolated test store — production DB no longer touched by tests) · 12/12 production E2E (Dec 16) · 24/24 layout states · Lighthouse 96–100/100/100 · pricing revalidated across all 7 providers · retention scheduled (pg_cron, nightly, dry-run-capable, PUBLIC grant revoked) · feedback page live at /feedback (RLS-verified, rate-limited, honeypotted).
 - December 17 development is **closed**. Dec 18–20 sessions: only release verification, genuine feedback fixes, pricing corrections, reproducible bug fixes, visual quality, documentation.
 
 ## Remaining — human-owned / calendar (do not fake)

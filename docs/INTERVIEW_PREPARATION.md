@@ -18,7 +18,7 @@ author to fill in — this document records only the system.
 > a confidence level. Reports are shareable at a sanitized public URL, and the only personal data
 > collected — an email, asked after results — is stored in Postgres with row-level security. Cost
 > safety is enforced by a per-call upper-bound reservation against a $5/day ledger that fails
-> closed. The whole thing is Next.js 16 on Vercel with 204 tests and CI on every push.
+> closed. The whole thing is Next.js 16 on Vercel with 210 tests and CI on every push.
 
 ## 2. Architecture walkthrough
 
@@ -76,7 +76,7 @@ free tier; Vercel deploys from Git with preview isolation. All justified in `ARC
 | `lib/database/supabase-store.ts`, `local-store.ts`                                    | Storage adapters behind one interface                                                            |
 | `app/api/*`                                                                           | Thin routes: content-type + Origin CSRF checks, 415/403/429 mapping                              |
 | `components/results/*`                                                                | Results view, simulator, charts (hand-built, no chart lib)                                       |
-| `tests/`                                                                              | 19 files / 204 tests: unit, integration, independent (fast-check, hand-calculated), adversarial  |
+| `tests/`                                                                              | 19 files / 210 tests: unit, integration, independent (fast-check, hand-calculated), adversarial  |
 | `.github/workflows/ci.yml`                                                            | lint + format + typecheck + tests + pricing validation + build on every push                     |
 
 ## 4. Financial calculation examples (real, reproducible)
@@ -215,11 +215,11 @@ reserve = ceil((prompt_utf8_bytes + schema_bytes)/4 + 64) tokens × paid INPUT p
   isolated day.
 - **Layout gate**: `qa:layout` inspects 11 screens × 2 viewports against production and fails
   closed on 0 states inspected (first run of the day caught 4 transient live-parser timeouts).
-- Minimum required by the brief is 8 tests; the repo has 204 across 20 files, CI-enforced.
+- Minimum required by the brief is 8 tests; the repo has 204 across 21 files, CI-enforced.
 
 ## 11. Deployment architecture
 
-- GitHub `main` → GitHub Actions (lint, format, typecheck, 204 tests, pricing validation, build)
+- GitHub `main` → GitHub Actions (lint, format, typecheck, 210 tests, pricing validation, build)
   → Vercel production deploy via the Git integration (deploys from push, ready in ~40 s).
 - Ten production env vars on Vercel (secrets marked sensitive); `.vercelignore` keeps `.env*`,
   `.data/`, planning files and build output out of uploads.
@@ -340,7 +340,7 @@ reserve = ceil((prompt_utf8_bytes + schema_bytes)/4 + 64) tokens × paid INPUT p
 21. **How do you keep secrets out of the client bundle?** Only server routes import secret envs;
     Vercel vars are sensitive; we scanned 5 pages + 11 client bundles for the real secret values —
     zero matches.
-22. **Why 204 tests — what do the property tests check?** fast-check invariants: savings never
+22. **Why 210 tests — what do the property tests check?** fast-check invariants: savings never
     negative, lever sums reconcile, cost monotonicity in tokens/requests, engine never throws on
     adversarial inputs.
 23. **How does the fallback work if the LLM is down?** Clear unavailable message + manual form; the

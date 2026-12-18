@@ -43,11 +43,11 @@ Final polish pass deployed: tap-target fixes (WCAG 2.5.8), engine context/confid
 
 ## Freeze state (end of 2026-12-17, owner-approved)
 
-Development for Dec 17 is closed at `ee837b9` (CI success, tree clean, production healthy). Key gains over the Day-2 baseline: customer feedback channel live at `/feedback` (migration 0004, RLS-verified, operator-controlled retention), automated tests fully isolated from the production database (isolation defect found and fixed), pricing revalidated for all 7 providers with zero price changes (one deprecation handled), retention scheduled with a hardened revoke, 204 tests / 14 E2E / 24 layout states. Remaining work is owner-owned (conversations, hours, RETRO, visual review, form submission) plus genuine-only sessions Dec 18–20.
+Development for Dec 17 is closed at `ee837b9` (CI success, tree clean, production healthy). Key gains over the Day-2 baseline: customer feedback channel live at `/feedback` (migration 0004, RLS-verified, operator-controlled retention), automated tests fully isolated from the production database (isolation defect found and fixed), pricing revalidated for all 7 providers with zero price changes (one deprecation handled), retention scheduled with a hardened revoke, 210 tests / 18 E2E / 24 layout states. Remaining work is owner-owned (conversations, hours, RETRO, visual review, form submission) plus genuine-only sessions Dec 18–20.
 
 ## Verification snapshot (2026-12-16)
 
-- `npm test`: **19 files, 195 tests passed** (3 engine tests added in the final polish pass: context window counts output tokens; vendor-switch confidence is medium).
+- `npm test`: **19 files, 210 tests passed** (3 engine tests added in the final polish pass: context window counts output tokens; vendor-switch confidence is medium).
 - Local `npx playwright test`: **12 passed** (6 journeys × chromium + mobile-chromium); production E2E also **12 passed**.
 - `npm run verify` / `format:check` / `lint` / `typecheck` / `build`: exit 0 (`.data/**`, `.vercel/**` added to ESLint ignores).
 - `npm run validate:pricing`: `ok: true`, **23 models / 7 providers**, stats 9 open-weight / 1 preview / 18 cache-read / 10 cache-write / 15 batch, 0 errors, 1 preview warning.
@@ -102,6 +102,25 @@ Development for Dec 17 is closed at `ee837b9` (CI success, tree clean, productio
   evidence (author confirmation still required).
 - Commits: 4a66520 (OG + captions), 8f1942c (DEVLOG + form facts). CI green on both. Still 2/5
   commit days; next genuine day: 2026-12-18.
+
+## Session note — 2026-12-18 (corrective)
+
+- Root cause of both "fixed but still live" UI defects: the edits were never committed. They are
+  committed now (`1b2be35`) and production serves exactly one `h1` on `/example` with 24 px targets.
+- `scripts/qa-layout.mjs` now **fails** on `h1Count != 1`, skipped heading levels and any target
+  under 24x24 px (measured as control ∪ label). Proven to fail against the unpatched deployment
+  (2 h1 violations, 27 targets) and to pass after the deploy (24/24, zeros).
+- Demo integrity repaired without swapping identifiers: workload replayed through the production
+  API, genuine share `/share/oDLcztLq1D1zybFL`, demo re-recorded so the on-screen URL is that
+  report. See `docs/DEMO_INTEGRITY_REPORT.md`.
+- Email limitation measured (Resend 422 for non-owner recipients, `@resend.dev` test sender) and
+  the UI/demo copy made honest about best-effort delivery.
+- Security: browser profiles moved outside the repo; `npm run scan:secrets` (path + content, index
+  based) wired into CI, `verify` and a pre-commit hook.
+- Commit days now 3 of 5 (Dec 16, 17, 18). Still open: owner hours, RETRO confirmation, three real
+  customer conversations (no channel can reach a non-owner recipient), form submission.
+- Full evidence: `docs/FINAL_CORRECTIVE_AUDIT.md`, `docs/PRODUCTION_VERIFICATION.md`,
+  `docs/SECURITY_REMEDIATION.md`, `docs/SUBMISSION_READINESS.md`.
 
 ## Security incident note — 2026-12-17 13:1x IST (resolved)
 

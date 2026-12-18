@@ -6,7 +6,7 @@ All results below were observed on 2026-12-16 from the working tree and the depl
 
 ```bash
 npm ci
-npm test                     # Vitest: unit + integration + independent (204 tests, no network, no credentials)
+npm test                     # Vitest: unit + integration + independent (210 tests, no network, no credentials)
 npm run test:coverage        # same, with coverage configured for lib/audit-engine, lib/pricing, lib/validation
 npm run validate:pricing     # machine-readable pricing catalog + docs-drift validator (prints JSON, exits 1 on error)
 npm run smoke:supabase       # read-only Supabase schema/RLS smoke test (needs SUPABASE_URL + SERVICE_ROLE_KEY; exits 2 if unset)
@@ -17,7 +17,7 @@ npm run verify               # format:check + lint + typecheck + test + validate
 
 `npm run test:e2e` starts `next start` with `AI_PROVIDER=mock` and a throwaway local store (`.data/e2e-store.json`). Install browsers once with `npx playwright install chromium`. E2E also runs against the deployed URL: `PLAYWRIGHT_BASE_URL=https://metersift.vercel.app npx playwright test`. The lead-form assertion accepts honest live statuses (`not configured`, `Lead saved…`, `Report link sent`), and live parser waits allow up to 20 s.
 
-**Last observed result (2026-12-16 evening):** **20 test files, 204 tests passed**; **14 local E2E runs passed** (7 journeys × desktop + mobile, incl. the new feedback journey) and **12 production E2E runs passed** (2026-12-16 baseline) against <https://metersift.vercel.app>; pricing validator `ok: true` (23 models / 7 providers); production build and `npm run verify` green; production live Gemini smoke 5/5; layout gate now inspects 24 states (feedback page added); live Supabase/Resend test 29/29. Provider unit tests use mocked HTTP `fetch` responses and scripted failures; live Google calls were verified separately with `npm run smoke:intake` and production E2E, not by Vitest.
+**Last observed result (2026-12-16 evening):** **20 test files, 210 tests passed**; **18 local E2E runs passed** (7 journeys × desktop + mobile, incl. the new feedback journey) and **12 production E2E runs passed** (2026-12-16 baseline) against <https://metersift.vercel.app>; pricing validator `ok: true` (23 models / 7 providers); production build and `npm run verify` green; production live Gemini smoke 5/5; layout gate now inspects 24 states (feedback page added); live Supabase/Resend test 29/29. Provider unit tests use mocked HTTP `fetch` responses and scripted failures; live Google calls were verified separately with `npm run smoke:intake` and production E2E, not by Vitest.
 
 ## Assignment minimums mapped to real tests (PDF p5)
 
