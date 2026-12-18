@@ -79,6 +79,22 @@ test.describe("MeterSift end-to-end journeys", () => {
     await expect(
       publicPage.getByRole("link", { name: "Audit my LLM spend" }).first(),
     ).toBeVisible();
+    // Regression: a 99.5% saving used to render as "Up to 100% lower" next to a
+    // non-zero optimised cost. Whatever percentage is shown must be under 100
+    // unless the optimised figure really is $0.00.
+    const optimisedText = (await publicPage
+      .locator("dd")
+      .filter({ hasText: /\$[\d,]+\.\d{2}/ })
+      .nth(1)
+      .innerText()) as string;
+    const savingsLine = await publicPage
+      .getByText(/lower \(estimate\)|At current volumes/)
+      .first()
+      .innerText();
+    if (!/\$0\.00/.test(optimisedText)) {
+      expect(savingsLine).not.toMatch(/\b100(\.0)?% lower/);
+    }
+
     const publicHtml = await publicPage.content();
     expect(publicHtml).not.toContain("founder@example.com");
     expect(publicHtml).not.toContain("private-company");

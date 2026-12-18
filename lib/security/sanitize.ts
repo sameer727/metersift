@@ -1,3 +1,4 @@
+import { savingsPercentValue } from "@/lib/format/percent";
 import type { AuditResult } from "@/lib/audit-engine/types";
 import { microUsdToCents } from "@/lib/audit-engine/money";
 import type { SanitizedLine, SanitizedPublicReport } from "@/lib/database/types";
@@ -40,7 +41,8 @@ export function sanitizeAuditForPublic(
       currentMonthlyUsd: dollars(current),
       optimizedMonthlyUsd: dollars(line.optimizedMonthlyMicroUsd),
       monthlySavingsUsd: dollars(line.monthlySavingsMicroUsd),
-      savingPercent: Math.round(line.savingsBp / 100),
+      savingPercent:
+        savingsPercentValue(line.monthlySavingsMicroUsd, line.currentMonthlyMicroUsd) ?? 0,
       confidence: line.confidence,
       levers: line.levers.map((lever) => ({
         lever: lever.lever,
@@ -76,7 +78,11 @@ export function sanitizeAuditForPublic(
       optimizedMonthlyUsd: dollars(result.totalOptimizedMonthlyMicroUsd),
       monthlySavingsUsd: dollars(result.totalMonthlySavingsMicroUsd),
       annualSavingsUsd: dollars(result.annualSavingsMicroUsd),
-      savingsPercent: Math.round(result.savingsBp / 100),
+      savingsPercent:
+        savingsPercentValue(
+          result.totalMonthlySavingsMicroUsd,
+          result.totalCurrentMonthlyMicroUsd,
+        ) ?? 0,
     },
     savingsBand: result.savingsBand,
     headline: result.messaging.headline,

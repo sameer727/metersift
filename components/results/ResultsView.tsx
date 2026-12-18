@@ -11,6 +11,7 @@ import { Simulator } from "@/components/results/Simulator";
 import { Badge } from "@/components/ui/field";
 import { buttonClass } from "@/components/ui/button";
 import { trackEvent } from "@/lib/analytics/client";
+import { formatSavingsPercent } from "@/lib/format/percent";
 import { formatUsdFromMicroUsd } from "@/lib/audit-engine/money";
 import type {
   AssumptionOverrides,
@@ -123,7 +124,11 @@ export function ResultsView({
             <dd className="tabular-nums mt-1.5 text-3xl font-semibold text-[var(--color-accent)]">
               {usd(result.totalMonthlySavingsMicroUsd)}
               <span className="mt-1 block text-xs font-medium text-[var(--color-accent)]">
-                {(result.savingsBp / 100).toFixed(1)}% of current spend
+                {formatSavingsPercent(
+                  result.totalMonthlySavingsMicroUsd,
+                  result.totalCurrentMonthlyMicroUsd,
+                ) ?? "—"}
+                % of current spend
               </span>
             </dd>
           </div>
@@ -239,7 +244,11 @@ export function ResultsView({
                   </p>
                   <p className="tabular-nums text-xs text-[var(--color-ink-muted)]">
                     {usd(line.currentMonthlyMicroUsd)} → {usd(line.optimizedMonthlyMicroUsd)} ·{" "}
-                    {(line.savingsBp / 100).toFixed(1)}% lower
+                    {formatSavingsPercent(
+                      line.monthlySavingsMicroUsd,
+                      line.currentMonthlyMicroUsd,
+                    ) ?? "—"}
+                    % lower
                   </p>
                 </div>
               </div>
