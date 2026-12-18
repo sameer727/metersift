@@ -8,9 +8,10 @@ sections, **no file uploads**, Google sign-in required before any question is sh
 
 1. Sign in to Google (any account — the form does not restrict domain).
 2. Open the prefill link in `.data/submission/prefill-url.txt` (single line, ~2.7 KB). It carries
-   **9** question answers: repo, deploy, file checklist, CI status, distinct days, the three
-   written answers and the AI-tools choice. (An earlier version of this sheet said "16"; that was
-   a miscount — see `FORM_MATRIX.md` for the per-question audit. 9 prefilled + 14 blank = 23.)
+   **10** question answers: repo, deploy, file checklist, CI status, distinct days, the three
+   written answers, the AI-tools choice, and the interview question answered honestly as
+   "I didn't get to it". (An earlier version of this sheet said "16"; that was a miscount — see
+   `FORM_MATRIX.md`. 10 prefilled + 13 blank = 23.)
 3. Paste the answers in §"Still to paste" below, in the order shown.
 4. Press Submit. The confirmation email arrives within 1 hour — keep it as the receipt.
 
@@ -28,7 +29,6 @@ sheet cannot drift apart. Full per-question matrix: `docs/submission/FORM_MATRIX
 | 5   | Institution and graduation year If working full-time, write yo | _owner_                                                                                                   |
 | 6   | LinkedIn URL Optional.                                         | _owner, or leave blank_                                                                                   |
 | 7   | Personal website / portfolio URL Optional. Skip if you don't h | _owner, or leave blank_                                                                                   |
-| 16  | Have your three user interviews actually happened? Honest "no" | I didn't get to it                                                                                        |
 | 17  | Roughly how many hours did you spend on this?                  | _owner_: Under 15 / 15–25 / 25–40 / 40–60 / Over 60                                                       |
 | 19  | If “Other,” specify which AI tool(s) Only fill if you ticked " | Claude Code (FreePi CLI) as the coding harness, with Gemini 3.1 Flash-Lite as the app's live intake model |
 | 20  | When can you start an internship?                              | _owner_                                                                                                   |

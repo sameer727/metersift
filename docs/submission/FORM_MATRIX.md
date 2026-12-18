@@ -12,8 +12,8 @@ the form's own order (1–23) and matches `FORM_READY_TO_SUBMIT.md` exactly.
 | Questions in the form                     | 23                   |
 | Questions marked **required** by the form | **19**               |
 | Questions that are optional               | 4 (#6, #7, #19, #22) |
-| Questions carried by the prefill URL      | **9**                |
-| Questions left blank                      | **14**               |
+| Questions carried by the prefill URL      | **10**               |
+| Questions left blank                      | **13**               |
 | Section headers (not questions)           | 4                    |
 
 An earlier version of this file marked every question "not required". That was wrong: the payload
@@ -45,7 +45,7 @@ owner's personal fields are filled.
 | 13  | In one sentence: who is this tool for, and why would they share it? Tw | Yes      | yes             | For engineering teams that pay their own LLM API bills and can't tell which of their model c... | Positioning in docs/LANDING_COPY.md                                             | no          | READY            |
 | 14  | The single thing you’re most proud of in this build One thing only. No | Yes      | yes             | The lever chain in the deterministic engine: each saving is priced on the cost that remains ... | lib/audit-engine/engine.ts + tests                                              | no          | READY            |
 | 15  | The single thing you’d fix first if you had another 48 hours Be specif | Yes      | yes             | The routing lever. It assumes a flat 40% of requests can move to a smaller model, which is a... | RETRO.md Q4                                                                     | no          | READY            |
-| 16  | Have your three user interviews actually happened? Honest "no" beats f | Yes      | no              | I didn't get to it                                                                              | CUSTOMER_CONVERSATIONS.md holds no real conversations                           | no          | READY            |
+| 16  | Have your three user interviews actually happened? Honest "no" beats f | Yes      | yes             | I didn't get to it                                                                              | CUSTOMER_CONVERSATIONS.md holds no real conversations                           | no          | READY            |
 | 17  | Roughly how many hours did you spend on this?                          | Yes      | no              | _owner_: Under 15 / 15–25 / 25–40 / 40–60 / Over 60                                             | Personal attestation                                                            | yes         | BLOCKED — owner  |
 | 18  | Which AI tools did you use to build this? Tick all that apply. Honest  | Yes      | yes             | Other (specify in the next field)                                                               | Tools used: Claude Code harness via FreePi CLI, Gemini for the app's own intake | no          | READY            |
 | 19  | If “Other,” specify which AI tool(s) Only fill if you ticked "Other" a | No       | no              | Claude Code (FreePi CLI) as the coding harness, with Gemini 3.1 Flash-Lite as the app's live... | docs/PROMPTS.md; README stack section                                           | no          | READY            |
