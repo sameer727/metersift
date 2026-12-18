@@ -134,4 +134,4 @@ Live: <https://metersift.vercel.app> · Repo: <https://github.com/sameer727/mete
 - Personal hours confirmation for `BUILD_LOG.md`; `RETRO.md` ratings/voice confirmation (drafts
   complete with proposed evidence-based ratings).
 - Google Form submission — the form requires Google sign-in, so the final submit is a signed-in
-  personal action; exact values prepared in `docs/submission/GOOGLE_FORM_FIELDS.md`.
+  personal action; exact values prepared privately by the author.
