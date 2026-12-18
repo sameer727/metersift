@@ -49,3 +49,42 @@ Why it fits: asks for a correction, not praise; the fastest path to a real bug r
 
 Why it fits: warm intros convert better than any cold message; only name people the participant
 actually offered to connect.
+
+---
+
+## Send-ready pack — ten target archetypes (2026-12-18)
+
+Ten people to approach, described by **what makes them a paying LLM-API company** rather than by
+name. Naming specific individuals without a channel to verify them would mean inventing people, so
+each slot carries the signal to look for and the sentence to personalise. Ten approaches for three
+required conversations gives room for a ~30% reply rate.
+
+| #   | Where to look                                         | Qualifying signal                                | The trigger line to personalise                                                         |
+| --- | ----------------------------------------------------- | ------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| 1   | LinkedIn: "Head of Engineering" + AI feature in title | Mentions an assistant/copilot in the product     | "Your [feature] ships an LLM call in the user path…"                                    |
+| 2   | A seed/Series-A founder in an AI-adjacent vertical    | Publicly says they run on a frontier model       | "You said you're on [model] — that price moved on Dec 1…"                               |
+| 3   | The Inference Club / Latent Space Discord regulars    | Asks or answers questions about token cost       | "Your answer in [#channel] about caching is why I'm asking…"                            |
+| 4   | MLOps Community Slack                                 | Owns inference infrastructure                    | "You own the inference path, so the batch lever is yours to judge…"                     |
+| 5   | GenerativeAI Community Bangalore                      | Local, meets in person                           | "You were at the [meetup] — 15 minutes after the next one?"                             |
+| 6   | An engineer who posted a public cost write-up         | Published a bill breakdown                       | "Your post about [X] is the closest thing to field data I have…"                        |
+| 7   | A startup using two providers side by side            | Publicly compares models                         | "You already run both — you can tell me where my routing assumption breaks…"            |
+| 8   | A company that just shipped an agent feature          | Launch post in the last 60 days                  | "Congrats on shipping [agent] — agent loops are exactly where budgets surprise people…" |
+| 9   | A founder who complained publicly about an invoice    | Any public cost complaint                        | "You said the bill jumped — I'd like to check whether my tool would have caught it…"    |
+| 10  | A warm second degree through the author's own network | Anyone the author already knows pays an API bill | "You pay an API bill, so you're exactly who I need for 15 minutes…"                     |
+
+Message body: use template 1 above verbatim, with the bracketed trigger replaced by that row's
+line. One ask, one link, no attachments, no praise of their product.
+
+## Scheduling workflow (10 minutes total)
+
+1. Send from the account the owner controls — one message in the morning, one in the evening,
+   never more than two per person.
+2. Offer three concrete slots rather than "sometime this week": e.g. _Tue 4–4:30pm IST, Wed 11–11:30am
+   IST, Thu 8–8:15pm IST_.
+3. On a yes, reply with: the 15-minute frame, a one-line agenda ("your current stack, what my
+   numbers would need to be right, what you'd change in the tool"), and a call link.
+4. Ask consent to quote at the end of the call: initials only, paraphrase, or none.
+5. Write notes within the hour, verbatim quotes included, into `CUSTOMER_CONVERSATIONS.md`, then
+   delete every bracketed placeholder.
+6. Log whatever changed in the product as a result. A conversation that changed nothing is worth
+   writing down honestly; a conversation that was never held is not.
