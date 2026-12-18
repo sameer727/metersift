@@ -304,7 +304,10 @@ export default function HomePage() {
                 Results are shown in full before any email field appears. There is no login, no
                 tracking pixel and no sales gate on the numbers.
               </p>
-              <Link href="/privacy" className="mt-4 inline-block text-sm font-semibold underline">
+              <Link
+                href="/privacy"
+                className="mt-4 inline-block py-1 text-sm font-semibold underline"
+              >
                 Read the privacy note
               </Link>
             </div>

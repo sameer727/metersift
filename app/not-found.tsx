@@ -16,7 +16,7 @@ export default function NotFound() {
       <Link href="/audit" className={buttonClass("primary", "md", "mt-6")}>
         Start a free audit
       </Link>
-      <Link href="/" className="mt-4 text-sm underline">
+      <Link href="/" className="mt-4 inline-block py-1 text-sm underline">
         Back to home
       </Link>
     </main>

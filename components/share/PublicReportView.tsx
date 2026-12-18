@@ -20,11 +20,16 @@ const LEVER_LABELS: Record<string, string> = {
 export function PublicReportView({
   report,
   demoBanner,
+  headingLevel = "h1",
 }: {
   report: SanitizedPublicReport;
   demoBanner?: string;
+  /** The report headline is the page's only h1 on the public share page; on the
+   * example page that role belongs to the page title, so drop it to h2. */
+  headingLevel?: "h1" | "h2";
 }) {
   const maxLever = Math.max(1, ...report.leverTotals.map((l) => l.monthlySavingsUsd));
+  const Headline = headingLevel;
 
   return (
     <div className="space-y-10">
@@ -46,9 +51,9 @@ export function PublicReportView({
             {report.toolCount === 1 ? "" : "s"} audited
           </span>
         </div>
-        <h1 className="mt-3 max-w-3xl text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
+        <Headline className="mt-3 max-w-3xl text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
           {report.headline}
-        </h1>
+        </Headline>
 
         <dl className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-lg border border-[var(--color-line)] bg-white p-5">

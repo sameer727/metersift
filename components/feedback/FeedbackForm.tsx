@@ -145,12 +145,12 @@ export function FeedbackForm() {
         </legend>
         <div className="mt-2 grid gap-1.5 sm:grid-cols-2">
           {PROVIDERS.map((p) => (
-            <label key={p.value} className="flex items-center gap-2 text-sm">
+            <label key={p.value} className="flex min-h-9 items-center gap-2.5 py-1.5 text-sm">
               <input
                 type="checkbox"
                 name={`provider-${p.value}`}
                 value={p.value}
-                className="h-4 w-4 accent-[var(--color-accent)]"
+                className="h-6 w-6 shrink-0 accent-[var(--color-accent)]"
               />
               {p.label}
             </label>
@@ -191,12 +191,12 @@ export function FeedbackForm() {
         </legend>
         <div className="mt-2 grid gap-1.5 sm:grid-cols-2">
           {TECHNIQUES.map((t) => (
-            <label key={t.value} className="flex items-center gap-2 text-sm">
+            <label key={t.value} className="flex min-h-9 items-center gap-2.5 py-1.5 text-sm">
               <input
                 type="checkbox"
                 name={`technique-${t.value}`}
                 value={t.value}
-                className="h-4 w-4 accent-[var(--color-accent)]"
+                className="h-6 w-6 shrink-0 accent-[var(--color-accent)]"
               />
               {t.label}
             </label>
@@ -272,7 +272,7 @@ export function FeedbackForm() {
             id="fb-consent"
             name="quoteConsent"
             type="checkbox"
-            className="mr-2 h-4 w-4 accent-[var(--color-accent)]"
+            className="mr-2 h-6 w-6 shrink-0 accent-[var(--color-accent)]"
           />
           You may quote me anonymously (role only, no name or company) in your build notes.
         </Label>

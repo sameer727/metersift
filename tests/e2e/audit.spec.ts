@@ -223,6 +223,48 @@ test.describe("MeterSift end-to-end journeys", () => {
     ).toBeVisible();
   });
 
+  test("example page has exactly one h1 and the report headline steps down to h2", async ({
+    page,
+  }) => {
+    // Regression: the example page used to ship two <h1>s because the embedded
+    // PublicReportView always rendered its own h1.
+    await page.goto("/example");
+    await expect(page.locator("h1")).toHaveCount(1);
+    await expect(page.locator("main h2").first()).toBeVisible();
+    expect(await page.locator(".prose h1, main h1").count()).toBe(1);
+  });
+
+  test("checkbox and radio targets are at least 24x24 px, label included", async ({ page }) => {
+    // Regression: the questionnaire shipped 16x16 px checkboxes, which fails
+    // WCAG 2.2 SC 2.5.8 even when the surrounding label text is clickable.
+    for (const path of ["/feedback", "/audit"]) {
+      await page.goto(path);
+      const measured = await page.evaluate(() => {
+        const out = [];
+        for (const el of Array.from(
+          document.querySelectorAll("input[type=checkbox], input[type=radio]"),
+        )) {
+          const wrapping = el.closest("label");
+          const forLabel = el.id
+            ? document.querySelector(`label[for="${CSS.escape(el.id)}"]`)
+            : null;
+          const label = wrapping ?? forLabel;
+          const target = label ? label.getBoundingClientRect() : el.getBoundingClientRect();
+          out.push({
+            name: el.getAttribute("name") ?? el.id ?? "",
+            w: Math.round(target.width * 10) / 10,
+            h: Math.round(target.height * 10) / 10,
+          });
+        }
+        return out;
+      });
+      for (const control of measured) {
+        expect(control.h, `${path} ${control.name} height`).toBeGreaterThanOrEqual(24);
+        expect(control.w, `${path} ${control.name} width`).toBeGreaterThanOrEqual(24);
+      }
+    }
+  });
+
   test("methodology page shows the per-model price table with sources and preview flags", async ({
     page,
   }) => {

@@ -437,7 +437,7 @@ export function AuditWizard({ catalog, aiLive, aiDemo, aiProviderLabel }: AuditW
           ) : null}
 
           <details className="rounded-lg border border-[var(--color-line)] bg-white p-5">
-            <summary className="cursor-pointer text-sm font-semibold">
+            <summary className="cursor-pointer py-1 text-sm font-semibold">
               Assumptions used in this calculation
             </summary>
             <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-[var(--color-ink-muted)]">

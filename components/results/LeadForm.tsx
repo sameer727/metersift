@@ -222,10 +222,10 @@ export function LeadForm({ auditId, band }: LeadFormProps) {
         </div>
 
         <div className="space-y-1">
-          <label className="flex items-start gap-2 text-sm leading-relaxed">
+          <label className="flex items-start gap-2.5 py-1.5 text-sm leading-relaxed">
             <input
               type="checkbox"
-              className="mt-1 h-4 w-4 accent-[var(--color-accent)]"
+              className="mt-0.5 h-6 w-6 shrink-0 accent-[var(--color-accent)]"
               checked={consent}
               onChange={(e) => setConsent(e.target.checked)}
               aria-describedby="consent-description"

@@ -57,3 +57,6 @@ supabase/.temp/
 UsersLenovospendlens*
 .data/agent-profile/
 .data/chrome-copy/
+
+# local agent tooling (untracked)
+.kilo/
