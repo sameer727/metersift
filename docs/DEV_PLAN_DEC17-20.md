@@ -46,7 +46,7 @@ backdated; a day with no executed work gets no commits and an honest `Hours work
 1. **Final release verification** — `npm run verify`, local + production E2E, `qa:layout` against
    production, Lighthouse spot-check, `/api/health`, ledger check.
 2. **Final commit + CI green confirmation**, then the account owner submits the Google Form
-   (before 23:59 IST) using `docs/submission/GOOGLE_FORM_FIELDS.md`.
+   (before 23:59 IST) using the private form sheet kept outside this repository.
 
 ## Rules
 

@@ -33,7 +33,7 @@ contacts anyone directly.
 
 ## 3. Personalized outreach
 
-Use the three templates in `docs/OUTREACH_MESSAGES.md` (warm DM, trigger-based cold email,
+Use the three templates kept privately with the author (warm DM, trigger-based cold email,
 community post). Personalization rules:
 
 - Replace every `[bracket]` with a real, specific detail (a post they wrote, a launch, a price thread).

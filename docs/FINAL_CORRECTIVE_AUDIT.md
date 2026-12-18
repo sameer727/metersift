@@ -90,7 +90,8 @@ which reconciles).
 
 **Fix:** rebuilt the matrix from the form's `FB_PUBLIC_LOAD_DATA_` payload — all 23 questions with
 entry IDs, prefilled status, proposed answer, evidence source and owner-confirmation flag
-(`docs/submission/FORM_MATRIX.md`). Prefill regenerated with the correct day count.
+(kept privately, outside this repository, since it lists personal fields). Prefill
+regenerated with the correct day count.
 
 ## Defect 6 — an em dash in the video became `??`
 

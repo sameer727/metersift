@@ -1,6 +1,6 @@
 # Entrepreneurial documents audit (GTM, UNIT_ECONOMICS, METRICS, LANDING_COPY)
 
-Method: read all four documents in full, cross-checked every number and every claim against the code and against each other. Applied the `grilling` skill's design-tree question format (skill file read this session, see `docs/SKILL_LOG.md` row 8) to stress-test the business case. No live customer feedback exists yet, so nothing below is presented as validated demand: every statement is labelled **FACT** (true in the repo/today), **HYPOTHESIS** (an assumption to test) or **FEEDBACK NEEDED** (only real users can answer). Draft outreach messages are in `docs/OUTREACH_MESSAGES.md`.
+Method: read all four documents in full, cross-checked every number and every claim against the code and against each other. Applied the `grilling` skill's design-tree question format (skill file read this session, see `docs/SKILL_LOG.md` row 8) to stress-test the business case. No live customer feedback exists yet, so nothing below is presented as validated demand: every statement is labelled **FACT** (true in the repo/today), **HYPOTHESIS** (an assumption to test) or **FEEDBACK NEEDED** (only real users can answer). Draft outreach messages are kept privately with the author, not in this repository.
 
 ## ICP check: LLM API payers, not chatbot subscribers
 
