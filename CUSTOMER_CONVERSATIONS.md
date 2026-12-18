@@ -3,7 +3,7 @@
 > **STATUS: NOT READY TO SUBMIT — TEMPLATE ONLY. Last re-checked 2026-12-18.**
 > The official brief requires **three real 10–15 minute conversations** with people who pay for LLM APIs. As of 2026-12-18 **no real conversations have been conducted or supplied.** The product's own `/feedback` channel is live and has received **0 responses** (checked against the production table today, not assumed).
 >
-> Why it is still at zero, stated as capability rather than excuse: every send-capable channel available in this environment was tested on 2026-12-17/18. Gmail API via the available Google credentials refuses `gmail.send` at token time (`invalid_scope`, before any request is made); Resend rejects every non-owner recipient with HTTP 422 because the sender is `@resend.dev` in test mode; scripted Google sign-in is blocked server-side. Recruitment therefore needs one message sent from an account the owner controls — copy is ready in `docs/OUTREACH_MESSAGES.md`.
+> Why it is still at zero, stated as capability rather than excuse: every send-capable channel available in this environment was tested on 2026-12-17/18. Gmail API via the available Google credentials refuses `gmail.send` at token time (`invalid_scope`, before any request is made); Resend rejects every non-owner recipient with HTTP 422 because the sender is `@resend.dev` in test mode; scripted Google sign-in is blocked server-side. Recruitment therefore needs one message sent from an account the owner controls, and outreach copy is prepared and kept privately by the author.
 >
 > The Google Form question _"Have your three user interviews actually happened?"_ must stay **"I didn't get to it"** until real notes exist here. That was a conscious choice over a flattering answer.
 >
