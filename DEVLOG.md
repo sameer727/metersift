@@ -126,7 +126,7 @@ Live: <https://metersift.vercel.app> · Repo: <https://github.com/sameer727/mete
     rebuilt video verified frame-by-frame.
   - Model claims that failed verification (column misalignment, mobile overflow, clipped
     dropdown) are documented with contradicting evidence in `docs/VISUAL_QA_REPORT.md`.
-- 204 tests · 14/14 isolated local E2E · 24/24 layout states · `npm run verify` exit 0.
+- 210 tests · 14/14 isolated local E2E · 24/24 layout states · `npm run verify` exit 0.
 
 ## Remaining before submission (owner-owned)
 

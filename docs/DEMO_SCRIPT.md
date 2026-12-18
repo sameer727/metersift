@@ -1,6 +1,6 @@
 # MeterSift demo recording
 
-- **Recording:** `docs/demo/metersift-demo-narrated.mp4` (1 min 52 s, 1280×830, H.264 + AAC, burned-in captions in a band below the page; re-rendered 2026-12-17 against <https://metersift.vercel.app>)
+- **Recording:** `docs/demo/metersift-demo-narrated.mp4` (1 min 52 s, 1280×830, H.264 + AAC, burned-in captions in a 110 px band below the page; re-recorded 2026-12-18 against <https://metersift.vercel.app> so the share link on screen is the report the narration describes — <https://metersift.vercel.app/share/oDLcztLq1D1zybFL>)
 - **Narration disclosure:** the voiceover is **AI-generated** — synthesized locally with the Windows SAPI system voice "Microsoft David Desktop" from this script. It is not a human recording and does not imitate any person. Segments were aligned to recorded interaction milestones (`.data/demo-milestones.json`); captions are burned into the video.
 - **Audio:** the mp4 includes the synthesized narration track. Record your own voice (or present live) if you prefer a human voice.
 - **Data shown:** a fictional sample workload, not a real customer. No credentials, API keys, email addresses or real customer data appear.

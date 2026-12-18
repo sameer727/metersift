@@ -19,7 +19,9 @@
     "smoke:supabase": "node scripts/smoke-supabase.mjs",
     "smoke:intake": "node scripts/smoke-intake.mjs",
     "qa:layout": "node scripts/qa-layout.mjs",
-    "verify": "npm run lint && npm run typecheck && npm run test && npm run validate:pricing && npm run build"
+    "verify": "npm run lint && npm run typecheck && npm run test && npm run scan:secrets && npm run validate:pricing && npm run build",
+    "scan:secrets": "node scripts/scan-secrets.mjs",
+    "qa:breakpoints": "node scripts/qa-breakpoints.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.1",

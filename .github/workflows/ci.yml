@@ -37,6 +37,9 @@ jobs:
       - name: Type check
         run: npm run typecheck
 
+      - name: Secret and browser-profile scan
+        run: npm run scan:secrets
+
       - name: Unit tests
         run: npm run test
 

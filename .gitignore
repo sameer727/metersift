@@ -60,3 +60,6 @@ UsersLenovospendlens*
 
 # local agent tooling (untracked)
 .kilo/
+
+# scratch frames from QA passes
+tmpframes/
