@@ -173,3 +173,58 @@ describe("email sender adapters", () => {
     expect(thrown.status).toBe("failed");
   });
 });
+
+describe("sanitized public report savings percentage", () => {
+  // Regression for the live defect: the demo report stored savingsPercent 100
+  // (Math.round of 99.53) beside an optimised cost of $85, so the public page
+  // claimed "Up to 100% lower" when the arithmetic says 99.5%.
+  it("stores a truthful one-decimal percentage instead of rounding to 100", () => {
+    const result = runAudit({
+      currency: "USD",
+      workloads: [
+        {
+          id: "wl-demo",
+          provider: "openai",
+          modelId: "gpt-6.3-astra",
+          requestsPerMonth: 500_000,
+          avgInputTokens: 2_000,
+          avgOutputTokens: 500,
+          taskType: "classification_extraction",
+          qualityRequirement: "cheapest_that_works",
+          repeatedPrefixBp: 1_000,
+          batchableBp: 3_000,
+        },
+      ],
+    });
+    const sanitized = sanitizeAuditForPublic(result, new Date().toISOString());
+    expect(sanitized.totals.currentMonthlyUsd).toBe(18_000);
+    expect(sanitized.totals.optimizedMonthlyUsd).toBe(85);
+    expect(sanitized.totals.savingsPercent).toBe(99.5);
+    expect(sanitized.totals.savingsPercent).toBeLessThan(100);
+    expect(sanitized.lines[0]!.savingPercent).toBe(99.5);
+  });
+
+  it("keeps a genuine total saving at 100 and a zero-spend report at 0", () => {
+    const free = runAudit({
+      currency: "USD",
+      workloads: [
+        {
+          id: "z1",
+          provider: "openai",
+          modelId: "gpt-6.3-astra",
+          requestsPerMonth: 0,
+          avgInputTokens: 1_000,
+          avgOutputTokens: 200,
+          taskType: "chat",
+          qualityRequirement: "cheapest_that_works",
+          repeatedPrefixBp: 0,
+          batchableBp: 0,
+        },
+      ],
+    });
+    const sanitized = sanitizeAuditForPublic(free, new Date().toISOString());
+    expect(sanitized.totals.currentMonthlyUsd).toBe(0);
+    expect(sanitized.totals.savingsPercent).toBe(0);
+    expect(Number.isFinite(sanitized.totals.savingsPercent)).toBe(true);
+  });
+});

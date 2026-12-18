@@ -3,6 +3,7 @@ import Link from "next/link";
 import { buttonClass } from "@/components/ui/button";
 import { Badge } from "@/components/ui/field";
 import type { SanitizedPublicReport } from "@/lib/database/types";
+import { formatSavingsPercentFromDollars } from "@/lib/format/percent";
 import { TASK_TYPE_LABELS } from "@/lib/pricing/types";
 
 function usd(value: number): string {
@@ -29,6 +30,12 @@ export function PublicReportView({
   headingLevel?: "h1" | "h2";
 }) {
   const maxLever = Math.max(1, ...report.leverTotals.map((l) => l.monthlySavingsUsd));
+  // Derived from the money on this record, not from the stored percentage, so a
+  // report saved before the rounding fix still displays a truthful number.
+  const savingsPercent = formatSavingsPercentFromDollars(
+    report.totals.monthlySavingsUsd,
+    report.totals.currentMonthlyUsd,
+  );
   const Headline = headingLevel;
 
   return (
@@ -79,7 +86,9 @@ export function PublicReportView({
             <dd className="tabular-nums mt-1.5 text-2xl font-semibold text-[var(--color-accent)]">
               {usd(report.totals.monthlySavingsUsd)}
               <span className="mt-0.5 block text-xs font-medium text-[var(--color-accent)]">
-                Up to {report.totals.savingsPercent}% lower (estimate)
+                {savingsPercent
+                  ? `Up to ${savingsPercent}% lower (estimate)`
+                  : "At current volumes"}
               </span>
             </dd>
           </div>
